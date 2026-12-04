@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.1",
+      "display_version": "3.0.0-Pre-release1.1",
+      "commit": "3e5755b6d1d7431c0115494a97a9031848abc7e9",
+      "sha256": "1983342a4a43425584c01a9fb109a975b9bba0e6fae31805487fb1cfdfdd8275",
+      "summary": "Компоновка кабинета по макетам, мониторинг ВМ, расходы и новая форма заказа."
+    },
+    {
       "version": "3.0.0-rc1",
       "display_version": "3.0.0-Pre-release1",
       "commit": "68957be156b83f367fdd5dae572ac9e6693f84ed",
