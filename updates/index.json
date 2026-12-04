@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.3",
+      "display_version": "3.0.0-Pre-release1.3",
+      "commit": "c5123f9aa937aa11e91a0c3487d356e576cbbe08",
+      "sha256": "8ba14cff463e1a77370211608604a6ec9870505b94e109a7f1deb5bc536bfba5",
+      "summary": "Компактный баланс, документация и обновлённое меню кабинета."
+    },
+    {
       "version": "3.0.0-rc1.2",
       "display_version": "3.0.0-Pre-release1.2",
       "commit": "3be748a5afce71cb40865b1cb7461e8cc0646893",
