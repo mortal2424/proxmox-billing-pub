@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.5",
+  "from": "3.0.0-Pre-release1.4",
+  "source_commit": "f57f2e95a42dc6da994bfe0bab483e87f5d07496",
+  "changelog": "- Админский дашборд в компоновке «Операционный центр»: предупреждения, сводка, состояние нод, последние ВМ и лента событий.\n- «Управление ВМ» в компоновке «Рабочая консоль»: поиск и фильтры по живому инвентарю, боковая карточка ВМ или LXC, консоль, метрики и команды питания.\n- Для обоих экранов поддерживаются светлая и тёмная темы. Прежние экраны доступны через пункт «Классический вид» в меню администратора.\n- Установка поверх v3.0.0-Pre-release1.4, миграций базы данных нет.\n",
+  "files": {
+    "admin/css/admin-workspace.css": {
+      "before": null,
+      "sha256": "6983b7fd7f1a3805f9e3953b65af08df0ea42abf51ab663f2deff0dcb8f7d0e3"
+    },
+    "admin/get_node_vms.php": {
+      "before": "46befaef58e32f7c30a545a66e711547814b0fd925ec8204bd5f07854720432d",
+      "sha256": "6f11d36a205c876f3434133f9cfba4dd8c44d0326118c62b5481d0b5a3778ec6"
+    },
+    "admin/index.php": {
+      "before": "80a2bcbf2ab03bc001cd5aacbe629b2ebf80626b094330626c87dc8410a53be8",
+      "sha256": "d7cf483cea39072d577bad9f84a12c33a64e1ba378cd4f87d36138856771b930"
+    },
+    "admin/js/admin-workspace.js": {
+      "before": null,
+      "sha256": "8e27a7f18d72c42148266e163b542a58cbf43a6ff8cd517bb8825fcf4c2f61cb"
+    },
+    "admin/js/guest-workspace.js": {
+      "before": null,
+      "sha256": "af5373db04997762d7d2cfc9144ac9adc1117c289299f01e955f025c3e7862fa"
+    },
+    "admin/proxmox.php": {
+      "before": "9c59b3f93946426c4361ef7b28b197ae60cf5f070974a411dc9c8b456bc36b91",
+      "sha256": "a3c9d646c3b446ccb20bc87046acb6b4dcd920b08d1a5494d49c23c3df4c8ba8"
+    },
+    "admin/views/guest-workspace.php": {
+      "before": null,
+      "sha256": "d749e08be86393f4fa8b63d4727c713b2c1d881edc098c50f775e2d5c12f09e1"
+    },
+    "admin/views/operations.php": {
+      "before": null,
+      "sha256": "282ba9c0bd17e584a59d14b1080b497aca1dd3f191bd1846c53e987fb24376fc"
+    },
+    "admin/views/workspace-head.php": {
+      "before": null,
+      "sha256": "2de1c837a98a1b81dbc1eca704bb006425d2d1c9744ed6baf1a577c971777ac7"
+    },
+    "admin/vm_action.php": {
+      "before": "6022b9a5009f6d474cc970bca87da047b1e4c2bc441deee11652e98ac1a4e306",
+      "sha256": "f2f984aa91573c7e1ee3698e9803af03cfc8f95dd8a5d229bdda4bffb25b358a"
+    },
+    "includes/version.php": {
+      "before": "3e3abdcc2a48c63c9bf63b03bd72c55917b70a7cc9401b5ba53fe48b4b855785",
+      "sha256": "44c656914b87aff308b3cebd976aa1849cb5d3c172e9abd58ba4657edb75f4c0"
+    }
+  }
+}
