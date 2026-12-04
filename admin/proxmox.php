@@ -22,6 +22,11 @@ $nodes = $pdo->query("
     ORDER BY c.name, n.node_name
 ")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
+if (($_GET['view'] ?? '') !== 'nodes') {
+    require __DIR__ . '/views/guest-workspace.php';
+    return;
+}
+
 $title = "Управление Proxmox | HomeVlad Cloud";
 require 'admin_header.php';
 ?>

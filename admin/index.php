@@ -195,6 +195,11 @@ function getAdminNotifications($pdo) {
     return $notifications;
 }
 
+if (($_GET['view'] ?? '') !== 'classic') {
+    require __DIR__ . '/views/operations.php';
+    return;
+}
+
 $title = "Дашборд | Админ панель | HomeVlad Cloud";
 require 'admin_header.php';
 ?>

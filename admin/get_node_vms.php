@@ -67,6 +67,42 @@ try {
         exit;
     }
 
+    if (($_GET['view'] ?? '') === 'guest-metrics') {
+        $vmid = filter_var($_GET['vmid'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+        $type = $_GET['type'] ?? '';
+        if (!$vmid || !in_array($type, ['qemu', 'lxc'], true)) {
+            http_response_code(400);
+            echo json_encode(['error'=>'Укажите ВМ или контейнер']);
+            exit;
+        }
+        session_write_close();
+        $points = $proxmox->request('GET', '/nodes/' . rawurlencode($node['node_name']) . '/' . $type . '/' . $vmid . '/rrddata', ['timeframe'=>'hour']);
+        echo json_encode(['points'=>array_map(static fn ($point) => [
+            'time'=>(int) ($point['time'] ?? 0),
+            'cpu'=>isset($point['cpu']) ? (float) $point['cpu'] * 100 : null,
+            'ram'=>isset($point['mem']) && !empty($point['maxmem']) ? 100 * (float) $point['mem'] / (float) $point['maxmem'] : null,
+        ], $points)], JSON_THROW_ON_ERROR);
+        exit;
+    }
+
+    if (($_GET['view'] ?? '') === 'inventory') {
+        session_write_close();
+        $guests = [];
+        foreach (['qemu', 'lxc'] as $type) {
+            foreach ($proxmox->request('GET', '/nodes/' . rawurlencode($node['node_name']) . '/' . $type) as $guest) {
+                $guests[] = [
+                    'vmid'=>(int) $guest['vmid'], 'name'=>$guest['name'] ?? $type, 'type'=>$type,
+                    'status'=>$guest['status'] ?? 'unknown', 'cpus'=>(int) ($guest['cpus'] ?? 0),
+                    'ram'=>(int) ($guest['maxmem'] ?? 0), 'memoryUsed'=>(int) ($guest['mem'] ?? 0),
+                    'disk'=>(int) ($guest['maxdisk'] ?? 0), 'cpu'=>(float) ($guest['cpu'] ?? 0),
+                    'uptime'=>(int) ($guest['uptime'] ?? 0),
+                ];
+            }
+        }
+        echo json_encode(['vms'=>$guests], JSON_THROW_ON_ERROR);
+        exit;
+    }
+
     $vms = $proxmox->getVirtualMachines();
     foreach ($proxmox->request('GET', '/nodes/' . rawurlencode($node['node_name']) . '/lxc') as $guest) {
         $vms[] = [

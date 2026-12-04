@@ -14,10 +14,11 @@ if (!isAdmin()) {
 requirePostCsrf();
 
 $action = $_POST['action'] ?? null;
+$type = $_POST['type'] ?? 'qemu';
 $nodeId = filter_var($_POST['node_id'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
 $vmid = filter_var($_POST['vmid'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
 
-if (!$action || !$nodeId || !$vmid) {
+if (!$action || !$nodeId || !$vmid || !in_array($type, ['qemu', 'lxc'], true)) {
     http_response_code(400);
     echo json_encode(['error' => 'Не указаны обязательные параметры']);
     exit;
@@ -52,18 +53,18 @@ try {
     
     switch ($action) {
         case 'start':
-            $result = $proxmox->startVM($vmid);
+            $result = $type === 'lxc' ? $proxmox->startContainer($vmid) : $proxmox->startVM($vmid);
             if (!($result['success'] ?? false)) throw new DomainException($result['error'] ?? 'Запуск не выполнен');
             echo json_encode(['success' => true]);
             break;
             
         case 'stop':
-            $proxmox->stopVM($vmid);
+            $type === 'lxc' ? $proxmox->stopContainer($vmid) : $proxmox->stopVM($vmid);
             echo json_encode(['success' => true]);
             break;
             
         case 'reboot':
-            $proxmox->rebootVM($vmid);
+            $type === 'lxc' ? $proxmox->rebootContainer($vmid) : $proxmox->rebootVM($vmid);
             echo json_encode(['success' => true]);
             break;
             
