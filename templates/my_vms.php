@@ -45,7 +45,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=6">
+        <link rel="stylesheet" href="/css/workspace.css?v=7">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1323,7 +1323,6 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
-        <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>

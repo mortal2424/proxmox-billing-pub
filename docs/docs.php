@@ -338,7 +338,7 @@ $title = "Документация | HomeVlad Cloud";
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=6">
+        <link rel="stylesheet" href="/css/workspace.css?v=7">
     <?php endif; ?>
     <style>
         :root {
@@ -1725,7 +1725,6 @@ $title = "Документация | HomeVlad Cloud";
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
-        <?php require __DIR__ . '/../templates/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>

@@ -36,13 +36,12 @@ if ($embedded) {
 <?php require __DIR__.'/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css"><link rel="stylesheet" href="/css/themes.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=6"><?php endif ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=7"><?php endif ?>
 <link rel="stylesheet" href="/css/resource-usage.css?v=<?= (int)filemtime(__DIR__.'/../css/resource-usage.css') ?>">
 </head><body<?= $embedded ? ' class="cabinet-embedded"' : ($workspaceLite ? ' class="workspace"' : '') ?>>
 <?php if (!$embedded): ?>
 <?php if ($workspaceLite): ?>
 <?php require __DIR__.'/headers/workspace_nav.php'; ?><div class="workspace-layout">
-<?php require __DIR__.'/headers/workspace_sidebar.php'; ?>
 <?php else: ?>
 <?php require __DIR__.'/headers/user_header.php'; ?>
 <?php require __DIR__.'/headers/user_sidebar.php'; ?>

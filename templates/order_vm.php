@@ -109,7 +109,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=6">
+        <link rel="stylesheet" href="/css/workspace.css?v=7">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1164,7 +1164,6 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
-        <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>
@@ -1256,13 +1255,14 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
             </div>
 
             <!-- Основная форма -->
-            <form method="POST" class="order-form" id="vm-order-form">
+            <form method="POST" class="order-form<?= $workspaceLite ? ' order-workspace' : '' ?>" id="vm-order-form">
+                <div class="order-fields">
                 <input type="hidden" name="order_csrf" value="<?= htmlspecialchars($_SESSION['order_csrf']) ?>">
                 <input type="hidden" name="vm_type" id="vm-type" value="<?= $vmType ?>">
 
                 <!-- 0. Выбор типа виртуальной машины -->
                 <div class="form-section">
-                    <h3><i class="fas fa-server"></i> 0. Выберите тип виртуальной машины</h3>
+                    <h3><i class="fas fa-server"></i> Тип сервера</h3>
                     <div class="vm-type-selector">
                         <a href="?vm_type=qemu" class="vm-type-btn <?= $vmType === 'qemu' ? 'active' : '' ?>">
                             <i class="fas fa-desktop"></i> Виртуальная машина (KVM)
@@ -1275,7 +1275,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
                 <!-- 1. Выбор типа тарифа -->
                 <div class="form-section">
-                    <h3><i class="fas fa-tags"></i> 1. Выберите тип тарифного плана</h3>
+                    <h3><i class="fas fa-tags"></i> Тариф и ресурсы</h3>
 
                     <div class="tariff-type-selector">
                         <button type="button" class="tariff-type-btn active" data-tariff-type="regular">
@@ -1444,7 +1444,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                 <div class="order-details-grid">
                 <!-- 2. Выбор ноды -->
                 <div class="form-section">
-                    <h3><i class="fas fa-server"></i> 2. Выберите зону доступности</h3>
+                    <h3><i class="fas fa-server"></i> Зона доступности</h3>
                     <div class="form-group">
                         <label class="form-label" for="node-select">Зона доступности</label>
                         <select name="zone_id" class="form-control" required id="node-select">
@@ -1461,9 +1461,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     <p id="zone-resource-error" role="status" hidden></p>
                 </div>
 
-                <!-- 3. Настройка сети -->
+                <!-- Сеть -->
                 <div class="form-section">
-                    <h3><i class="fas fa-network-wired"></i> 3. Настройка сети</h3>
+                    <h3><i class="fas fa-network-wired"></i> Сеть</h3>
                     <div class="form-group">
                         <label class="form-label" for="network-select">Пул сети:</label>
                         <select name="network_pool" class="form-control" required id="network-select">
@@ -1473,9 +1473,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
                 </div>
 
-                <!-- 4. Настройка диска -->
+                <!-- Хранилище -->
                 <div class="form-section">
-                    <h3><i class="fas fa-database"></i> 4. Настройка диска</h3>
+                    <h3><i class="fas fa-database"></i> Хранилище</h3>
                     <div class="form-group">
                         <label class="form-label">Хранилище:</label>
                         <select name="storage_pool" class="form-control" required id="storage-select">
@@ -1485,9 +1485,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     </div>
                 </div>
 
-                <!-- 5. Установка ОС / Шаблон -->
+                <!-- Операционная система / Шаблон -->
                 <div class="form-section" id="os-section">
-                    <h3><i class="fas fa-compact-disc"></i> 5. Установка ОС</h3>
+                    <h3><i class="fas fa-compact-disc"></i> Операционная система</h3>
                     <?php if ($vmType === 'qemu'): ?>
                     <div class="form-group">
                         <label class="form-label" for="install-method">Способ установки</label>
@@ -1557,9 +1557,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     </div>
                 </div>
 
-                <!-- 6. Настройка VM -->
+                <!-- Имя и доступ VM -->
                 <div class="form-section">
-                    <h3><i class="fas fa-cog"></i> 6. Настройка</h3>
+                    <h3><i class="fas fa-cog"></i> Имя и доступ</h3>
                     <div class="form-group">
                         <label class="form-label">Имя хоста (hostname):</label>
                         <input type="text" name="hostname" class="form-control"
@@ -1599,9 +1599,29 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     <p class="mt-2">Для увеличения квот обратитесь к администратору через <a href='https://homevlad.ru/templates/support.php' target='_blank'>тикет систему</a>.</p>
                 </div>
 
-                <button type="submit" class="btn-submit" id="submit-btn">
-                    <i class="fas fa-shopping-cart"></i> Создать <?= $vmType === 'qemu' ? 'виртуальную машину' : 'контейнер' ?>
-                </button>
+                </div>
+                <div class="order-confirmation">
+                    <?php if ($workspaceLite): ?>
+                    <aside class="order-overview" aria-labelledby="order-overview-title">
+                        <h2 id="order-overview-title">Ваш заказ</h2>
+                        <dl>
+                            <div><dt>Тип</dt><dd><?= $vmType === 'lxc' ? 'Контейнер (LXC)' : 'Виртуальная машина (KVM)' ?></dd></div>
+                            <div><dt>Зона</dt><dd data-order-value="zone">—</dd></div>
+                            <div><dt>Ресурсы</dt><dd data-order-value="resources">—</dd></div>
+                            <div><dt>Образ</dt><dd data-order-value="image">—</dd></div>
+                            <div><dt>Сеть</dt><dd data-order-value="network">—</dd></div>
+                        </dl>
+                        <dl class="order-cost" aria-live="polite">
+                            <div data-order-hour><dt>Час</dt><dd data-order-value="hour">—</dd></div>
+                            <div data-order-day><dt>День</dt><dd data-order-value="day">—</dd></div>
+                            <div><dt data-order-month-label>Месяц</dt><dd data-order-value="month">—</dd></div>
+                        </dl>
+                    </aside>
+                    <?php endif; ?>
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <i class="fas fa-plus" aria-hidden="true"></i> Создать <?= $vmType === 'qemu' ? 'виртуальную машину' : 'контейнер' ?>
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -1609,6 +1629,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
     <?php include '../templates/headers/user_footer.php'; ?>
 
+    <?php if ($workspaceLite): ?><script src="/js/order-overview.js?v=1" defer></script><?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         const createdGuestLink = document.getElementById('created-guest-link');

@@ -290,7 +290,7 @@ $listUrl = '/templates/support.php?tab=' . $tab;
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=6">
+        <link rel="stylesheet" href="/css/workspace.css?v=7">
     <?php endif; ?>
     <link rel="stylesheet" href="/css/support.css">
 </head>
@@ -302,7 +302,6 @@ $listUrl = '/templates/support.php?tab=' . $tab;
     <?php endif; ?>
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
-        <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
 <?php if (!$workspaceLite) { include __DIR__ . '/headers/user_sidebar.php'; } ?>
 <main class="main-content support-main">
