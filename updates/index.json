@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.2",
+      "display_version": "3.0.0-Pre-release1.2",
+      "commit": "3be748a5afce71cb40865b1cb7461e8cc0646893",
+      "sha256": "c2b3e3fdbc92a431e642cc374c330e6b93127b0c936bc049161d2623bd23ce2c",
+      "summary": "Отдельные страницы мониторинга и расходов, обновлённые списки ВМ, баланс и форма заказа."
+    },
+    {
       "version": "3.0.0-rc1.1",
       "display_version": "3.0.0-Pre-release1.1",
       "commit": "3e5755b6d1d7431c0115494a97a9031848abc7e9",
