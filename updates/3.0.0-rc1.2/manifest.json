@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.2",
+  "from": "3.0.0-Pre-release1.1",
+  "source_commit": "d180469887f0ecfddb25713f5f64dac7e422baba",
+  "changelog": "- «Расходы» и «Мониторинг» открываются отдельными страницами. В мониторинге показан список ВМ и контейнеров, индикаторы CPU и RAM и боковая панель метрик выбранного сервера.\n- В «Моих ВМ» над списком расположены баланс и график расходов. Сводку ресурсов можно раскрыть под списками.\n- На странице «Баланс» история платежей представлена таблицей рядом с текущим балансом и бонусами.\n- Сводка заказа выровнена по верхней границе блока «Расположение». На узком экране она находится под полями.\n\nОбновление устанавливается поверх `v3.0.0-Pre-release1.1`. Новых миграций БД нет.\n\n",
+  "files": {
+    "css/cabinet-monitoring.css": {
+      "before": "bb47c189f3d907d7bba58e3e0fb7b0f452cf965e805381fb8e217155db10646d",
+      "sha256": "cc65949dc7986e7590d9157039eaf001cf3357205d4efc35f188a0a88d2d9838"
+    },
+    "css/workspace.css": {
+      "before": "339bcc38f0634b6cace8ba00b77fc816c3e5877d09135a9e89dc5d14b3519481",
+      "sha256": "bb44e03ee0debc5d15455e37f46e28bab05f11168db27876fbbaec269c620825"
+    },
+    "docs/docs.php": {
+      "before": "c1aae613d5097a4639a5c668826e8c26b05a65335783a91f853eb1c6a1f4206d",
+      "sha256": "4ce315286626b80073341794269326237785cf404ec787f9cf0244498e460a4f"
+    },
+    "includes/version.php": {
+      "before": "4ddd266b7f3d322426e56094c001ebd45e420b2e7a470765124f3263fd190c98",
+      "sha256": "154ed55de0a2502c5f926caa2f01ed3e32dd7df4670e5800e62428365fd19f1b"
+    },
+    "js/cabinet-monitoring.js": {
+      "before": "290f4416801d9ca3179223c8d66f7e269e47e6e9456c9458ce5f44bd7692bc7d",
+      "sha256": "1ea41d0ec0bacfaac1993ddf66b25c3509753c06c8c3906521e6234aa50270da"
+    },
+    "templates/billing.php": {
+      "before": "fe96d4c284c049e7eae78257e226dba84aaf50a5cb37c9bea5eb386329c15e0d",
+      "sha256": "623ddf58388dff939c1e8633a75687d75676a8033a62bb0baf18b892533c4b6c"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "affad40801ed39f1e54f541de9b6f900df5697413d5d7ed4f62a2957807544c1",
+      "sha256": "f364509d976c5d181a7ffd0db518ba9e921e5176eb0552185c8c61ef9f4ffcca"
+    },
+    "templates/headers/user_header.php": {
+      "before": "8221ba55439e3184ff38dae4b30fc7cfd722c9e160ca38d8c396b66d6f5d2ab5",
+      "sha256": "a299b6952f52e62567ae1fc3521ad92a277765b05d56096d373e7b5f59280903"
+    },
+    "templates/headers/user_sidebar.php": {
+      "before": "65f8a4ebc80e82f93d1f01e23fcfd89620e48202406a674d3a64281f57a31e66",
+      "sha256": "013a234bbbd398d3a3b4c2e9c3fd766e04246b903900b5ad3e0a15d1fa397f52"
+    },
+    "templates/headers/workspace_finances.php": {
+      "before": null,
+      "sha256": "3a0ec2aa4c676eed9dc2e59ed264ab89617c472eb8b7b35f4aad1dc7b2e003fd"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "0a867c8136c075e991b59d1190710ec3033f79c71d7027031d11f1b64c617337",
+      "sha256": "8f0944309f59098aa0e848816f3e9cb9955e0d79bb08859e0f58d8b6a96d3e3a"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "2f5023bb5f6a93d56b7d7e40a65767ad68a4caac8c51eb9d1e7918c752cf7c1d",
+      "sha256": "f2e9282987ea686fa86022d7754ba41472db54c550a790a2fe5d3835cd8d6d79"
+    },
+    "templates/monitoring.php": {
+      "before": "9a7766406f410f05d6358e8da86b7146fe12bb4d9bdd302e85d1af7c1c76383b",
+      "sha256": "2a30714f1ea5c6a36fd2a82ee32034c07f839ada5ddfaf12f176d6c21f093cb1"
+    },
+    "templates/my_vms.php": {
+      "before": "ef547e3daa7e6262ea7a11390f593b3d900beeba1bde0dd61bee827b4c4e52ab",
+      "sha256": "f8a7917ba76bc4a25f717e833020779d63887bd8ad58724ba29496662af3685c"
+    },
+    "templates/order_vm.php": {
+      "before": "a262113692fd2144e5638fc79b1126ceb89e5dbb76a6c3265c4f4dff1b629835",
+      "sha256": "8495cf4fd7b33533da152eaf6317fc9664ed1c38d37f158cc77980cf077dea79"
+    },
+    "templates/resource_usage.php": {
+      "before": "27dd827ac1478354253f87e1fffe0f4fc4cc3f2cc6fc22eef61f8ab1db6add51",
+      "sha256": "92b2be625a48cb2545958bff86c22cedf3b4048176591b02a4c799fd99f94eee"
+    },
+    "templates/settings.php": {
+      "before": "68a5d34fb48ae03da6d57e83e3efafa232c5b2d3287e591f9679e912778eaede",
+      "sha256": "f3ca4ee98650c3fa9fd5fe412a7162844647a1418f129e3829bfb4d8405803a2"
+    },
+    "templates/support.php": {
+      "before": "4e8cdf443eb4d30345dae174e3f3060da6923b81237006734a43bb82f3e7d79a",
+      "sha256": "0699f8b8545fd25303f152598cc210bd22df0c61ac5a78357ce004763cd63f2c"
+    },
+    "templates/telegram.php": {
+      "before": "d0853cca2aea343e111cf7c5f8b96e7b307da7946a8f2c95a6302ef56dfda982",
+      "sha256": "8d73fa78c07d1cb43b630320aa85282317d3ad9b77a2e5528bcff615ecf24f52"
+    },
+    "templates/vm_settings.php": {
+      "before": "114a00acfd5904044b4336362972d2ea397eed57cfefd55d3ec0990ef57e70c7",
+      "sha256": "0a62cd326e93c014a60e05b8d345b29e6423f825f15c2e68dc6cb70b6c0611ec"
+    }
+  }
+}
