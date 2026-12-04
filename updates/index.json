@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.5",
+      "display_version": "3.0.0-Pre-release1.5",
+      "commit": "62328979a92fd764fab517d4933edd96b6311379",
+      "sha256": "f342447ea1c285d4763f808643d8628f329cd95c3b0ee5c636ba6dd810d85b28",
+      "summary": "Операционный дашборд и рабочая консоль управления ВМ в двух темах."
+    },
+    {
       "version": "3.0.0-rc1.4",
       "display_version": "3.0.0-Pre-release1.4",
       "commit": "9e2c6d7142a04d9597883e0cd4d59fcd815a1bdb",
