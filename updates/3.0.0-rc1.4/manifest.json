@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.4",
+  "from": "3.0.0-Pre-release1.3",
+  "source_commit": "3490cd1d584e509d6d88aebe644f6b7c2ffee6e5",
+  "changelog": "На главной странице документации показаны популярные статьи, когда нет избранных.\n",
+  "files": {
+    "docs/docs.php": {
+      "before": "06e5ac72ae3f58a8f4f3c437d716fd847428c89e357e3cbb7baa6c2bb7c7d1fd",
+      "sha256": "854dab5f605e7917f2764f608e2441dbf89721144150efbdaec60e95a6e61eeb"
+    },
+    "includes/version.php": {
+      "before": "222e1d69b0aa2d334e6c44fdf2e085cbb0c91301b6b4624f498b3d9dbbc79acc",
+      "sha256": "3e3abdcc2a48c63c9bf63b03bd72c55917b70a7cc9401b5ba53fe48b4b855785"
+    }
+  }
+}
