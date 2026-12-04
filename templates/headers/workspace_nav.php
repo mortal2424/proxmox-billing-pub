@@ -29,13 +29,12 @@ if (in_array($workspaceCurrent, ['vm_settings.php', 'order_vm.php'], true)) {
                 </a>
             <?php endforeach; ?>
         </nav>
-        <details class="portal-more">
+        <details class="portal-more"<?= $workspaceCurrent === 'docs.php' ? ' data-current-section' : '' ?>>
             <summary><i class="fas fa-ellipsis" aria-hidden="true"></i> Ещё</summary>
             <div class="portal-account-menu">
                     <a href="/templates/support.php">Поддержка</a>
                     <a href="/templates/telegram.php">Telegram</a>
-                    <a href="/docs/docs.php">Документация</a>
-                    <a href="/templates/my_networks.php">Мои сети</a>
+                    <a href="/docs/docs.php"<?= $workspaceCurrent === 'docs.php' ? ' aria-current="page"' : '' ?>>Документация</a>
                     <a href="/status/" data-cabinet-dialog="Статус платформы">Статус платформы</a>
             </div>
         </details>

@@ -649,6 +649,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=1">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1860,15 +1861,28 @@ $title = "Биллинг | HomeVlad Cloud";
                 </h1>
                     <p>Пополняйте баланс и сверяйте платежи и списания.</p>
                 </div>
+                <?php if (!$workspaceLite): ?>
                 <div class="header-actions" style="display: flex; gap: 12px;">
                     <button class="btn btn-primary" onclick="window.location.reload()">
                         <i class="fas fa-sync-alt"></i> Обновить
                     </button>
                 </div>
+                <?php endif; ?>
             </div>
 
             <div class="billing-layout">
             <aside class="billing-summary">
+            <?php if ($workspaceLite): ?>
+                <div class="billing-current">
+                    <h2>Текущий баланс</h2>
+                    <strong><?= number_format($user['balance'], 2, ',', ' ') ?> ₽</strong>
+                    <?php if ($user['balance'] < 0): ?><span>Задолженность</span><?php endif; ?>
+                </div>
+                <div class="billing-bonus-row">
+                    <span><i class="fas fa-gift" aria-hidden="true"></i> Бонусы</span>
+                    <strong><?= number_format($user['bonus_balance'], 2, ',', ' ') ?> ₽</strong>
+                </div>
+            <?php else: ?>
             <!-- Статистика -->
             <div class="stats-grid workspace-summary">
                 <!-- Текущий баланс -->
@@ -1919,6 +1933,8 @@ $title = "Биллинг | HomeVlad Cloud";
                     <div class="stat-details">в месяц</div>
                 </div>
             </div>
+
+            <?php endif; ?>
 
                 <a class="billing-top-up" href="#payment-form"><i class="fas fa-plus" aria-hidden="true"></i> Пополнить</a>
             </aside>
@@ -2102,7 +2118,17 @@ $title = "Биллинг | HomeVlad Cloud";
             <!-- Табы истории -->
             </div>
             <section class="billing-history" aria-labelledby="billing-history-heading">
-            <h2 id="billing-history-heading">История операций</h2>
+                        <header class="billing-history-head">
+                <h2 id="billing-history-heading">История операций</h2>
+                <?php if ($workspaceLite): ?>
+                    <div class="billing-ledger-filters" id="billing-ledger-filters">
+                        <input type="search" id="billing-payment-search" placeholder="Поиск по платежам" aria-label="Поиск по платежам на этой странице">
+                        <select id="billing-payment-status" aria-label="Статус платежа">
+                            <option value="">Все статусы</option><option value="completed">Зачислено</option><option value="pending">Ожидание</option><option value="failed">Ошибка</option>
+                        </select>
+                    </div>
+                <?php endif; ?>
+            </header>
             <div class="history-tabs">
                 <div class="history-tab active" data-tab="payments">История платежей</div>
                 <div class="history-tab" data-tab="debits">История списаний</div>
@@ -2158,7 +2184,7 @@ $title = "Биллинг | HomeVlad Cloud";
                                         default => ['pending', 'Ожидание'],
                                     };
                                 ?>
-                                <tr>
+                                <tr data-payment-status="<?= $state[0] ?>">
                                     <td><?= date('d.m.Y H:i', strtotime($payment['created_at'])) ?></td>
                                     <td class="billing-ledger-amount">+<?= number_format($payment['amount'], 2, ',', ' ') ?> ₽</td>
                                     <td><span class="billing-ledger-state status-<?= $state[0] ?>"><?= $state[1] ?></span></td>
@@ -2172,6 +2198,7 @@ $title = "Биллинг | HomeVlad Cloud";
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
+                        <p id="billing-payment-empty" hidden>На этой странице нет подходящих платежей.</p>
                     </div>
                     <?php else: ?>
                     <?php foreach ($payments as $payment): ?>
@@ -2376,6 +2403,7 @@ $title = "Биллинг | HomeVlad Cloud";
     </div>
     <?php if ($workspaceLite): ?></div><?php endif; ?>
 
+    <?php if ($workspaceLite): ?><script src="/js/billing-ledger.js?v=1" defer></script><?php endif; ?>
     <script>
         // Данные для графиков из PHP
         const chartData = {

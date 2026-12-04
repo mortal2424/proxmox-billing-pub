@@ -339,6 +339,7 @@ $title = "Документация | HomeVlad Cloud";
     <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=1">
     <?php endif; ?>
     <style>
         :root {
@@ -1725,6 +1726,16 @@ $title = "Документация | HomeVlad Cloud";
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
+        <header class="docs-workspace-title">
+            <div><h1>Документация</h1><p>Руководства и ответы на вопросы по HomeVlad Cloud.</p></div>
+            <form action="/docs/docs.php" method="get" role="search">
+                <input type="hidden" name="action" value="search">
+                <label><span class="docs-search-icon fas fa-search" aria-hidden="true"></span>
+                    <input type="search" name="q" placeholder="Поиск по документации" aria-label="Поиск по документации" value="<?= htmlspecialchars($search_query) ?>">
+                </label>
+                <button type="submit">Найти</button>
+            </form>
+        </header>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>
@@ -1745,8 +1756,9 @@ $title = "Документация | HomeVlad Cloud";
 
                 <?php if ($action === 'list' || $action === 'search'): ?>
                     <!-- Список статей или результаты поиска -->
-                    <div class="docs-header">
-                        <h1>
+                    <div class="docs-header<?= $workspaceLite ? ' docs-workspace-subhead' : '' ?>">
+                        <?php $listHeading = $workspaceLite ? 'h2' : 'h1'; ?>
+                        <<?= $listHeading ?>>
                             <i class="fas fa-<?= $action === 'search' ? 'search' : 'book' ?>"></i>
                             <?php if ($action === 'search'): ?>
                                 Результаты поиска
@@ -1758,11 +1770,11 @@ $title = "Документация | HomeVlad Cloud";
                             <?php else: ?>
                                 Все статьи
                             <?php endif; ?>
-                        </h1>
+                        </<?= $listHeading ?>>
 
                         <?php if ($action === 'search'): ?>
                             <p>По запросу "<?= htmlspecialchars($search_query) ?>"</p>
-                        <?php else: ?>
+                        <?php elseif (!$workspaceLite): ?>
                             <p>База знаний и документация по платформе HomeVlad Cloud</p>
                         <?php endif; ?>
                     </div>
@@ -1817,6 +1829,7 @@ $title = "Документация | HomeVlad Cloud";
                     <?php else: ?>
                         <!-- Популярные и избранные статьи -->
                         <?php if (!$category_slug && empty($search_results)): ?>
+                            <?php if (!$workspaceLite): ?>
                             <div class="docs-stats-grid">
                                 <div class="docs-stat-card">
                                     <div class="docs-stat-icon">
@@ -1861,6 +1874,7 @@ $title = "Документация | HomeVlad Cloud";
                                 </div>
                             </div>
 
+                            <?php endif; ?>
                             <?php if (!empty($featured_docs)): ?>
                                 <h2 style="color: var(--docs-text); margin-bottom: 20px;">
                                     <i class="fas fa-star" style="color: #ffd700;"></i> Избранные статьи
@@ -2228,9 +2242,10 @@ $title = "Документация | HomeVlad Cloud";
         <!-- Правый сайдбар документации -->
         <div class="docs-sidebar-right" id="docsSidebarRight">
             <div class="docs-sidebar-right-header">
-                <h3><i class="fas fa-book"></i> <span>Документация</span></h3>
+                <h3><i class="fas fa-book" aria-hidden="true"></i> <span><?= $workspaceLite ? 'Разделы' : 'Документация' ?></span></h3>
             </div>
 
+            <?php if (!$workspaceLite): ?>
             <div class="docs-search-right">
                 <form action="/docs/docs.php" method="GET">
                     <input type="hidden" name="action" value="search">
@@ -2239,6 +2254,7 @@ $title = "Документация | HomeVlad Cloud";
                 </form>
             </div>
 
+            <?php endif; ?>
             <div class="docs-categories-right">
                 <?php foreach ($categories as $category):
                     $doc_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM docs WHERE category_id = ? AND status = 'published'");
