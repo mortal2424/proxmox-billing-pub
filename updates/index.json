@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1",
+      "display_version": "3.0.0-Pre-release1",
+      "commit": "68957be156b83f367fdd5dae572ac9e6693f84ed",
+      "sha256": "0ebc1b99eab1553eb481445c33b54673f72e5e871353f24ce9832ea90de179d9",
+      "summary": "Новый личный кабинет, дашборд с квотами и расходами и форма заказа ВМ и LXC."
+    },
+    {
       "version": "2.5.1-rc1.6.5",
       "display_version": "2.5.1-Pre-release1.6.5",
       "commit": "40b8576ac747d834ad489201e293bbd9c6b17897",
