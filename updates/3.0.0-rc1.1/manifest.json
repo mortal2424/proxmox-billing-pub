@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.1",
+  "from": "3.0.0-Pre-release1",
+  "source_commit": "754ca5cad9560de6515bcd06165459e99aaf594e",
+  "changelog": "- Обзор по утверждённому макету: быстрые действия вверху, горизонтальные квоты, баланс и график рядом, таблица последних ВМ ниже.\n- Новая шапка с меню «Ещё», компактные списки ВМ и LXC, баланс и история платежей в отдельных колонках.\n- Мониторинг с таблицей серверов и графиками CPU и RAM, расходы с графиком списаний и карточками ресурсов.\n- Форма заказа с блоками расположения, ресурсов, установки и сети. Сводка и кнопка подтверждения находятся справа.\n- Светлая и тёмная темы. Новый кабинет открывается по умолчанию, классический вид можно выбрать в профиле.\n",
+  "files": {
+    "css/cabinet-monitoring.css": {
+      "before": null,
+      "sha256": "bb47c189f3d907d7bba58e3e0fb7b0f452cf965e805381fb8e217155db10646d"
+    },
+    "css/cloud-overview.css": {
+      "before": "c70d55742ad076298df431301a626b2333d1665eeb5d7763388dd73dc3a4aef1",
+      "sha256": "fee643dc6372959f426d391264f72ff0c3534f20e66cbcd6324e237f0f402459"
+    },
+    "css/resource-usage.css": {
+      "before": "ead8361663979a11d963743c29f59c44b25ec277a2f18389970878c60e0d47dc",
+      "sha256": "e79b6037a2a1252e32650f4be742b28c367ed0f58ecd554b5f2994c6375f961c"
+    },
+    "css/workspace.css": {
+      "before": "b24c135fdc3d56bba17d868368dcc315b1ea54c7daa4b8c1292a3e6eea9360f1",
+      "sha256": "339bcc38f0634b6cace8ba00b77fc816c3e5877d09135a9e89dc5d14b3519481"
+    },
+    "docs/docs.php": {
+      "before": "04a922bf1565c9edcd464ad9632ab8ac0582f71817e216b4a60e1da861c77764",
+      "sha256": "c1aae613d5097a4639a5c668826e8c26b05a65335783a91f853eb1c6a1f4206d"
+    },
+    "includes/version.php": {
+      "before": "730855a807f8491d80f9233ae240f0f1ff9348727b180af2842945f4101402cc",
+      "sha256": "4ddd266b7f3d322426e56094c001ebd45e420b2e7a470765124f3263fd190c98"
+    },
+    "js/cabinet-monitoring.js": {
+      "before": null,
+      "sha256": "290f4416801d9ca3179223c8d66f7e269e47e6e9456c9458ce5f44bd7692bc7d"
+    },
+    "js/cloud-overview.js": {
+      "before": "619ac65baea4ac1ca365bebc075feed83f43f5ed3169a0749b3f5efb073dbdf2",
+      "sha256": "330d44d8b5123361d1adbb70d99165e5c4d85caa55b7fcc7fd80667314e7042c"
+    },
+    "templates/billing.php": {
+      "before": "8ecc6b7aa0b5b6604439359ca54035397ee240a56f467896ae854698c120634a",
+      "sha256": "fe96d4c284c049e7eae78257e226dba84aaf50a5cb37c9bea5eb386329c15e0d"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "f0365f93b8539e5675a63f1e2f45a149b012f5acb3e2a5319f112a8089584c10",
+      "sha256": "affad40801ed39f1e54f541de9b6f900df5697413d5d7ed4f62a2957807544c1"
+    },
+    "templates/headers/user_footer.php": {
+      "before": "da9788300049a9fd2fc895711ee7e125cc8cf3cafb3688c400890739da2b4833",
+      "sha256": "cb08254459d6c780835a2db2695677237e0ba34704f290182a70053300b29c9d"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "08a8b16ade99ad194ed1be829e92dba2af389cdeff9e9b713af5027a49bdf2ad",
+      "sha256": "2f5023bb5f6a93d56b7d7e40a65767ad68a4caac8c51eb9d1e7918c752cf7c1d"
+    },
+    "templates/headers/workspace_preference.php": {
+      "before": "5da96cbc5936a8064eb3af070f851f986ddc13000e8f29269c32879b75016194",
+      "sha256": "200912899bec739058990871a17770478bd7264915f26a52dc940b6cb439f487"
+    },
+    "templates/headers/workspace_switch.php": {
+      "before": "30d86cfe8e9a6d93ece76d66b865f242f7ae1c28bf36dbfe09c24e4d2bb4dc05",
+      "sha256": "4f97bc7e5c0fa38340c87b4ad4298b7cb3006ba612b07cb583683968a2a1161c"
+    },
+    "templates/monitoring.php": {
+      "before": "e2096b6cbe7f589a65958444fb676cf07a0356a7152ac910b6b31699b7c472f5",
+      "sha256": "9a7766406f410f05d6358e8da86b7146fe12bb4d9bdd302e85d1af7c1c76383b"
+    },
+    "templates/my_vms.php": {
+      "before": "bdc5818a86940c85f36b91bdd45faaaf6ff9222f56e9d9844aa57d5d542f0698",
+      "sha256": "ef547e3daa7e6262ea7a11390f593b3d900beeba1bde0dd61bee827b4c4e52ab"
+    },
+    "templates/order_vm.php": {
+      "before": "516be0ce5dd3d82fd7ea848b5085f09be46173f425011b93f26cec887ea08ab8",
+      "sha256": "a262113692fd2144e5638fc79b1126ceb89e5dbb76a6c3265c4f4dff1b629835"
+    },
+    "templates/resource_usage.php": {
+      "before": "5adb71359c55e7d3db619a3889b793a8c98cf58172bdc5d1c55175abe2a345ae",
+      "sha256": "27dd827ac1478354253f87e1fffe0f4fc4cc3f2cc6fc22eef61f8ab1db6add51"
+    },
+    "templates/settings.php": {
+      "before": "d5bc6539e0231120764fd48cd5fd15b1a7a631bd95fe577ac6518db01b4f5314",
+      "sha256": "68a5d34fb48ae03da6d57e83e3efafa232c5b2d3287e591f9679e912778eaede"
+    },
+    "templates/support.php": {
+      "before": "b0272ed6ccfc65dff08f25db40863dc2d18702d86d7dc4119010ef6ba5983f7b",
+      "sha256": "4e8cdf443eb4d30345dae174e3f3060da6923b81237006734a43bb82f3e7d79a"
+    },
+    "templates/telegram.php": {
+      "before": "c2222305f1c309bfc727a50a6643558ab4529f5262b37324d22592c203dce234",
+      "sha256": "d0853cca2aea343e111cf7c5f8b96e7b307da7946a8f2c95a6302ef56dfda982"
+    },
+    "templates/vm_settings.php": {
+      "before": "51226bbe5d315daffc77b31f5bb5449a25e79d7e687ee9b0db8ddc37b99a7c15",
+      "sha256": "114a00acfd5904044b4336362972d2ea397eed57cfefd55d3ec0990ef57e70c7"
+    }
+  }
+}
