@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1",
+  "from": "2.5.1-Pre-release1.6.5",
+  "source_commit": "9152a65fcb2df2e758ef7dcfe21d5872615194e4",
+  "changelog": "- Личный кабинет с верхней навигацией, светлой и тёмной темами. «Администрирование» находится в меню профиля и доступно администраторам.\n- Дашборд с балансом, графиком расходов за 7, 30 и 90 дней, квотами, быстрыми действиями и таблицей ВМ и LXC.\n- Форма заказа QEMU и LXC со сводкой конфигурации и стоимости.\n- Мониторинг, статус платформы и потребление ресурсов открываются в окнах кабинета.\n- Обновление рассчитано на 2.5.1-Pre-release1.6.5 с файлами main на d1f6827. Новых миграций БД нет.\n",
+  "files": {
+    "css/cloud-overview.css": {
+      "before": "ada3901b5d09fb4f1e0c2da89ed0d46a15f9cf0e4ed62f3b8f8552f04f1276d5",
+      "sha256": "c70d55742ad076298df431301a626b2333d1665eeb5d7763388dd73dc3a4aef1"
+    },
+    "css/workspace.css": {
+      "before": "c3df31eb32445f2eae2799fc411e33bf528976ff31d75eb0204d1f2ae9195c1b",
+      "sha256": "b24c135fdc3d56bba17d868368dcc315b1ea54c7daa4b8c1292a3e6eea9360f1"
+    },
+    "docs/docs.php": {
+      "before": "5db57bf1d0b3c1fafea5ffcc410815dc056b9098ed4462177ae9103232541b5d",
+      "sha256": "04a922bf1565c9edcd464ad9632ab8ac0582f71817e216b4a60e1da861c77764"
+    },
+    "includes/version.php": {
+      "before": "bcdcee366311ced26508ee83a33f3141bcc0ba61c06b9380e6fa40128341272a",
+      "sha256": "730855a807f8491d80f9233ae240f0f1ff9348727b180af2842945f4101402cc"
+    },
+    "js/cloud-overview.js": {
+      "before": null,
+      "sha256": "619ac65baea4ac1ca365bebc075feed83f43f5ed3169a0749b3f5efb073dbdf2"
+    },
+    "js/order-overview.js": {
+      "before": null,
+      "sha256": "c85c63d3be35868e301bb5b1c6afb75e8eb41f9be3091539256d60f23dac1f4a"
+    },
+    "templates/billing.php": {
+      "before": "2378e6887730b04b52879af1efaba3db636d1b2a77c3e11bef80eb40292d3eaf",
+      "sha256": "8ecc6b7aa0b5b6604439359ca54035397ee240a56f467896ae854698c120634a"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "304d856ce243bf2b099bedeea0aa1ab2b1203e57f323a388f59d22486b2915ea",
+      "sha256": "f0365f93b8539e5675a63f1e2f45a149b012f5acb3e2a5319f112a8089584c10"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "2ff44c688b85cc546e9a4d08b67888bc863cb19d6c4a5a591e359d4d5dafdb94",
+      "sha256": "08a8b16ade99ad194ed1be829e92dba2af389cdeff9e9b713af5027a49bdf2ad"
+    },
+    "templates/headers/workspace_preference.php": {
+      "before": "f193e8fa997b766dd9b1a7af0376ef90fdee88b4647b61d52cd2cfee0bacd8f7",
+      "sha256": "5da96cbc5936a8064eb3af070f851f986ddc13000e8f29269c32879b75016194"
+    },
+    "templates/headers/workspace_switch.php": {
+      "before": "41a5e2cb584e7ad04a794e1799a922607617b2c0a7a98f9dd17346844edead2f",
+      "sha256": "30d86cfe8e9a6d93ece76d66b865f242f7ae1c28bf36dbfe09c24e4d2bb4dc05"
+    },
+    "templates/monitoring.php": {
+      "before": "144b7cb572dfe137557a488628f47de0bd9ce0d3080b6b76aaa6026a2e2b9348",
+      "sha256": "e2096b6cbe7f589a65958444fb676cf07a0356a7152ac910b6b31699b7c472f5"
+    },
+    "templates/my_vms.php": {
+      "before": "6f1d27812d14b4b89ca5f3fc4a31932663e7aa5c493aa108e10e708089ecaae7",
+      "sha256": "bdc5818a86940c85f36b91bdd45faaaf6ff9222f56e9d9844aa57d5d542f0698"
+    },
+    "templates/order_vm.php": {
+      "before": "aa56f959aae3486368fa08d186c7f4d914d208baf461ecec60b2c9fd9e6a7fba",
+      "sha256": "516be0ce5dd3d82fd7ea848b5085f09be46173f425011b93f26cec887ea08ab8"
+    },
+    "templates/resource_usage.php": {
+      "before": "57e82a8911def25bb92f029e1c1c81fa167e9453e0434b0d52194a2887ab2803",
+      "sha256": "5adb71359c55e7d3db619a3889b793a8c98cf58172bdc5d1c55175abe2a345ae"
+    },
+    "templates/settings.php": {
+      "before": "427ffde86205feabdb0466b14e0e3143b1bf78ad5d0fd60850bc52f650f9cc60",
+      "sha256": "d5bc6539e0231120764fd48cd5fd15b1a7a631bd95fe577ac6518db01b4f5314"
+    },
+    "templates/support.php": {
+      "before": "b90cd3bb73498e8591dc1960138b3eb583a1a27d939a1f48478d9c077d972ad8",
+      "sha256": "b0272ed6ccfc65dff08f25db40863dc2d18702d86d7dc4119010ef6ba5983f7b"
+    },
+    "templates/telegram.php": {
+      "before": "ae93db5359f9e4d0d73de755759f90d50d2272a5bb71d46ab7733ab0fcba2890",
+      "sha256": "c2222305f1c309bfc727a50a6643558ab4529f5262b37324d22592c203dce234"
+    },
+    "templates/vm_settings.php": {
+      "before": "5d820b7371dffc490beebfb015cc4e61993e0b96ebf1ce16c6f1010a6f0b7030",
+      "sha256": "51226bbe5d315daffc77b31f5bb5449a25e79d7e687ee9b0db8ddc37b99a7c15"
+    }
+  }
+}
