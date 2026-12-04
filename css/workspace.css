@@ -615,3 +615,65 @@ body.workspace.dark-theme {
     .portal-account summary i { font-size: 1.1rem; }
     .portal-more summary { font-size: .8rem; }
 }
+
+.workspace .main-content > .page-header { padding-block: 0 12px; margin-bottom: 15px; border-bottom: 0; }
+.workspace .workspace-title .page-title { color: var(--workspace-ink); background: none; -webkit-text-fill-color: currentColor; font-size: clamp(1.65rem, 3vw, 2.1rem); line-height: 1.15; }
+.workspace .order-workspace { grid-template-columns: minmax(0,2.2fr) minmax(260px,1fr); row-gap: 12px; }
+.workspace .order-type-bar { grid-column: 1 / -1; margin: 0; }
+.workspace .order-fields { min-width: 0; }
+.workspace .order-confirmation .order-overview { background: var(--workspace-surface); padding: 0 16px 12px; }
+.workspace .order-overview-head { margin: 0 -16px 8px; padding: 14px 16px; background: var(--workspace-tint); }
+.workspace .order-overview-head h2 { margin: 0 0 4px; }
+.workspace .order-overview-head p { margin: 0; color: var(--workspace-muted); font-size: .85rem; }
+.workspace .order-overview dt i { color: var(--mint-text); width: 1.15em; }
+.workspace .order-overview dd { font-weight: 600; }
+.workspace .order-overview .order-cost dd { font-size: 1.08rem; }
+@media (max-width: 840px) {
+    .workspace .order-workspace { grid-template-columns: minmax(0,1fr); }
+}
+
+.workspace-guests .guest-finances { grid-template-areas: "balance expenses"; margin-bottom: 16px; }
+.workspace-guests .guest-resources-summary { margin-bottom: 16px; padding: 12px 14px; background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: 10px; }
+.workspace-guests .guest-resources-summary summary { cursor: pointer; }
+.workspace-guests #stats-grid { margin: 10px 0 0; }
+.workspace-guests .vm-section .section-title { font-size: 1.24rem; }
+.workspace-guests .vm-section .section-title i { display: none; }
+.workspace-guests .vm-card.compact .vm-name { font-size: .98rem; }
+.workspace-guests .vm-card.compact .vm-row-image { color: var(--workspace-muted); }
+.workspace-guests .vm-card.compact .vm-row-details .vm-row-meta { font-size: .75rem; gap: 4px 8px; }
+.workspace-guests .guest-column-head { display: none; }
+@media (min-width: 1041px) {
+    .workspace-guests .vm-section:has(.vm-card.compact) .guest-column-head {
+        display: grid; grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px;
+        gap: 14px; padding: 8px 10px; background: var(--workspace-table); border-radius: 6px; color: var(--workspace-muted); font-size: .83rem;
+    }
+    .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px; }
+}
+@media (max-width: 740px) { .workspace-guests .guest-finances { grid-template-areas: "balance" "expenses"; } }
+
+body.workspace-billing .workspace-layout .main-container,
+body.workspace-billing .workspace-layout .main-content { width: 100%; max-width: none; }
+.workspace-billing .billing-layout { grid-template-columns: minmax(260px, 1fr) minmax(0, 2.4fr); align-items: start; }
+.workspace-billing .billing-history h2 { font-size: 1.2rem; }
+.workspace-billing .billing-summary .stat-card { gap: 6px; }
+.workspace-billing .billing-summary .stat-header { gap: 6px; justify-content: flex-start; min-width: 0; }
+.workspace-billing .billing-summary .stat-icon { flex: 0 0 26px; width: 26px; height: 26px; font-size: .85rem; background: var(--workspace-tint); color: var(--mint-text); box-shadow: none; }
+.workspace-billing .billing-summary .stat-label { font-size: .86rem; overflow-wrap: anywhere; }
+.workspace-billing .billing-summary .stat-card:not(.balance) .stat-value { font-size: .95rem; }
+.workspace-billing .billing-summary .stat-details { font-size: .76rem; }
+.workspace-billing .billing-summary .balance .stat-value { font-size: 2.2rem; color: var(--workspace-ink); }
+.workspace-billing .billing-history .history-tabs { margin: 0 0 10px; background: var(--workspace-table); box-shadow: none; }
+.workspace-billing .billing-history .history-tab { padding: 7px 12px; font-size: .86rem; box-shadow: none; }
+.workspace-billing .billing-history .history-tab.active { background: var(--workspace-tint); color: var(--mint-text); }
+.billing-ledger-scroll { overflow-x: auto; }
+.billing-ledger { width: 100%; min-width: 470px; border-collapse: collapse; font-size: .88rem; }
+.billing-ledger th, .billing-ledger td { padding: 10px; text-align: left; border-bottom: 1px solid var(--workspace-border); }
+.billing-ledger th { background: var(--workspace-table); }
+.billing-ledger td:first-child, .billing-ledger-amount { white-space: nowrap; }
+.billing-ledger-amount { font-variant-numeric: tabular-nums; font-weight: 650; }
+.billing-ledger td:last-child { overflow-wrap: anywhere; }
+.billing-ledger td small { display: block; color: var(--workspace-muted); margin-top: 3px; }
+.billing-ledger-state { display: inline-block; border-radius: 6px; padding: 3px 6px; }
+.billing-ledger-state.status-completed { background: var(--workspace-positive-bg); color: var(--workspace-positive); }
+.billing-ledger-state.status-pending { background: var(--workspace-warning-bg); color: var(--workspace-warning); }
+@media (max-width: 760px) { .workspace-billing .billing-layout { grid-template-columns: minmax(0,1fr); } }

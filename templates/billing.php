@@ -648,7 +648,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=8">
+        <link rel="stylesheet" href="/css/workspace.css?v=9">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1688,7 +1688,7 @@ $title = "Биллинг | HomeVlad Cloud";
         }
     </style>
 </head>
-<body<?= $workspaceLite ? ' class="workspace"' : '' ?>>
+<body<?= $workspaceLite ? ' class="workspace workspace-billing"' : '' ?>>
     <?php if ($workspaceLite): ?>
         <?php require __DIR__ . '/headers/workspace_nav.php'; ?>
     <?php else: ?>
@@ -2146,6 +2146,34 @@ $title = "Биллинг | HomeVlad Cloud";
                         </button>
                     </div>
                 <?php else: ?>
+                    <?php if ($workspaceLite): ?>
+                    <div class="billing-ledger-scroll">
+                        <table class="billing-ledger">
+                            <thead><tr><th scope="col">Дата</th><th scope="col">Сумма</th><th scope="col">Статус</th><th scope="col">Операция</th></tr></thead>
+                            <tbody>
+                                <?php foreach ($payments as $payment):
+                                    $state = match ($payment['status']) {
+                                        'completed' => ['completed', 'Зачислено'],
+                                        'failed' => ['failed', 'Ошибка'],
+                                        default => ['pending', 'Ожидание'],
+                                    };
+                                ?>
+                                <tr>
+                                    <td><?= date('d.m.Y H:i', strtotime($payment['created_at'])) ?></td>
+                                    <td class="billing-ledger-amount">+<?= number_format($payment['amount'], 2, ',', ' ') ?> ₽</td>
+                                    <td><span class="billing-ledger-state status-<?= $state[0] ?>"><?= $state[1] ?></span></td>
+                                    <td>
+                                        <?= htmlspecialchars($payment['description']) ?>
+                                        <?php if (!empty($payment['control_word'])): ?>
+                                        <small><?= htmlspecialchars($payment['control_word']) ?></small>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php else: ?>
                     <?php foreach ($payments as $payment): ?>
                         <div class="payment-item">
                             <div>
@@ -2172,6 +2200,8 @@ $title = "Биллинг | HomeVlad Cloud";
                             </div>
                         </div>
                     <?php endforeach; ?>
+
+                    <?php endif; ?>
 
                     <?php if ($payments_total_pages > 1): ?>
                         <div class="pagination">

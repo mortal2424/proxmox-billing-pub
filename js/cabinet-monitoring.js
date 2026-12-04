@@ -15,6 +15,15 @@
     let charts = [];
 
     const percent = value => Number.isFinite(value) ? Math.round(value) + '%' : '—';
+    function showMetric(row, metric, value) {
+        const cell = row.querySelector(`[data-metric="${metric}"]`);
+        cell.querySelector('span').textContent = percent(value);
+        const bar = cell.querySelector('progress');
+        bar.hidden = !Number.isFinite(value);
+        if (!bar.hidden) bar.value = Math.max(0, Math.min(value, 100));
+        if (row === selected) byId('monitor-live-' + metric).textContent = percent(value);
+    }
+
     const metricsUrl = row => '?guest_id=' + row.dataset.monitorGuest + '&type=' + row.dataset.kind;
     async function fetchLatest(row) {
         if (prefetched.has(row)) return;
@@ -23,8 +32,8 @@
             const data = await fetch('/api/get_latest_metrics.php' + metricsUrl(row)).then(response => response.json());
             if (!data.success) return;
             const {cpu_usage, mem_usage, mem_total} = data.data;
-            row.querySelector('[data-metric="cpu"]').textContent = percent(cpu_usage);
-            row.querySelector('[data-metric="ram"]').textContent = percent(mem_usage / mem_total * 100);
+            showMetric(row, "cpu", cpu_usage);
+            showMetric(row, "ram", mem_usage / mem_total * 100);
         } catch {
             prefetched.delete(row);
         }
@@ -79,6 +88,9 @@
         selected = row;
         event.currentTarget.setAttribute('aria-expanded', 'true');
         byId('monitor-title').textContent = event.currentTarget.textContent.trim();
+        for (const metric of ['cpu', 'ram']) {
+            byId('monitor-live-' + metric).textContent = row.querySelector(`[data-metric="${metric}"] span`).textContent;
+        }
         detail.hidden = false;
         loadHistory();
     }));
@@ -94,4 +106,5 @@
     next.addEventListener('click', () => { page++; renderPage(); });
     search.addEventListener('input', () => { page = 0; renderPage(); });
     renderPage();
+    if (window.matchMedia('(min-width: 1100px)').matches) rows[0]?.querySelector('button').click();
 })();

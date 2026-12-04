@@ -25,3 +25,13 @@
 .monitor-infra { margin-top: 16px; }
 .monitor-infra summary { cursor: pointer; }
 @media(max-width: 950px) { .monitor-layout:has(.monitor-detail:not([hidden])) { grid-template-columns: minmax(0,1fr); } }
+
+.monitor-page-heading { margin: 0 0 18px; }
+.monitor-page-heading p { margin: 4px 0 0; color: var(--workspace-muted,#526276); }
+.monitor-table small { display: block; padding-top: 3px; color: var(--workspace-muted,#526276); }
+.monitor-table progress { display: block; width: 100%; min-width: 38px; height: 5px; margin-top: 4px; accent-color: #008575; }
+.monitor-table progress[hidden] { display: none; }
+.monitor-detail { align-self: start; }
+.monitor-live { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.monitor-live > div { display: flex; justify-content: space-between; gap: 6px; padding: 8px 10px; background: var(--workspace-tint,#e4f5f1); border-radius: 7px; }
+#monitor-charts > section { border: 1px solid var(--monitor-border); border-radius: 9px; margin-top: 12px; padding: 0 10px 10px; }

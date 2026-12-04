@@ -109,7 +109,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=8">
+        <link rel="stylesheet" href="/css/workspace.css?v=9">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1241,10 +1241,6 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
             <!-- Основная форма -->
             <form method="POST" class="order-form<?= $workspaceLite ? ' order-workspace' : '' ?>" id="vm-order-form">
-                <div class="order-fields">
-                <input type="hidden" name="order_csrf" value="<?= htmlspecialchars($_SESSION['order_csrf']) ?>">
-                <input type="hidden" name="vm_type" id="vm-type" value="<?= $vmType ?>">
-
                 <div class="order-type-bar"><div class="vm-type-selector">
                         <a href="?vm_type=qemu" class="vm-type-btn <?= $vmType === 'qemu' ? 'active' : '' ?>">
                             <i class="fas fa-desktop"></i> Виртуальная машина (KVM)
@@ -1253,6 +1249,10 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                             <i class="fas fa-box"></i> Контейнер (LXC)
                         </a>
                     </div></div>
+                <div class="order-fields">
+                <input type="hidden" name="order_csrf" value="<?= htmlspecialchars($_SESSION['order_csrf']) ?>">
+                <input type="hidden" name="vm_type" id="vm-type" value="<?= $vmType ?>">
+
                 <section class="form-section order-location">
                     <h3>Расположение</h3>
                     <p class="order-section-note">Где разместить сервер и его данные.</p>
@@ -1567,13 +1567,16 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                 <div class="order-confirmation">
                     <?php if ($workspaceLite): ?>
                     <aside class="order-overview" aria-labelledby="order-overview-title">
-                        <h2 id="order-overview-title">К заказу</h2><p>Проверьте параметры перед созданием.</p>
+                        <header class="order-overview-head">
+                            <h2 id="order-overview-title">К заказу</h2>
+                            <p>Проверьте параметры перед созданием.</p>
+                        </header>
                         <dl>
-                            <div><dt>Тип</dt><dd><?= $vmType === 'lxc' ? 'Контейнер (LXC)' : 'Виртуальная машина (KVM)' ?></dd></div>
-                            <div><dt>Зона</dt><dd data-order-value="zone">—</dd></div>
-                            <div><dt>Ресурсы</dt><dd data-order-value="resources">—</dd></div>
-                            <div><dt>Образ</dt><dd data-order-value="image">—</dd></div>
-                            <div><dt>Сеть</dt><dd data-order-value="network">—</dd></div>
+                            <div><dt><i class="fas fa-server" aria-hidden="true"></i> Тип</dt><dd><?= $vmType === 'lxc' ? 'Контейнер (LXC)' : 'Виртуальная машина (KVM)' ?></dd></div>
+                            <div><dt><i class="fas fa-location-dot" aria-hidden="true"></i> Зона</dt><dd data-order-value="zone">—</dd></div>
+                            <div><dt><i class="fas fa-microchip" aria-hidden="true"></i> Ресурсы</dt><dd data-order-value="resources">—</dd></div>
+                            <div><dt><i class="fas fa-compact-disc" aria-hidden="true"></i> Образ</dt><dd data-order-value="image">—</dd></div>
+                            <div><dt><i class="fas fa-network-wired" aria-hidden="true"></i> Сеть</dt><dd data-order-value="network">—</dd></div>
                         </dl>
                         <dl class="order-cost" aria-live="polite">
                             <div data-order-hour><dt>Час</dt><dd data-order-value="hour">—</dd></div>

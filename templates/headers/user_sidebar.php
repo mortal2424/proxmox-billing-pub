@@ -312,14 +312,14 @@ $vms_percent = $quota['max_vms'] > 0 ? round(($usage['vm_count'] / $quota['max_v
                 </li>
 
                 <li class="sidebar-menu-item">
-                    <a class="sidebar-menu-link" href="/templates/monitoring.php" data-cabinet-dialog="Мониторинг" title="Мониторинг" aria-label="Мониторинг">
+                    <a class="sidebar-menu-link" href="/templates/monitoring.php" title="Мониторинг" aria-label="Мониторинг">
                         <div class="menu-icon"><i class="fas fa-chart-area" aria-hidden="true"></i></div>
                         <span class="menu-text">Мониторинг</span>
                     </a>
                 </li>
 
                 <li class="sidebar-menu-item">
-                    <a href="/templates/billing.php?view=usage" class="sidebar-menu-link" data-cabinet-dialog="Потребление ресурсов" title="Потребление платформы" aria-label="Потребление платформы">
+                    <a href="/templates/billing.php?view=usage" class="sidebar-menu-link" title="Потребление платформы" aria-label="Потребление платформы">
                         <div class="menu-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
                         <span class="menu-text">Потребление платформы</span>
                     </a>

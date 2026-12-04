@@ -45,7 +45,9 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=8">
+        <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/cloud-overview.css?v=6">
+        <script src="/js/cloud-overview.js?v=3" defer></script>
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1304,7 +1306,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     </style>
 <script src="/js/panel-dialog.js?v=165" defer></script>
 </head>
-<body<?= $workspaceLite ? ' class="workspace"' : '' ?>>
+<body<?= $workspaceLite ? ' class="workspace workspace-guests"' : '' ?>>
     <?php if ($workspaceLite): ?>
         <?php require __DIR__ . '/headers/workspace_nav.php'; ?>
     <?php else: ?>
@@ -1337,7 +1339,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-server"></i> Мои ВМ и контейнеры
+                    <i class="fas fa-server"></i> Мои ВМ
                 </h1>
                     <p>Найдите нужную ВМ или контейнер и управляйте им из списка.</p>
                 </div>
@@ -1349,6 +1351,11 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                 </div>
             </div>
 
+            <?php if ($workspaceLite): ?>
+            <div class="cloud-columns guest-finances">
+                <?php $financeUserId = (int) $user_id; require __DIR__ . '/headers/workspace_finances.php'; ?>
+            </div>
+            <?php else: ?>
             <!-- Статистика будет загружена через AJAX -->
             <div class="stats-grid workspace-summary" id="stats-grid">
                 <!-- Заполнится через AJAX -->
@@ -1358,6 +1365,8 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                 <div class="stat-card skeleton"></div>
                 <div class="stat-card skeleton"></div>
             </div>
+
+            <?php endif; ?>
 
             <!-- Виртуальные машины -->
             <section class="vm-section">
@@ -1388,6 +1397,11 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                     </div>
                 </div>
 
+                <?php if ($workspaceLite): ?>
+                <div class="guest-column-head" aria-hidden="true">
+                    <span>Название</span><span>Конфигурация</span><span>IP-адрес</span><span>Стоимость</span><span>Статус и действия</span>
+                </div>
+                <?php endif; ?>
                 <div class="vm-grid" id="vm-list">
                     <!-- ВМ будут загружены через AJAX -->
                     <div class="vm-card skeleton" style="height: 300px;"></div>
@@ -1425,12 +1439,33 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                     </div>
                 </div>
 
+                <?php if ($workspaceLite): ?>
+                <div class="guest-column-head" aria-hidden="true">
+                    <span>Название</span><span>Конфигурация</span><span>IP-адрес</span><span>Стоимость</span><span>Статус и действия</span>
+                </div>
+                <?php endif; ?>
                 <div class="vm-grid" id="container-list">
                     <!-- Контейнеры будут загружены через AJAX -->
                     <div class="vm-card skeleton" style="height: 300px;"></div>
                     <div class="vm-card skeleton" style="height: 300px;"></div>
                 </div>
             </section>
+
+            <?php if ($workspaceLite): ?>
+            <details class="guest-resources-summary">
+                <summary>Сводка ресурсов</summary>
+            <!-- Статистика будет загружена через AJAX -->
+            <div class="stats-grid workspace-summary" id="stats-grid">
+                <!-- Заполнится через AJAX -->
+                <div class="stat-card skeleton"></div>
+                <div class="stat-card skeleton"></div>
+                <div class="stat-card skeleton"></div>
+                <div class="stat-card skeleton"></div>
+                <div class="stat-card skeleton"></div>
+            </div>
+
+            </details>
+            <?php endif; ?>
 
             <!-- Пустое состояние -->
             <div class="empty-state" id="noVms" style="display: none;">

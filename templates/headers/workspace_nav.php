@@ -24,7 +24,7 @@ if (in_array($workspaceCurrent, ['vm_settings.php', 'order_vm.php'], true)) {
             <?php foreach (['dashboard.php', 'my_vms.php', 'billing.php', 'monitoring.php', 'platform-usage'] as $page):
                 [$url, $label, $icon] = $workspaceLinks[$page];
             ?>
-                <a href="<?= $url ?>"<?php if (in_array($page, ['monitoring.php', 'platform-usage'], true)): ?> data-cabinet-dialog="<?= $label ?>"<?php endif; ?><?= $page === $workspaceCurrent ? ' aria-current="page"' : '' ?>>
+                <a href="<?= $url ?>"<?= $page === $workspaceCurrent ? ' aria-current="page"' : '' ?>>
                     <i class="fas <?= $icon ?>" aria-hidden="true"></i><span><?= $label ?></span>
                 </a>
             <?php endforeach; ?>
