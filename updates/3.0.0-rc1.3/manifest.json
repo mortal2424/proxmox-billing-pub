@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.3",
+  "from": "3.0.0-Pre-release1.2",
+  "source_commit": "4e74c028a9ed20c02d8bf0a6a3b44034fa6f3ec0",
+  "changelog": "- «Баланс» получил компактную карточку остатка и бонусов. История платежей расположена рядом, с поиском на текущей странице и фильтром по статусу.\n- В «Документации» поиск перенесён в шапку страницы, категории и статьи оформлены в общей теме кабинета.\n- Из меню «Ещё» убран пункт «Мои сети».\n",
+  "files": {
+    "css/cabinet-library.css": {
+      "before": null,
+      "sha256": "549d881f7bee3922039060a371b3a40076ed5dd7d741ce261d44307bc8c908db"
+    },
+    "docs/docs.php": {
+      "before": "4ce315286626b80073341794269326237785cf404ec787f9cf0244498e460a4f",
+      "sha256": "06e5ac72ae3f58a8f4f3c437d716fd847428c89e357e3cbb7baa6c2bb7c7d1fd"
+    },
+    "includes/version.php": {
+      "before": "154ed55de0a2502c5f926caa2f01ed3e32dd7df4670e5800e62428365fd19f1b",
+      "sha256": "222e1d69b0aa2d334e6c44fdf2e085cbb0c91301b6b4624f498b3d9dbbc79acc"
+    },
+    "js/billing-ledger.js": {
+      "before": null,
+      "sha256": "782fac83ef1e66daf8171c2dbef73c763945c26eeed81df4b76a347c8682c5b2"
+    },
+    "templates/billing.php": {
+      "before": "623ddf58388dff939c1e8633a75687d75676a8033a62bb0baf18b892533c4b6c",
+      "sha256": "59043a328e0bdbb8ede4b8b69a77a190b6337dbbd4dce3a6cf6bf7e2df2ef759"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "f2e9282987ea686fa86022d7754ba41472db54c550a790a2fe5d3835cd8d6d79",
+      "sha256": "265c2695c6882e99a4f807515c64ea248648d8a345ae4977c6bcba718dc8e2f2"
+    }
+  }
+}
