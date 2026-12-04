@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.4",
+      "display_version": "3.0.0-Pre-release1.4",
+      "commit": "9e2c6d7142a04d9597883e0cd4d59fcd815a1bdb",
+      "sha256": "c57100472525acdff44378beb35e2e71aae06e013a4bae8b435423d3523d22c6",
+      "summary": "Статьи на главной странице документации."
+    },
+    {
       "version": "3.0.0-rc1.3",
       "display_version": "3.0.0-Pre-release1.3",
       "commit": "c5123f9aa937aa11e91a0c3487d356e576cbbe08",
