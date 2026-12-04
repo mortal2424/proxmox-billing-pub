@@ -1875,12 +1875,13 @@ $title = "Документация | HomeVlad Cloud";
                             </div>
 
                             <?php endif; ?>
-                            <?php if (!empty($featured_docs)): ?>
+                            <?php $homeDocs = $featured_docs ?: ($workspaceLite ? $popular_docs : []); ?>
+                            <?php if ($homeDocs): ?>
                                 <h2 style="color: var(--docs-text); margin-bottom: 20px;">
-                                    <i class="fas fa-star" style="color: #ffd700;"></i> Избранные статьи
+                                    <i class="fas fa-star" style="color: #ffd700;"></i> <?= $featured_docs ? 'Избранные статьи' : 'Популярные статьи' ?>
                                 </h2>
                                 <div class="docs-grid">
-                                    <?php foreach ($featured_docs as $doc): ?>
+                                    <?php foreach ($homeDocs as $doc): ?>
                                         <div class="docs-card">
                                             <div class="docs-card-header">
                                                 <div class="docs-card-icon" style="background: <?= $doc['category_color'] ?? '#007b72' ?>;">
