@@ -23,7 +23,7 @@ $query->execute([$userId]);
 $lastPayment = $query->fetch();
 
 $guestScope = "FROM vms WHERE user_id = ? AND (status IS NULL OR status <> 'deleted')";
-$query = $pdo->prepare("SELECT COUNT(*) AS guests, SUM(status = 'running') AS running,
+$query = $pdo->prepare("SELECT COUNT(*) AS guests,
     SUM(cpu) AS cpu, SUM(ram) AS ram, SUM(disk) AS disk $guestScope");
 $query->execute([$userId]);
 $usage = $query->fetch();
@@ -59,14 +59,12 @@ for ($daysAgo = 89; $daysAgo >= 0; $daysAgo--) {
 }
 
 $resources = [
-    ['Серверы', 'guests', 'max_vms', '', 1],
-    ['Процессор', 'cpu', 'max_cpu', ' vCPU', 1],
-    ['Память', 'ram', 'max_ram', ' ГБ', 1024],
-    ['Хранилище', 'disk', 'max_disk', ' ГБ', 1],
+    ['ВМ', 'guests', 'max_vms', '', 1, 'fa-server'],
+    ['vCPU', 'cpu', 'max_cpu', '', 1, 'fa-microchip'],
+    ['RAM', 'ram', 'max_ram', ' ГиБ', 1024, 'fa-memory'],
+    ['Диск', 'disk', 'max_disk', ' ГиБ', 1, 'fa-hard-drive'],
 ];
 $money = static fn ($value) => number_format((float) $value, 2, ',', ' ') . ' ₽';
-$running = (int) $usage['running'];
-$total = (int) $usage['guests'];
 require_once __DIR__ . '/../includes/license_guard.php';
 $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_mib'=>1]);
 ?>
@@ -78,10 +76,10 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <title>Инфраструктура | HomeVlad Cloud</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/workspace.css?v=7">
-    <link rel="stylesheet" href="/css/cloud-overview.css?v=4">
+    <link rel="stylesheet" href="/css/workspace.css?v=8">
+    <link rel="stylesheet" href="/css/cloud-overview.css?v=5">
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-    <script src="/js/cloud-overview.js?v=1" defer></script>
+    <script src="/js/cloud-overview.js?v=2" defer></script>
 </head>
 <body class="workspace cloud-overview">
     <?php require __DIR__ . '/headers/workspace_nav.php'; ?>
@@ -89,9 +87,36 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
         <main class="cloud-main">
             <header class="cloud-welcome">
                 <h1>Обзор</h1>
-                <p>Баланс, расходы и ресурсы аккаунта</p>
+                <div class="cloud-quick" aria-label="Быстрые действия">
+                    <?= homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ВМ', $orderBlock) ?>
+                    <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить</a>
+                    <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
+                </div>
             </header>
             <div class="cloud-columns">
+                <section class="cloud-panel cloud-limits" aria-labelledby="cloud-resources">
+                    <header class="cloud-section-head">
+                        <h2 id="cloud-resources">Квоты</h2>
+                    </header>
+                    <div class="cloud-limit-grid">
+                    <?php foreach ($resources as [$label, $usedKey, $limitKey, $unit, $divisor, $icon]):
+                        $used = (int) $usage[$usedKey];
+                        $limit = isset($quota[$limitKey]) ? (int) $quota[$limitKey] : null;
+                        $percent = $limit > 0 ? round(100 * $used / $limit) : null;
+                    ?>
+                        <div class="cloud-limit">
+                            <span class="cloud-resource-icon" aria-hidden="true"><i class="fas <?= $icon ?>"></i></span>
+                            <div class="cloud-limit-data">
+                            <div><strong><?= $label ?></strong><span><?= $used / $divisor ?> / <?= $limit === null ? '—' : $limit / $divisor ?><?= $unit ?></span></div>
+                            <?php if ($percent !== null): ?>
+                                <progress class="<?= $percent >= 85 ? 'near-limit' : '' ?>" max="100" value="<?= min(100, $percent) ?>" aria-label="<?= $label ?>, выделено <?= $percent ?>%"></progress>
+                            <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                    </div>
+                </section>
+
                 <section class="cloud-panel cloud-finances" aria-labelledby="cloud-billing">
                     <header class="cloud-section-head cloud-balance">
                         <div>
@@ -101,8 +126,8 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                         <a class="cloud-primary" href="/templates/billing.php#payment-form">Пополнить</a>
                     </header>
                     <dl class="cloud-money">
-                        <div><dt>Бонусы</dt><dd><?= $money($user['bonus_balance']) ?></dd></div>
-                        <div><dt>Последний платёж<?= $lastPayment ? ' · ' . date('d.m.Y', strtotime($lastPayment['created_at'])) : '' ?></dt><dd><?= $lastPayment ? $money($lastPayment['amount']) : '—' ?></dd></div>
+                        <div><dt><i class="fas fa-gift" aria-hidden="true"></i> Бонусы</dt><dd><?= $money($user['bonus_balance']) ?></dd></div>
+                        <div><dt><i class="fas fa-credit-card" aria-hidden="true"></i> Последний платёж<?= $lastPayment ? ' · ' . date('d.m.Y', strtotime($lastPayment['created_at'])) : '' ?></dt><dd><?= $lastPayment ? $money($lastPayment['amount']) : '—' ?></dd></div>
                     </dl>
                 </section>
                 <section class="cloud-panel cloud-expenses" aria-labelledby="cloud-expenses-title">
@@ -125,17 +150,16 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                 <section class="cloud-panel cloud-inventory" aria-labelledby="cloud-servers">
                     <header class="cloud-section-head">
                         <div>
-                            <h2 id="cloud-servers">Мои ВМ</h2>
-                            <p><?= $total ?> всего · <?= $running ?> запущено</p>
+                            <h2 id="cloud-servers">Последние ВМ</h2>
                         </div>
                         <div class="cloud-inventory-actions">
                             <label class="cloud-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="cloud-guest-search" aria-label="Поиск по последним серверам" placeholder="Поиск по серверам…"></label>
-                            <a class="cloud-primary" href="/templates/order_vm.php">Создать ВМ</a>
+                            <a href="/templates/my_vms.php">Все ВМ <span aria-hidden="true">→</span></a>
                         </div>
                     </header>
                     <?php if ($guests): ?>
                         <div class="cloud-table-wrap"><table class="cloud-guests">
-                            <thead><tr><th scope="col">Название</th><th scope="col">Конфигурация</th><th scope="col">IP-адрес</th><th scope="col">Статус</th><th scope="col">Стоимость</th></tr></thead>
+                            <thead><tr><th scope="col">Название</th><th scope="col">Конфигурация</th><th scope="col">IP-адрес</th><th scope="col">Статус</th><th scope="col">Стоимость</th><th scope="col" aria-label="Действия"></th></tr></thead>
                             <tbody>
                             <?php foreach ($guests as $guest):
                                 $type = $guest['vm_type'] === 'lxc' ? 'lxc' : 'qemu';
@@ -155,7 +179,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                                     </div></td>
                                     <td><?= (int) $guest['cpu'] ?> vCPU · <?= (int) $guest['ram'] / 1024 ?> ГБ RAM · <?= (int) $guest['disk'] ?> ГБ</td>
                                     <td><?= htmlspecialchars($guest['ip_address'] ?: '—') ?></td>
-                                    <td><span class="cloud-status"><span class="cloud-dot <?= $guest['status'] === 'running' ? 'is-running' : '' ?>"></span><?= $status ?></span></td>
+                                    <td><span class="cloud-status" data-status="<?= htmlspecialchars((string) $guest['status']) ?>"><span class="cloud-dot <?= $guest['status'] === 'running' ? 'is-running' : '' ?>"></span><?= $status ?></span></td>
                                     <td><?php if ($guest['current_price'] === null): ?>
                                         —
                                     <?php elseif ($guest['billing_period'] === 'hour'): ?>
@@ -163,12 +187,12 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                                     <?php else: ?>
                                         <?= $money($guest['current_price']) ?> / мес.
                                     <?php endif; ?></td>
+                                    <td><a class="cloud-guest-more" href="/templates/vm_settings.php?id=<?= (int) $guest['id'] ?>" aria-label="Настройки <?= htmlspecialchars($guest['hostname'] ?: 'сервера') ?>" title="Настройки">···</a></td>
                                 </tr>
                             <?php endforeach; ?>
-                            <tr id="cloud-guest-empty" hidden><td colspan="5">Серверы не найдены.</td></tr>
+                            <tr id="cloud-guest-empty" hidden><td colspan="6">Серверы не найдены.</td></tr>
                             </tbody>
                         </table></div>
-                        <a class="cloud-all-guests" href="/templates/my_vms.php">Все серверы →</a>
                     <?php else: ?>
                         <div class="cloud-empty">
                             <i class="fas fa-server" aria-hidden="true"></i>
@@ -178,31 +202,6 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                     <?php endif; ?>
                 </section>
 
-                <section class="cloud-panel cloud-limits" aria-labelledby="cloud-resources">
-                    <header class="cloud-section-head">
-                        <div><h2 id="cloud-resources">Квоты</h2><p>Выделено серверам / лимит аккаунта</p></div>
-                    </header>
-                    <?php foreach ($resources as [$label, $usedKey, $limitKey, $unit, $divisor]):
-                        $used = (int) $usage[$usedKey];
-                        $limit = isset($quota[$limitKey]) ? (int) $quota[$limitKey] : null;
-                        $percent = $limit > 0 ? round(100 * $used / $limit) : null;
-                    ?>
-                        <div class="cloud-limit">
-                            <div><strong><?= $label ?></strong><span><?= $used / $divisor ?> / <?= $limit === null ? '—' : $limit / $divisor ?><?= $unit ?></span></div>
-                            <?php if ($percent !== null): ?>
-                                <progress class="<?= $percent >= 85 ? 'near-limit' : '' ?>" max="100" value="<?= min(100, $percent) ?>" aria-label="<?= $label ?>, выделено <?= $percent ?>%"></progress>
-                            <?php endif; ?>
-                        </div>
-                    <?php endforeach; ?>
-                </section>
-
-                <section class="cloud-panel cloud-links" aria-labelledby="cloud-help">
-                    <header class="cloud-section-head"><h2 id="cloud-help">Быстрые действия</h2></header>
-                    <a href="/templates/order_vm.php"><i class="fas fa-plus" aria-hidden="true"></i> Создать ВМ</a>
-                    <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить баланс</a>
-                    <a href="/templates/monitoring.php" data-cabinet-dialog="Мониторинг"><i class="fas fa-chart-line" aria-hidden="true"></i> Мониторинг</a>
-                    <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
-                </section>
             </div>
         </main>
     </div>

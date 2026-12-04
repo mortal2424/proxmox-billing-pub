@@ -31,11 +31,9 @@ body.cloud-overview {
 .cloud-limit progress::-moz-progress-bar { background: #248667; border-radius: 5px; }
 .cloud-limit .near-limit::-webkit-progress-value { background: #c87519; }
 .cloud-limit .near-limit::-moz-progress-bar { background: #c87519; }
-.cloud-money div, .cloud-links > a { padding: 11px 17px; }
-.cloud-money div + div, .cloud-links > a + a { border-top: 1px solid var(--workspace-border); }
+.cloud-money div { padding: 11px 17px; }
+.cloud-money div + div { border-top: 1px solid var(--workspace-border); }
 .cloud-money dd { font-weight: 750; }
-.cloud-links > a { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-.cloud-links > a span { margin-left: auto; font-size: .8rem; }
 .cloud-main a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 
@@ -45,15 +43,14 @@ body.cloud-overview {
 .cloud-welcome p { color: var(--workspace-muted); }
 .cloud-columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-    grid-template-areas: "balance expenses" "quotas quick" "inventory inventory";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr);
+    grid-template-areas: "quotas quotas" "balance expenses" "inventory inventory";
     gap: 16px;
 }
 .cloud-finances { grid-area: balance; }
 .cloud-expenses { grid-area: expenses; }
 .cloud-inventory { grid-area: inventory; }
 .cloud-limits { grid-area: quotas; }
-.cloud-links { grid-area: quick; }
 .cloud-section-head { padding: 16px 19px; }
 .cloud-balance { background: var(--workspace-tint); }
 .cloud-section-head strong { display: block; font-size: clamp(1.45rem, 3vw, 2.35rem); overflow-wrap: anywhere; }
@@ -88,11 +85,48 @@ body.cloud-overview {
 .cloud-guest-name { display: flex; align-items: center; gap: 10px; min-width: 145px; }
 .cloud-guest-icon { flex: 0 0 34px; }
 .cloud-status { display: inline-block; white-space: nowrap; padding: 3px 8px; border-radius: 20px; background: var(--workspace-tint); }
-.cloud-all-guests { display: inline-block; margin: 12px 16px; }
-.cloud-links > a { text-decoration: none; }
-.cloud-links > a:hover { background: var(--workspace-tint); }
 
 .workspace-layout .cloud-main { width: 100%; max-width: none; margin: 0; padding: 0; }
+.cloud-welcome, .cloud-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.cloud-welcome { justify-content: space-between; margin-bottom: 14px; }
+.cloud-main .cloud-quick a {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    border: 1px solid var(--workspace-border); border-radius: 8px; padding: 8px 14px;
+}
+.cloud-main .cloud-primary { background: var(--workspace-accent); }
+.cloud-finances .cloud-balance { min-height: 130px; align-items: center; }
+.cloud-balance strong, .cloud-expenses strong { letter-spacing: -.04em; }
+.cloud-expenses .cloud-section-head, .cloud-limits .cloud-section-head, .cloud-inventory .cloud-section-head { border-bottom: 0; }
+.cloud-limit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 4px 14px; }
+.cloud-limit { display: flex; gap: 12px; align-items: flex-start; padding-block: 5px; min-width: 0; }
+.cloud-limit + .cloud-limit { border-inline-start: 1px solid var(--workspace-border); }
+.cloud-limit-data { flex: 1; min-width: 0; }
+.cloud-limit .cloud-limit-data { display: block; }
+.cloud-resource-icon, .cloud-money dt i {
+    display: inline-grid; place-items: center; background: var(--workspace-tint);
+    color: var(--mint-text); border-radius: 8px; width: 32px; height: 32px; flex: none;
+}
+.cloud-money dt i { margin-inline-end: 7px; vertical-align: middle; }
+.cloud-money div { align-items: center; }
+.cloud-limit progress { background: var(--workspace-border); }
+.cloud-limit progress::-webkit-progress-bar { background: var(--workspace-border); }
+.cloud-limit progress::-webkit-progress-value { background: var(--workspace-accent); }
+.cloud-limit progress::-moz-progress-bar { background: var(--workspace-accent); }
+.cloud-chart { height: clamp(150px, 15vw, 248px); }
+.cloud-table-wrap { margin: 0 14px 12px; }
+.cloud-guests { min-width: 640px; }
+.cloud-guests th { background: var(--workspace-table); }
+.cloud-guests th:first-child { border-radius: 7px 0 0 7px; }
+.cloud-guests th:last-child { border-radius: 0 7px 7px 0; }
+.cloud-guests tr:last-child td { border-bottom: 0; }
+.cloud-status { border-radius: 6px; }
+.cloud-status[data-status="running"] { color: var(--workspace-positive); background: var(--workspace-positive-bg); }
+.cloud-status[data-status="suspended"] { color: var(--workspace-warning); background: var(--workspace-warning-bg); }
+.cloud-guest-more { font-size: 1.15rem; display: block; padding: 3px 8px; text-decoration: none; }
+@media (max-width: 860px) {
+    .cloud-limit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 0; }
+    .cloud-limit:nth-child(odd) { border: 0; }
+}
 @media (max-width: 740px) {
-    .cloud-columns { grid-template-columns: minmax(0, 1fr); grid-template-areas: "balance" "expenses" "quotas" "quick" "inventory"; }
+    .cloud-columns { grid-template-columns: minmax(0, 1fr); grid-template-areas: "quotas" "balance" "expenses" "inventory"; }
 }

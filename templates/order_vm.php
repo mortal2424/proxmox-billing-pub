@@ -109,7 +109,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=7">
+        <link rel="stylesheet" href="/css/workspace.css?v=8">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1133,22 +1133,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
     }
 }
 
-.order-details-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-}
-.order-details-grid > .form-section { grid-column: span 2; margin: 0; min-width: 0; }
-.order-details-grid > .form-section:nth-child(n+4) { grid-column: span 3; }
-@media (max-width: 850px) {
-    .order-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .order-details-grid > .form-section:nth-child(n) { grid-column: span 1; }
-}
-@media (max-width: 580px) {
-    .order-details-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-    </style>
+</style>
 </head>
 <body<?= $workspaceLite ? ' class="workspace"' : '' ?>>
     <?php if ($workspaceLite): ?>
@@ -1173,7 +1158,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-plus-circle"></i> Заказ виртуальной машины
+                    <i class="fas fa-plus-circle"></i> Создать <?= $vmType === 'lxc' ? 'контейнер' : 'ВМ' ?>
                 </h1>
                     <p>Выберите тип сервера, тариф, образ и параметры сети.</p>
                 </div>
@@ -1260,19 +1245,41 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                 <input type="hidden" name="order_csrf" value="<?= htmlspecialchars($_SESSION['order_csrf']) ?>">
                 <input type="hidden" name="vm_type" id="vm-type" value="<?= $vmType ?>">
 
-                <!-- 0. Выбор типа виртуальной машины -->
-                <div class="form-section">
-                    <h3><i class="fas fa-server"></i> Тип сервера</h3>
-                    <div class="vm-type-selector">
+                <div class="order-type-bar"><div class="vm-type-selector">
                         <a href="?vm_type=qemu" class="vm-type-btn <?= $vmType === 'qemu' ? 'active' : '' ?>">
                             <i class="fas fa-desktop"></i> Виртуальная машина (KVM)
                         </a>
                         <a href="?vm_type=lxc" class="vm-type-btn <?= $vmType === 'lxc' ? 'active' : '' ?>">
                             <i class="fas fa-box"></i> Контейнер (LXC)
                         </a>
+                    </div></div>
+                <section class="form-section order-location">
+                    <h3>Расположение</h3>
+                    <p class="order-section-note">Где разместить сервер и его данные.</p>
+                    <div class="order-location-grid"><div><div class="form-group">
+                        <label class="form-label" for="node-select">Зона доступности</label>
+                        <select name="zone_id" class="form-control" required id="node-select">
+                            <option value="">Выберите зону</option>
+                            <?php foreach ($zones as $zone): ?>
+                                <option value="<?= (int)$zone['id'] ?>" <?= $zone['id'] == ($_POST['zone_id'] ?? 0) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($zone['name'], ENT_QUOTES) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small class="text-muted">Панель подберёт хост после проверки ресурсов и выбранных пулов.</small>
                     </div>
-                </div>
 
+                    <p id="zone-resource-error" role="status" hidden></p>
+                    </div><div>
+                    <div class="form-group">
+                        <label class="form-label" for="storage-select">Пул хранилищ</label>
+                        <select name="storage_pool" class="form-control" required id="storage-select">
+                            <option value="">-- Выберите хранилище --</option>
+                        </select>
+                        <small class="text-muted" id="storage-info"></small>
+                    </div>
+                    </div></div>
+                </section>
                 <!-- 1. Выбор типа тарифа -->
                 <div class="form-section">
                     <h3><i class="fas fa-tags"></i> Тариф и ресурсы</h3>
@@ -1282,7 +1289,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                             <i class="fas fa-box"></i> Готовый тариф
                         </button>
                         <button type="button" class="tariff-type-btn" data-tariff-type="custom">
-                            <i class="fas fa-sliders-h"></i> Кастомный тариф
+                            <i class="fas fa-sliders-h"></i> Свои ресурсы
                         </button>
                     </div>
 
@@ -1441,54 +1448,12 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     </div>
                 </div>
 
-                <div class="order-details-grid">
-                <!-- 2. Выбор ноды -->
-                <div class="form-section">
-                    <h3><i class="fas fa-server"></i> Зона доступности</h3>
-                    <div class="form-group">
-                        <label class="form-label" for="node-select">Зона доступности</label>
-                        <select name="zone_id" class="form-control" required id="node-select">
-                            <option value="">Выберите зону</option>
-                            <?php foreach ($zones as $zone): ?>
-                                <option value="<?= (int)$zone['id'] ?>" <?= $zone['id'] == ($_POST['zone_id'] ?? 0) ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($zone['name'], ENT_QUOTES) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small class="text-muted">Панель подберёт хост после проверки ресурсов и выбранных пулов.</small>
-                    </div>
 
-                    <p id="zone-resource-error" role="status" hidden></p>
-                </div>
-
-                <!-- Сеть -->
-                <div class="form-section">
-                    <h3><i class="fas fa-network-wired"></i> Сеть</h3>
-                    <div class="form-group">
-                        <label class="form-label" for="network-select">Пул сети:</label>
-                        <select name="network_pool" class="form-control" required id="network-select">
-                            <option value="">Выберите пул</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <!-- Хранилище -->
-                <div class="form-section">
-                    <h3><i class="fas fa-database"></i> Хранилище</h3>
-                    <div class="form-group">
-                        <label class="form-label">Хранилище:</label>
-                        <select name="storage_pool" class="form-control" required id="storage-select">
-                            <option value="">-- Выберите хранилище --</option>
-                        </select>
-                        <small class="text-muted" id="storage-info"></small>
-                    </div>
-                </div>
-
-                <!-- Операционная система / Шаблон -->
-                <div class="form-section" id="os-section">
-                    <h3><i class="fas fa-compact-disc"></i> Операционная система</h3>
-                    <?php if ($vmType === 'qemu'): ?>
+                <section class="form-section order-installation" id="os-section">
+                    <h3>Установка и сеть</h3>
+                    <p class="order-section-note">Выберите образ, сеть и параметры доступа.</p>
+                    <div class="order-install-grid">
+                        <div><?php if ($vmType === 'qemu'): ?>
                     <div class="form-group">
                         <label class="form-label" for="install-method">Способ установки</label>
                         <select class="form-control" name="install_method" id="install-method">
@@ -1554,13 +1519,14 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                                 <option value="10" <?= (isset($_POST['os_version']) && $_POST['os_version'] === '10') ? 'selected' : '' ?>>Windows 10</option>
                             </optgroup>
                         </select>
-                    </div>
-                </div>
-
-                <!-- Имя и доступ VM -->
-                <div class="form-section">
-                    <h3><i class="fas fa-cog"></i> Имя и доступ</h3>
-                    <div class="form-group">
+                    </div></div>
+                        <div><div class="form-group">
+                        <label class="form-label" for="network-select">Пул сети:</label>
+                        <select name="network_pool" class="form-control" required id="network-select">
+                            <option value="">Выберите пул</option>
+                        </select>
+                    </div></div>
+                        <div><div class="form-group">
                         <label class="form-label">Имя хоста (hostname):</label>
                         <input type="text" name="hostname" class="form-control"
                                value="<?= htmlspecialchars($_POST['hostname'] ?? '') ?>" required
@@ -1586,11 +1552,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                             <input type="password" name="confirm_password" id="guest-password-confirm" class="form-control" minlength="8" maxlength="1024" autocomplete="new-password">
                             <small class="text-muted">Оставьте оба поля пустыми для автоматической генерации. Собственный пароль в карточке не сохраняется.</small>
                         </div>
-                    </details>
-                </div>
-
-                </div>
-
+                    </details></div>
+                    </div>
+                </section>
                 <!-- Предупреждение о квотах -->
                 <div id="quota-alert" class="quota-alert" style="display: none;">
                     <i class="fas fa-exclamation-triangle"></i>
@@ -1603,7 +1567,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                 <div class="order-confirmation">
                     <?php if ($workspaceLite): ?>
                     <aside class="order-overview" aria-labelledby="order-overview-title">
-                        <h2 id="order-overview-title">Ваш заказ</h2>
+                        <h2 id="order-overview-title">К заказу</h2><p>Проверьте параметры перед созданием.</p>
                         <dl>
                             <div><dt>Тип</dt><dd><?= $vmType === 'lxc' ? 'Контейнер (LXC)' : 'Виртуальная машина (KVM)' ?></dd></div>
                             <div><dt>Зона</dt><dd data-order-value="zone">—</dd></div>
@@ -1619,7 +1583,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
                     </aside>
                     <?php endif; ?>
                     <button type="submit" class="btn-submit" id="submit-btn">
-                        <i class="fas fa-plus" aria-hidden="true"></i> Создать <?= $vmType === 'qemu' ? 'виртуальную машину' : 'контейнер' ?>
+                        <i class="fas fa-plus" aria-hidden="true"></i> Создать <?= $vmType === 'qemu' ? 'ВМ' : 'контейнер' ?>
                     </button>
                 </div>
             </form>

@@ -1,3 +1,12 @@
+<?php if (!empty($workspaceLite)): ?>
+<footer class="workspace-footer">
+    <a href="/templates/dashboard.php">HomeVlad Cloud</a>
+    <nav aria-label="Помощь с кабинетом">
+        <a href="/docs/docs.php">Документация</a>
+        <a href="/templates/support.php">Поддержка</a>
+    </nav>
+</footer>
+<?php return; endif; ?>
 <!-- Современный футер -->
 <footer class="modern-footer">
     <div class="container">

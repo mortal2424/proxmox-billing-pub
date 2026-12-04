@@ -648,7 +648,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=7">
+        <link rel="stylesheet" href="/css/workspace.css?v=8">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1856,7 +1856,7 @@ $title = "Биллинг | HomeVlad Cloud";
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-credit-card"></i> Биллинг и платежи
+                    <i class="fas fa-credit-card"></i> Баланс
                 </h1>
                     <p>Пополняйте баланс и сверяйте платежи и списания.</p>
                 </div>
@@ -1867,13 +1867,8 @@ $title = "Биллинг | HomeVlad Cloud";
                 </div>
             </div>
 
-            <?php if ($workspaceLite): ?>
-            <div class="workspace-actions" aria-label="Переходы по биллингу">
-                <a href="#payment-form">Пополнить баланс</a>
-                <a href="#payments-history">История платежей</a>
-            </div>
-
-            <?php endif; ?>
+            <div class="billing-layout">
+            <aside class="billing-summary">
             <!-- Статистика -->
             <div class="stats-grid workspace-summary">
                 <!-- Текущий баланс -->
@@ -1925,6 +1920,9 @@ $title = "Биллинг | HomeVlad Cloud";
                 </div>
             </div>
 
+                <a class="billing-top-up" href="#payment-form"><i class="fas fa-plus" aria-hidden="true"></i> Пополнить</a>
+            </aside>
+            <div class="billing-top-up-panel">
             <?php if (!empty($errors)): ?>
                 <div class="alert alert-danger">
                     <i class="fas fa-exclamation-circle"></i>
@@ -2102,6 +2100,9 @@ $title = "Биллинг | HomeVlad Cloud";
             </div>
 
             <!-- Табы истории -->
+            </div>
+            <section class="billing-history" aria-labelledby="billing-history-heading">
+            <h2 id="billing-history-heading">История операций</h2>
             <div class="history-tabs">
                 <div class="history-tab active" data-tab="payments">История платежей</div>
                 <div class="history-tab" data-tab="debits">История списаний</div>
@@ -2338,6 +2339,8 @@ $title = "Биллинг | HomeVlad Cloud";
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
+            </div>
+            </section>
             </div>
         </div>
     </div>

@@ -8,7 +8,7 @@ let chart;
 
 function renderExpenses(days) {
     const series = expenseSeries.slice(-days);
-    expenseTotal.textContent = currency.format(series.reduce((total, [, amount]) => total + amount, 0));
+    if (expenseTotal) expenseTotal.textContent = currency.format(series.reduce((total, [, amount]) => total + amount, 0));
     periodButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.days) === days)));
     if (typeof Chart !== 'function') return;
 
@@ -18,15 +18,15 @@ function renderExpenses(days) {
         datasets: [{
             label: 'Списания',
             data: series.map(([, amount]) => amount),
-            borderColor: colors.getPropertyValue('--mint-text').trim(),
-            backgroundColor: colors.getPropertyValue('--workspace-tint').trim(),
+            borderColor: colors.getPropertyValue('--mint-text').trim() || '#009d89',
+            backgroundColor: colors.getPropertyValue('--workspace-tint').trim() || '#00a69022',
             tension: 0.25,
             pointRadius: 0,
             pointHitRadius: 10,
             fill: true,
         }],
     };
-    const axis = { ticks: { color: colors.getPropertyValue('--workspace-muted').trim(), maxTicksLimit: 8 } };
+    const axis = { ticks: { color: colors.getPropertyValue('--workspace-muted').trim() || '#526276', maxTicksLimit: 8 } };
     if (chart) chart.destroy();
     chart = new Chart(canvas, {
         type: 'line',
@@ -45,7 +45,7 @@ periodButtons.forEach(button => button.addEventListener('click', () => {
     days = Number(button.dataset.days);
     renderExpenses(days);
 }));
-document.getElementById('portal-theme').addEventListener('click', () => renderExpenses(days));
+document.getElementById('portal-theme')?.addEventListener('click', () => renderExpenses(days));
 renderExpenses(days);
 
 const search = document.getElementById('cloud-guest-search');

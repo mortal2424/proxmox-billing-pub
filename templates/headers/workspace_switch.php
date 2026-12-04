@@ -1,6 +1,6 @@
 <button type="button" class="<?= $workspaceLite ? 'portal-layout-switch' : 'menu-link portal-layout-switch' ?>"
         role="switch" aria-checked="<?= $workspaceLite ? 'true' : 'false' ?>"
-        data-portal-layout="<?= $workspaceLite ? 'full' : 'lite' ?>">
+        data-portal-layout="<?= $workspaceLite ? 'classic' : 'lite' ?>">
     Новый интерфейс <span aria-hidden="true">· <?= $workspaceLite ? 'Вкл' : 'Выкл' ?></span>
 </button>
 <script>

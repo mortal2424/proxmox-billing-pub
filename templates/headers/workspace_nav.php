@@ -29,19 +29,25 @@ if (in_array($workspaceCurrent, ['vm_settings.php', 'order_vm.php'], true)) {
                 </a>
             <?php endforeach; ?>
         </nav>
-        <div class="portal-account">
-            <button id="portal-theme" type="button" aria-pressed="false" aria-label="Тёмная тема">◐</button>
-            <details>
-                <summary><i class="fas fa-circle-user" aria-hidden="true"></i> Личный кабинет</summary>
-                <div class="portal-account-menu">
-                    <?php require __DIR__ . '/workspace_switch.php'; ?>
-                    <a href="/templates/settings.php">Настройки</a>
-                    <a href="/templates/settings.php#notifications">Уведомления</a>
+        <details class="portal-more">
+            <summary><i class="fas fa-ellipsis" aria-hidden="true"></i> Ещё</summary>
+            <div class="portal-account-menu">
                     <a href="/templates/support.php">Поддержка</a>
                     <a href="/templates/telegram.php">Telegram</a>
                     <a href="/docs/docs.php">Документация</a>
                     <a href="/templates/my_networks.php">Мои сети</a>
                     <a href="/status/" data-cabinet-dialog="Статус платформы">Статус платформы</a>
+            </div>
+        </details>
+        <div class="portal-account">
+            <button id="portal-theme" type="button" aria-pressed="false" aria-label="Тёмная тема"><i class="fas fa-moon" aria-hidden="true"></i></button>
+            <a class="portal-notifications" href="/templates/settings.php#notifications" aria-label="Настройки уведомлений" title="Уведомления"><i class="far fa-bell" aria-hidden="true"></i></a>
+            <details>
+                <summary aria-label="Личный кабинет"><i class="fas fa-circle-user" aria-hidden="true"></i> Личный кабинет</summary>
+                <div class="portal-account-menu">
+                    <?php require __DIR__ . '/workspace_switch.php'; ?>
+                    <a href="/templates/settings.php">Настройки</a>
+                    <a href="/templates/settings.php#notifications">Уведомления</a>
                     <?php if (function_exists('isAdmin') && isAdmin()): ?><a href="/admin/">Администрирование</a><?php endif; ?>
                     <a href="/login/logout.php">Выйти</a>
                 </div>
@@ -53,15 +59,17 @@ if (in_array($workspaceCurrent, ['vm_settings.php', 'order_vm.php'], true)) {
 <script src="/js/cabinet-dialogs.js?v=2" defer></script>
 <script>
 (() => {
-    const menu = document.querySelector('.portal-account details');
-    document.addEventListener('click', event => {
-        if (!menu.contains(event.target)) menu.open = false;
-    });
-    menu.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && menu.open) {
-            menu.open = false;
-            menu.querySelector('summary').focus();
-        }
+    const menus = document.querySelectorAll('.portal-account details, .portal-more');
+    menus.forEach(menu => {
+        document.addEventListener('click', event => {
+            if (!menu.contains(event.target)) menu.open = false;
+        });
+        menu.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menu.open) {
+                menu.open = false;
+                menu.querySelector('summary').focus();
+            }
+        });
     });
     const button = document.getElementById('portal-theme');
     const key = 'homevlad-theme-choice';

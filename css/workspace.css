@@ -484,9 +484,6 @@ body.workspace.dark-theme {
     border-radius: 13px;
     color: var(--workspace-ink);
 }
-.workspace .order-workspace .order-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.workspace .order-workspace .order-details-grid > .form-section { grid-column: auto; }
-.workspace .order-workspace .order-details-grid > :last-child { grid-column: 1 / -1; }
 .workspace .order-confirmation { position: sticky; top: 16px; min-width: 0; }
 .workspace .order-overview { padding: 17px; }
 .workspace .order-overview h2 { margin: 0 0 14px; font-size: 1.15rem; }
@@ -501,6 +498,120 @@ body.workspace.dark-theme {
     .workspace .order-workspace { grid-template-columns: minmax(0, 1fr); }
     .workspace .order-confirmation { position: static; }
 }
+
+body.workspace {
+    --workspace-accent: #008575;
+    --workspace-table: #eaf0f4;
+    --workspace-positive: #087346;
+    --workspace-positive-bg: #def6e9;
+    --workspace-warning: #815500;
+    --workspace-warning-bg: #fff0cc;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+body.workspace.dark-theme {
+    --workspace-bg: #061423;
+    --workspace-surface: #0d1e2f;
+    --workspace-tint: #102e37;
+    --workspace-border: #284256;
+    --workspace-table: #142e41;
+    --workspace-positive: #a5f4d2;
+    --workspace-positive-bg: #113d31;
+    --workspace-warning: #ffd981;
+    --workspace-warning-bg: #473918;
+}
+.workspace .portal-header { padding-inline: clamp(14px, 2.4vw, 40px); }
+.portal-top { min-height: 66px; }
+.portal-brand { font-size: 1.25rem; letter-spacing: -.035em; }
+.portal-mark { width: auto; background: none; font-size: 1.45rem; }
+.portal-account button, .portal-account summary, .portal-more summary { border: 0; background: transparent; }
+.portal-more { position: relative; margin-inline-end: auto; }
+.portal-more summary { padding: 9px 10px; cursor: pointer; white-space: nowrap; font-size: .9rem; }
+.portal-more[open] summary { background: var(--workspace-tint); border-radius: 8px; }
+.portal-more .portal-account-menu { min-width: 188px; box-shadow: 0 8px 22px #10294021; }
+.workspace-layout { max-width: 1600px; }
+.workspace .workspace-layout .main-content { max-width: none; }
+.order-type-bar { display: flex; justify-content: center; margin-bottom: 16px; }
+.order-section-note { margin: 0 0 12px; color: var(--workspace-muted); font-size: .88rem; }
+.order-location-grid, .order-install-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.order-install-grid > :first-child { grid-column: 1 / -1; }
+.workspace .order-workspace .form-section { padding: 15px 18px; margin-bottom: 12px; box-shadow: none; }
+.workspace .order-workspace .form-section h3 { font-size: 1.16rem; margin-bottom: 4px; }
+.workspace .order-workspace .form-group { margin-bottom: 10px; }
+.workspace .order-overview > p { color: var(--workspace-muted); margin: -8px 0 14px; font-size: .89rem; }
+.workspace .order-overview { background: linear-gradient(var(--workspace-tint) 68px,var(--workspace-surface) 68px); }
+.workspace .order-confirmation .btn-submit { background: var(--workspace-accent); color: white; border-radius: 8px; }
+@media (max-width: 990px) { .portal-more { margin-inline-end: 0; } }
 @media (max-width: 560px) {
-    .workspace .order-workspace .order-details-grid { grid-template-columns: minmax(0, 1fr); }
+    .order-location-grid, .order-install-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+    .portal-brand { font-size: .95rem; }
+    .portal-more summary { padding-inline: 4px; }
+}
+
+.workspace .vm-section { padding: 16px; background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: 14px; }
+.workspace .vm-grid:has(> .vm-card.compact) { border: 0; }
+.workspace .vm-grid > .vm-card.compact {
+    grid-template-columns: minmax(155px, 1.2fr) minmax(140px, 1fr) minmax(100px, .8fr) minmax(96px, .75fr) max-content;
+    padding: 11px 10px;
+}
+.workspace .vm-row-details, .workspace .vm-row-resources, .workspace .vm-row-price { min-width: 0; }
+.workspace .vm-row-price .vm-row-meta { display: grid; gap: 3px; }
+.workspace .vm-row-details .vm-name i { color: var(--mint-text); }
+.workspace .vm-row-controls { gap: 5px; }
+.workspace .vm-row-controls .status-badge { white-space: nowrap; }
+.workspace .vm-card.compact:hover { background: var(--workspace-table); }
+@media (max-width: 1040px) {
+    .workspace .vm-grid > .vm-card.compact { grid-template-columns: minmax(140px, 1fr) minmax(115px, .8fr) minmax(90px, .65fr); }
+    .workspace .vm-row-controls { justify-content: flex-start; grid-column: span 2; }
+}
+@media (max-width: 560px) {
+    .workspace .vm-grid > .vm-card.compact { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .workspace .vm-row-controls { grid-column: 1 / -1; }
+}
+
+.workspace .billing-layout {
+    display: grid;
+    grid-template-columns: minmax(220px,.75fr) minmax(0,2fr);
+    grid-template-areas: "summary history" "top-up top-up";
+    gap: 18px;
+    align-items: start;
+}
+.workspace .billing-summary, .workspace .billing-history {
+    padding: 16px; border: 1px solid var(--workspace-border);
+    background: var(--workspace-surface); border-radius: 14px; min-width: 0;
+}
+.workspace .billing-summary { grid-area: summary; }
+.workspace .billing-history { grid-area: history; }
+.workspace .billing-history h2 { margin: 0 0 12px; }
+.workspace .billing-top-up-panel { grid-area: top-up; }
+.workspace .billing-summary .workspace-summary { border: 0; margin-bottom: 12px; }
+.workspace .billing-summary .stat-card { grid-template-columns: minmax(0,1fr) auto; padding: 12px 8px; }
+.workspace .billing-summary .stat-card.balance { background: var(--workspace-tint); grid-template-columns: 1fr; border: 0; border-radius: 8px; padding: 16px; }
+.workspace .billing-summary .balance .stat-value { font-size: clamp(1.6rem,4vw,2.45rem); }
+.workspace .billing-summary .stat-details { grid-column: 1 / -1; }
+.billing-top-up { display: inline-block; padding: 9px 14px; border-radius: 8px; background: #008575; color: white; text-decoration: none; }
+.workspace .billing-summary .billing-top-up { display: block; text-align: center; }
+@media (max-width: 760px) {
+    .workspace .billing-layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "summary" "history" "top-up"; }
+}
+
+.portal-notifications { display: grid; place-items: center; min-width: 28px; min-height: 36px; color: var(--workspace-ink); text-decoration: none; }
+.workspace-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 14px clamp(14px,3vw,40px); border-top: 1px solid var(--workspace-border); color: var(--workspace-muted); font-size: .85rem; }
+.workspace-footer nav { display: flex; gap: 16px; }
+.workspace-footer a { color: inherit; text-underline-offset: 3px; }
+.workspace .order-confirmation { border: 1px solid var(--workspace-border); border-radius: 13px; background: var(--workspace-surface); overflow: hidden; }
+.workspace .order-confirmation .order-overview { border: 0; border-radius: 0; }
+.workspace .order-confirmation .btn-submit { display: block; width: calc(100% - 34px); margin: 0 17px 17px; }
+.workspace .order-workspace .vm-type-selector { margin: 0; gap: 4px; padding: 4px; background: var(--workspace-table); border: 1px solid var(--workspace-border); border-radius: 9px; }
+.workspace .order-workspace .vm-type-btn { flex: 0 1 auto; flex-direction: row; justify-content: center; padding: 7px 11px; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--workspace-ink); text-decoration: none; font-size: .9rem; box-shadow: none; }
+.workspace .order-workspace .vm-type-btn.active { background: var(--workspace-accent); color: white; }
+.workspace .order-workspace .vm-type-btn.active i { color: inherit; }
+.workspace .order-workspace .tariffs-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr)); gap: 10px; }
+.workspace .order-workspace .tariff-card { min-width: 0; }
+.workspace .order-workspace .form-control { min-height: 38px; }
+@media (max-width: 600px) {
+    .portal-top { gap: 6px; }
+    .portal-account { margin-inline-start: auto; }
+    .portal-account summary { font-size: 0; min-width: 33px; padding-inline: 7px; }
+    .portal-account summary i { font-size: 1.1rem; }
+    .portal-more summary { font-size: .8rem; }
 }

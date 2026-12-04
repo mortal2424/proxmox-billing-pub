@@ -34,3 +34,16 @@ body.dark-theme .resource-usage { --usage-surface: #21354a; --usage-border: #456
 @media(max-width:420px) { .usage-columns { font-size:.8rem; padding:.5rem; gap:.3rem; grid-template-columns:minmax(0,1fr) minmax(4rem,.55fr) minmax(4rem,.55fr); } }
 
 .cabinet-embedded .resource-usage { margin: 0; padding: clamp(.65rem, 2vw, 1.2rem); }
+.usage-expenses { display:grid; grid-template-columns:minmax(175px,.85fr) minmax(0,3fr); gap:14px; margin-bottom:14px; }
+.usage-expenses > section, .usage-groups details { background:var(--workspace-surface,var(--usage-surface)); border:1px solid var(--workspace-border,var(--usage-border)); border-radius:12px; padding:14px; }
+.usage-history-total strong { display:block; font-size:clamp(1.35rem,4vw,2rem); margin-top:6px; }
+.usage-history-total p { color:var(--workspace-muted,#526276); margin:.3rem 0 0; }
+.usage-history-chart .cloud-chart { height:160px; margin-top:8px; }
+.usage-groups { display:grid; gap:12px; }
+.usage-groups summary { cursor:pointer; padding:0 0 .7rem; }
+.usage-groups summary strong:last-child { color:var(--mint-text,#08786f); }
+.usage-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:9px; }
+.usage-metrics .usage-metric { padding:10px; grid-template-columns:1fr auto; border:0; border-radius:7px; background:var(--workspace-tint,#e5f6f2); }
+.usage-metrics .usage-metric span:first-child { padding:0; font-weight:650; grid-column:1/-1; }
+.usage-metrics .usage-metric span:nth-child(2) { text-align:left; }
+@media(max-width:650px) { .usage-expenses { grid-template-columns:minmax(0,1fr); } }

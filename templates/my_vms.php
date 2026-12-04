@@ -45,7 +45,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=7">
+        <link rel="stylesheet" href="/css/workspace.css?v=8">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1363,7 +1363,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             <section class="vm-section">
                 <div class="vm-list-header">
                     <h2 class="section-title">
-                        <i class="fas fa-list"></i> Список виртуальных машин (QEMU)
+                        <i class="fas fa-list"></i> Виртуальные машины
                     </h2>
 
                     <div class="workspace-vm-tools">
@@ -1939,20 +1939,22 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                         const compactHtml = `
                             <div class="vm-card compact" data-status="${vm.status}" data-vmid="${vm.vm_id}" data-nodeid="${vm.node_id}" data-id="${vm.id}" data-vmtype="qemu">
                                 <div class="vm-row-details">
-                                    <h3 class="vm-name">${escapeHtml(vm.hostname)}</h3>
+                                    <h3 class="vm-name"><i class="fas fa-server" aria-hidden="true"></i> ${escapeHtml(vm.hostname)}</h3>
                                     <div class="vm-row-meta">
                                         <span class="vm-id">VMID: ${vm.vm_id}</span>
                                         <small>Сервер: ${escapeHtml(vm.node_name || '—')}</small>
                                         <small>Дата создания: ${formatDate(vm.created_at)}</small>
                                     </div>
-                                    <div class="vm-row-resources">${vm.cpu} vCPU · ${vm.ram / 1024} ГиБ RAM · ${vm.disk} ГиБ SSD</div>
+
                                     <small class="vm-row-image">Образ: ${escapeHtml(vm.image_label || 'Образ не указан')}</small>
-                                    <div class="vm-row-meta"><small>Тариф: ${guestTariff(vm)}</small> ${guestPrice(vm)}</div>
+
                                 </div>
+                                <div class="vm-row-resources">${vm.cpu} vCPU · ${vm.ram / 1024} ГиБ RAM · ${vm.disk} ГиБ SSD</div>
                                 <div class="vm-row-network">
                                     <small>IP-адреса</small>
                                     ${guestAddresses(vm.ip_address)}
                                 </div>
+                                <div class="vm-row-price"><div class="vm-row-meta"><small>Тариф: ${guestTariff(vm)}</small> ${guestPrice(vm)}</div></div>
                                 <div class="vm-row-controls">
                                     <span class="status-badge ${vm.status === 'running' ? 'status-active' : 'status-inactive'}">
                                     ${vm.status === 'running' ? 'Запущена' : (vm.status === 'suspended' ? 'Приостановлено' : 'Остановлена')}
@@ -2163,20 +2165,22 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                         const compactHtml = `
                             <div class="vm-card compact" data-status="${ct.status}" data-vmid="${ct.vm_id}" data-nodeid="${ct.node_id}" data-id="${ct.id}" data-vmtype="lxc">
                                 <div class="vm-row-details">
-                                    <h3 class="vm-name">${escapeHtml(ct.hostname)}</h3>
+                                    <h3 class="vm-name"><i class="fas fa-cube" aria-hidden="true"></i> ${escapeHtml(ct.hostname)}</h3>
                                     <div class="vm-row-meta">
                                         <span class="vm-id">CTID: ${ct.vm_id}</span>
                                         <small>Сервер: ${escapeHtml(ct.node_name || '—')}</small>
                                         <small>Дата создания: ${formatDate(ct.created_at)}</small>
                                     </div>
-                                    <div class="vm-row-resources">${ct.cpu} vCPU · ${ct.ram / 1024} ГиБ RAM · ${ct.disk} ГиБ SSD</div>
+
                                     <small class="vm-row-image">Образ: ${escapeHtml(ct.image_label || 'Образ не указан')}</small>
-                                    <div class="vm-row-meta"><small>Тариф: ${guestTariff(ct)}</small> ${guestPrice(ct)}</div>
+
                                 </div>
+                                <div class="vm-row-resources">${ct.cpu} vCPU · ${ct.ram / 1024} ГиБ RAM · ${ct.disk} ГиБ SSD</div>
                                 <div class="vm-row-network">
                                     <small>IP-адреса</small>
                                     ${guestAddresses(ct.ip_address)}
                                 </div>
+                                <div class="vm-row-price"><div class="vm-row-meta"><small>Тариф: ${guestTariff(ct)}</small> ${guestPrice(ct)}</div></div>
                                 <div class="vm-row-controls">
                                     <span class="status-badge ${ct.status === 'running' ? 'status-active' : 'status-inactive'}">
                                     ${ct.status === 'running' ? 'Запущен' : (ct.status === 'suspended' ? 'Приостановлено' : 'Остановлен')}

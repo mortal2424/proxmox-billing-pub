@@ -1,0 +1,27 @@
+.customer-monitoring { --monitor-surface: var(--workspace-surface,#fff); --monitor-border: var(--workspace-border,#dbe4eb); }
+.monitor-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+.monitor-layout:has(.monitor-detail:not([hidden])) { grid-template-columns: minmax(0,2fr) minmax(280px,1fr); }
+.monitor-card { min-width: 0; background: var(--monitor-surface); border: 1px solid var(--monitor-border); border-radius: 13px; padding: 15px; }
+.monitor-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.monitor-heading :is(h1,h2) { margin: 0; }
+.monitor-heading h2 { font-size: 1.2rem; }
+.monitor-heading a, .monitor-guest-button { color: var(--mint-text,#08786f); }
+.monitor-heading small { color: var(--mint-text,#08786f); padding: 3px 8px; border-radius: 20px; background: var(--workspace-tint,#e4f5f1); }
+.monitor-card :is(input,select,button) { color: inherit; background: transparent; border: 1px solid var(--monitor-border); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.monitor-card button { cursor: pointer; }
+.monitor-card button:disabled { cursor: default; opacity: .45; }
+.monitor-table { overflow-x: auto; }
+.monitor-table table { min-width: 660px; width: 100%; border-collapse: collapse; }
+.monitor-table :is(th,td) { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--monitor-border); font-size: .87rem; }
+.monitor-table th { background: var(--workspace-table,#edf3f6); }
+.monitor-table tr:has(button[aria-expanded="true"]) { background: var(--workspace-tint,#e4f5f1); }
+.monitor-table .monitor-guest-button { text-align: left; border: 0; font-weight: 650; padding: 0; }
+.monitor-state { display: inline-block; padding: 3px 6px; background: var(--workspace-table,#edf3f6); border-radius: 5px; white-space: nowrap; }
+.monitor-state[data-state="running"] { background: var(--workspace-positive-bg,#dff6eb); color: var(--workspace-positive,#087346); }
+.monitor-state[data-state="suspended"] { background: var(--workspace-warning-bg,#fff0cc); color: var(--workspace-warning,#815500); }
+.monitor-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.monitor-chart { height: 150px; }
+.monitor-detail h3 { font-size: .95rem; }
+.monitor-infra { margin-top: 16px; }
+.monitor-infra summary { cursor: pointer; }
+@media(max-width: 950px) { .monitor-layout:has(.monitor-detail:not([hidden])) { grid-template-columns: minmax(0,1fr); } }
