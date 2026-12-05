@@ -1,0 +1,292 @@
+.aw-service-page,
+.aw-service-page :is(.aw-card, form, section, aside) {
+    min-width: 0;
+}
+
+.aw-service-page > .aw-titlebar,
+.aw-service-page > .aw-record-metrics,
+.aw-service-page > .aw-service-notice,
+.aw-service-page > #update-job {
+    margin-bottom: 10px;
+}
+
+.aw-service-page .aw-titlebar form {
+    margin: 0;
+}
+
+.aw-service-page .aw-record-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+}
+.aw-service-page .aw-record-metrics .aw-stat + .aw-stat {
+    border-inline-start: 1px solid var(--line);
+}
+.aw-service-page .aw-record-metrics strong {
+    font-size: clamp(.92rem, 1.55vw, 1.2rem);
+    overflow-wrap: anywhere;
+}
+
+.aw-service-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 34%);
+    align-items: start;
+    gap: 12px;
+}
+.aw-service-split:not(:has(aside)):not(.aw-log-layout) {
+    grid-template-columns: minmax(0, 1fr);
+}
+.aw-log-layout {
+    grid-template-columns: minmax(245px, 29%) minmax(0, 1fr);
+}
+
+.aw-service-page .aw-card-head {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 12px;
+}
+
+.aw-service-page .aw-card-head h2 {
+    overflow-wrap: anywhere;
+}
+.aw-service-page .aw-empty {
+    margin: 0;
+}
+
+.aw-service-page :is(.aw-service-inset, .aw-service-form) {
+    padding: 10px 12px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.aw-service-inset > p + p {
+    margin-top: 5px;
+}
+.aw-service-page .aw-service-notice {
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--soft);
+}
+.aw-service-page [role=alert].aw-service-notice {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+.aw-service-hint {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.aw-service-form, .aw-service-fields {
+    display: grid;
+    gap: 8px 10px;
+}
+.aw-service-form label, .aw-service-filters label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: .83rem;
+    font-weight: 600;
+}
+.aw-service-form > button {
+    justify-self: start;
+}
+.aw-service-form > form.aw-service-form {
+    border-top: 1px solid var(--line);
+    padding: 10px 0 0;
+}
+.aw-service-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.aw-service-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 7px 9px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+.aw-service-fieldset legend {
+    padding-inline: 3px;
+    font-size: .87rem;
+    font-weight: 650;
+}
+.aw-service-fieldset > p {
+    margin: 6px 0 0;
+}
+
+.aw-service-page :is(input:not([type=checkbox],[type=hidden]), select, textarea) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--ink);
+    background: var(--surface);
+    font: inherit;
+}
+.aw-service-page :is(label input:not([type=checkbox]), label select, label textarea, .aw-pin-table input) {
+    width: 100%;
+}
+.aw-service-page textarea {
+    resize: vertical;
+}
+.aw-service-page input[type=checkbox] {
+    accent-color: var(--accent);
+}
+.aw-service-page :is(button, .aw-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: .85rem;
+    white-space: normal;
+}
+.aw-service-page .aw-primary {
+    border-color: var(--button);
+    background: var(--button);
+    color: #fff;
+}
+.aw-service-page .aw-danger-button {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.aw-service-page :is(.aw-service-table, .aw-log-files .aw-table) {
+    min-width: 0;
+}
+.aw-service-page .aw-table th[scope=row] {
+    background: transparent;
+    color: var(--ink);
+    white-space: normal;
+}
+.aw-service-page :is(.aw-update-file-table code, .aw-log-files a, .aw-table th[scope=row]) {
+    overflow-wrap: anywhere;
+}
+.aw-service-page .aw-pin-table td {
+    width: 73%;
+}
+.aw-service-page .aw-pin-table input, .aw-service-page #license-request-code {
+    font-family: ui-monospace, monospace;
+}
+.aw-service-page .aw-service-key-values {
+    padding: 2px 12px;
+}
+.aw-service-key-values div {
+    display: grid;
+    gap: 3px;
+    padding: 7px 0;
+    overflow-wrap: anywhere;
+}
+.aw-service-key-values div + div {
+    border-top: 1px solid var(--line);
+}
+.aw-service-key-values dt {
+    color: var(--muted);
+    font-size: .82rem;
+}
+.aw-service-key-values dd {
+    margin: 0;
+}
+.aw-service-page .aw-service-guide :is(ol,p) {
+    padding-inline: 13px;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+.aw-service-page .aw-service-guide ol {
+    padding-inline-start: 30px;
+}
+.aw-service-guide li + li {
+    margin-top: 6px;
+}
+
+.aw-service-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+}
+.aw-service-filters > label:first-of-type {
+    flex: 1 1 145px;
+}
+.aw-service-disclosure {
+    border-top: 1px solid var(--line);
+    padding: 8px 12px;
+}
+.aw-service-disclosure .aw-actions {
+    margin-top: 7px;
+}
+.aw-log-options {
+    color: var(--muted);
+    font-size: .8rem;
+}
+.aw-log-options > span {
+    margin-inline-end: auto;
+}
+.aw-log-viewer .aw-table-scroll,
+.aw-log-files .aw-table-scroll {
+    max-height: min(64vh, 700px);
+    overflow: auto;
+}
+.aw-log-viewer .aw-table thead th,
+.aw-log-files .aw-table thead th {
+    position: sticky;
+    top: 0;
+}
+.aw-log-viewer .aw-log-entries {
+    min-width: 440px;
+}
+.aw-log-entries td {
+    vertical-align: top;
+}
+.aw-log-entries .aw-log-time {
+    white-space: nowrap;
+}
+.aw-log-entries.no-number .aw-log-number,
+.aw-log-entries.no-time .aw-log-time {
+    display: none;
+}
+.aw-log-entries .aw-log-message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, monospace;
+    font-size: .79rem;
+}
+.aw-log-entries.no-wrap .aw-log-message {
+    white-space: pre;
+}
+
+.aw-service-page .aw-service-dialog {
+    margin: auto;
+    width: min(48rem, calc(100% - 24px));
+    max-height: 85dvh;
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+}
+.aw-service-dialog::backdrop {
+    background: #08152682;
+}
+.aw-service-dialog .aw-table-scroll {
+    max-height: 58vh;
+}
+.aw-service-page #update-job-progress {
+    width: 100%;
+    accent-color: var(--accent);
+}
+.aw-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 1090px) {
+    .aw-service-split, .aw-log-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

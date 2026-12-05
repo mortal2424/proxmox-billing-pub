@@ -26,14 +26,8 @@ $message = '';
 $error = '';
 $manifest = null;
 $trustError = '';
-$trustLabel = '';
 try {
     $trust = configuredUpdateTrust();
-    $trustLabel = match (true) {
-        $trust['required'] => 'Проверка подписи Ed25519 обязательна.',
-        $trust['public_key'] !== null => 'Проверка подписи Ed25519 включена.',
-        default => 'Доверенный ключ обновлений не настроен.',
-    };
 } catch (RuntimeException $exception) {
     $trustError = $exception->getMessage();
 }
@@ -80,70 +74,113 @@ $title = 'Обновления | HomeVlad Cloud';
 require __DIR__ . '/admin_header.php';
 require __DIR__ . '/admin_sidebar.php';
 ?>
-<main class="updates-main">
-<div class="updates-heading">
-<h1>Обновления</h1>
-<form method="post">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf'], ENT_QUOTES) ?>">
-<button name="action" value="check">Проверить обновления</button>
-</form>
-</div>
-<?php if (getenv('HOMEVLAD_IMMUTABLE_IMAGE') === '1'): ?>
-<p>Для установки обновления пересоберите Docker-образ и пересоздайте контейнер, сохранив тома.</p>
-<?php endif; ?>
-<p>Установлена версия <?= htmlspecialchars($currentVersion) ?></p>
-<?php if ($trustError !== ''): ?>
-<p role="alert"><?= htmlspecialchars($trustError) ?></p>
-<?php else: ?>
-<p><?= htmlspecialchars($trustLabel) ?></p>
-<?php endif; ?>
-<button id="update-log-button" type="button">Лог обновления</button>
-<p id="update-job-result" role="status" hidden></p>
-<dialog id="update-log-dialog" class="update-release" aria-labelledby="update-log-title">
-    <h2 id="update-log-title">Лог обновления</h2>
-    <p id="update-log-status" role="status"></p>
-    <ul id="update-log-files"></ul>
-    <form method="dialog"><button type="submit">Закрыть</button></form>
-</dialog>
-<section class="update-release" id="update-job" hidden>
-<h2>Ход установки</h2>
-<p id="update-job-status" role="status"></p>
-<progress id="update-job-progress" aria-label="Ход установки"></progress>
-<p id="update-job-message"></p>
-</section>
-<?php if ($message): ?><p role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
-<?php if ($error): ?><p role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-<p>Перед обновлением сохраните резервную копию базы данных. Изменённые файлы требуют ручного слияния. При конфликтах установка всего пакета блокируется.</p>
-<?php if (!$releases && !$error): ?><p>Новых пакетов в каталоге нет.</p><?php endif; ?>
-<?php foreach ($releases as $release): ?>
-<section class="update-release">
-<h2><?= htmlspecialchars(updateReleaseLabel($release)) ?></h2>
-<p><?= nl2br(htmlspecialchars($release['summary'] ?? '')) ?></p>
-<form method="post">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf']) ?>">
-<input type="hidden" name="version" value="<?= htmlspecialchars(updateReleaseLabel($release)) ?>">
-<button name="action" value="preview">Проверить пакет и изменения</button>
-</form>
-</section>
-<?php endforeach; ?>
-<?php if ($manifest): ?>
-<section class="update-release">
-<h2>Пакет <?= htmlspecialchars($manifest['version']) ?></h2>
-<p><?= nl2br(htmlspecialchars($manifest['changelog'] ?? '')) ?></p>
-<p>Файлов в пакете <?= count($manifest['files'] ?? []) ?></p>
-<?php if ($conflicts): ?>
-<h3>Требуется ручное слияние</h3>
-<ul><?php foreach ($conflicts as $file): ?><li><?= htmlspecialchars($file) ?></li><?php endforeach; ?></ul>
-<p>Сохраните свои изменения и перенесите в них изменения пакета. Затем выполните проверку повторно.</p>
-<?php elseif ($trustError === '' && getenv('HOMEVLAD_IMMUTABLE_IMAGE') !== '1' && homevladCompareVersions($manifest['version'], $currentVersion) > 0): ?>
-<form method="post">
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf']) ?>">
-<input type="hidden" name="version" value="<?= htmlspecialchars($manifest['version']) ?>">
-<button name="action" value="install">Установить в фоне</button>
-</form>
-<?php endif; ?>
-</section>
-<?php endif; ?>
+<main class="aw-main aw-service-page updates-main">
+    <header class="aw-titlebar">
+        <h1>Обновления</h1>
+        <div class="aw-actions">
+            <button id="update-log-button" type="button"><i class="fas fa-list" aria-hidden="true"></i> Лог обновления</button>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf'], ENT_QUOTES) ?>">
+                <button type="submit" class="aw-primary" name="action" value="check">Проверить обновления</button>
+            </form>
+        </div>
+    </header>
+
+    <?php
+    $recordMetrics = [
+        ['Установлена версия', $currentVersion, 'code-branch', ''],
+        ['Доступно пакетов', count($releases), 'box', ''],
+        ['Подпись Ed25519', $trustError ? 'Ошибка настройки' : ($trust['required'] ? 'Обязательна' : ($trust['public_key'] !== null ? 'Включена' : 'Ключ отсутствует')), 'shield', $trustError ? 'danger' : ($trust['public_key'] !== null ? 'ok' : 'warning')],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
+    <?php if ($trustError): ?><p class="aw-service-notice" role="alert"><?= htmlspecialchars($trustError) ?></p><?php endif; ?>
+    <?php if (getenv('HOMEVLAD_IMMUTABLE_IMAGE') === '1'): ?>
+        <p class="aw-service-notice">Для установки обновления пересоберите Docker-образ и пересоздайте контейнер, сохранив тома.</p>
+    <?php endif; ?>
+    <?php if ($message): ?><p class="aw-service-notice" role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
+    <?php if ($error): ?><p class="aw-service-notice" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+    <p id="update-job-result" class="aw-service-notice" role="status" hidden></p>
+
+    <section class="aw-card" id="update-job" hidden>
+        <header class="aw-card-head"><h2>Ход установки</h2></header>
+        <div class="aw-service-inset">
+            <p id="update-job-status" role="status"></p>
+            <progress id="update-job-progress" aria-label="Ход установки"></progress>
+            <p id="update-job-message"></p>
+        </div>
+    </section>
+
+    <div class="aw-service-split">
+        <section class="aw-card">
+            <header class="aw-card-head"><h2>Доступные обновления</h2></header>
+            <?php if (!$releases): ?>
+                <p class="aw-empty"><?= $error ? 'Доступные пакеты не загружены.' : 'Новых пакетов в каталоге нет.' ?></p>
+            <?php else: ?>
+                <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица доступных обновлений">
+                    <table class="aw-table aw-service-table">
+                        <thead><tr><th scope="col">Версия</th><th scope="col">Изменения</th><th scope="col">Действие</th></tr></thead>
+                        <tbody><?php foreach ($releases as $release): ?>
+                            <tr<?= $manifest && updateReleaseLabel($release) === $manifest['version'] ? ' data-selected' : '' ?>>
+                                <td><strong><?= htmlspecialchars(updateReleaseLabel($release)) ?></strong></td>
+                                <td><?= nl2br(htmlspecialchars($release['summary'] ?? '')) ?></td>
+                                <td><form method="post">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf']) ?>">
+                                    <input type="hidden" name="version" value="<?= htmlspecialchars(updateReleaseLabel($release)) ?>">
+                                    <button type="submit" name="action" value="preview">Проверить пакет и изменения</button>
+                                </form></td>
+                            </tr>
+                        <?php endforeach; ?></tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
+        <aside class="aw-card aw-update-detail">
+            <header class="aw-card-head"><h2><?= $manifest ? 'Пакет ' . htmlspecialchars($manifest['version']) : 'Проверка пакета' ?></h2></header>
+            <?php if ($manifest): ?>
+                <div class="aw-service-inset">
+                    <p><?= nl2br(htmlspecialchars($manifest['changelog'] ?? '')) ?></p>
+                    <p>Файлов в пакете: <?= count($manifest['files'] ?? []) ?></p>
+                </div>
+                <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Файлы пакета">
+                    <table class="aw-table aw-service-table aw-update-file-table">
+                        <thead><tr><th scope="col">Файл</th><th scope="col">Действие</th></tr></thead>
+                        <tbody><?php foreach ($manifest['files'] as $path => $info):
+                            $conflict = in_array($path, $conflicts, true);
+                        ?>
+                            <tr><td><code><?= htmlspecialchars($path) ?></code></td>
+                                <td><span class="aw-pill<?= $conflict ? ' warning' : '' ?>"><?= $conflict ? 'Конфликт' : (($info['before'] ?? null) === null ? 'Добавление' : 'Замена') ?></span></td></tr>
+                        <?php endforeach; ?></tbody>
+                    </table>
+                </div>
+                <?php if ($conflicts): ?>
+                    <p class="aw-service-inset" role="alert">Требуется ручное слияние. Сохраните свои изменения, перенесите правки пакета и повторите проверку.</p>
+                <?php elseif ($trustError === '' && getenv('HOMEVLAD_IMMUTABLE_IMAGE') !== '1' && homevladCompareVersions($manifest['version'], $currentVersion) > 0): ?>
+                    <form method="post" class="aw-service-form">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['update_csrf']) ?>">
+                        <input type="hidden" name="version" value="<?= htmlspecialchars($manifest['version']) ?>">
+                        <button type="submit" class="aw-primary" name="action" value="install">Установить в фоне</button>
+                    </form>
+                <?php endif; ?>
+            <?php else: ?>
+                <p class="aw-service-inset">Перед установкой сохраните резервную копию базы данных. Проверка покажет список файлов и конфликты с локальными изменениями.</p>
+            <?php endif; ?>
+        </aside>
+    </div>
+
+    <dialog id="update-log-dialog" class="aw-card aw-service-dialog" aria-labelledby="update-log-title">
+        <header class="aw-card-head">
+            <h2 id="update-log-title">Лог обновления</h2>
+            <form method="dialog"><button type="submit">Закрыть</button></form>
+        </header>
+        <p class="aw-service-inset" id="update-log-status" role="status"></p>
+        <div class="aw-table-scroll" id="update-log-files" hidden tabindex="0" role="region" aria-label="Таблица изменений обновлятора">
+            <table class="aw-table aw-service-table aw-update-file-table">
+                <thead><tr><th scope="col">Файл</th><th scope="col">Действие</th></tr></thead>
+                <tbody id="update-log-rows"></tbody>
+            </table>
+        </div>
+    </dialog>
 </main>
 <script>
 (() => {
@@ -155,6 +192,7 @@ require __DIR__ . '/admin_sidebar.php';
     const dialog = document.getElementById('update-log-dialog');
     const logStatus = document.getElementById('update-log-status');
     const logFiles = document.getElementById('update-log-files');
+    const logRows = document.getElementById('update-log-rows');
     const labels = {
         queued: 'Ожидает запуска фонового задания',
         downloading: 'Загрузка и проверка файлов',
@@ -165,7 +203,8 @@ require __DIR__ . '/admin_sidebar.php';
     document.getElementById('update-log-button').addEventListener('click', async () => {
         dialog.showModal();
         logStatus.textContent = 'Загрузка…';
-        logFiles.replaceChildren();
+        logFiles.hidden = true;
+        logRows.replaceChildren();
         try {
             const response = await fetch('/admin/update.php?log=1', {cache:'no-store'});
             if (!response.ok) throw Error();
@@ -178,11 +217,14 @@ require __DIR__ . '/admin_sidebar.php';
             logStatus.textContent = log.version + ' · ' + (labels[log.state] || '') + time +
                 (log.message ? ' · ' + log.message : '');
             for (const file of log.files || []) {
-                const item = document.createElement('li');
+                const row = logRows.insertRow();
+                const code = document.createElement('code');
+                code.textContent = file.path;
+                row.insertCell().append(code);
                 const action = file.action === 'added' ? 'Добавлен' : 'Заменён';
-                item.textContent = (log.state === 'failed' ? 'Попытка установки: ' : '') + action + ' · ' + file.path;
-                logFiles.append(item);
+                row.insertCell().textContent = (log.state === 'failed' ? 'Попытка: ' : '') + action;
             }
+            logFiles.hidden = !logRows.rows.length;
         } catch {
             logStatus.textContent = 'Не удалось загрузить лог обновления.';
         }
@@ -219,13 +261,4 @@ require __DIR__ . '/admin_sidebar.php';
     poll();
 })();
 </script>
-<style>
-.updates-main { margin-left: 280px; padding: 24px; color: var(--db-text); background: var(--db-bg); min-height: 80vh; }
-.updates-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-#update-log-dialog { margin: auto; width: min(48rem, calc(100% - 2rem)); max-height: 80vh; color: var(--db-text); }
-#update-job-progress { width: 100%; max-width: 420px; }
-.update-release { padding: 20px; margin-block: 16px; background: var(--db-card-bg); border: 1px solid var(--db-border); border-radius: 12px; overflow-wrap: anywhere; }
-.updates-main button { padding: 12px 18px; border: 1px solid var(--db-border); border-radius: 8px; background: var(--db-accent-light); color: var(--db-text); cursor: pointer; }
-@media(max-width:992px) { .updates-main { margin-left: 0; padding: 16px; } }
-</style>
 <?php require __DIR__ . '/admin_footer.php'; ?>

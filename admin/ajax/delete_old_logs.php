@@ -28,10 +28,10 @@ if (!$user || !$user['is_admin']) {
 }
 
 $days = $_POST['days'] ?? 30;
-$logs_dir = realpath(__DIR__ . '/../../../logs/');
+$logs_dir = dirname(__DIR__, 2) . '/logs';
 $deleted = 0;
 
-if (is_dir($logs_dir)) {
+if (is_dir($logs_dir) && !is_link($logs_dir)) {
     $files = scandir($logs_dir);
     $cutoff_time = time() - ($days * 24 * 60 * 60);
     
@@ -39,7 +39,7 @@ if (is_dir($logs_dir)) {
         if ($file === '.' || $file === '..') continue;
         
         $filepath = $logs_dir . '/' . $file;
-        if (is_file($filepath) && (preg_match('/\.(log|txt|zip)$/i', $file))) {
+        if (!is_link($filepath) && is_file($filepath) && (preg_match('/\.(log|txt|zip)$/i', $file))) {
             if (filemtime($filepath) < $cutoff_time) {
                 if (unlink($filepath)) {
                     $deleted++;

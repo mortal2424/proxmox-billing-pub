@@ -53,63 +53,92 @@ $title = 'Настройки VNC';
 require __DIR__ . '/admin_header.php';
 require __DIR__ . '/admin_sidebar.php';
 ?>
-<style>
-.console-settings-page{margin-inline-start:280px;padding:clamp(1rem,3vw,2rem);color:var(--admin-header-text)}
-.console-settings-card{background:var(--admin-card-bg);border:1px solid var(--admin-header-border);padding:1.25rem;border-radius:12px;max-width:44rem}
-.console-settings-guide{margin-top:1rem}
-.console-settings-card code{overflow-wrap:anywhere}
-.console-settings-guide a{color:var(--admin-header-text);text-decoration:underline}
-.console-settings-card form,.console-settings-card label{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}.console-settings-card form{margin-top:1rem}
-.console-settings-card select,.console-settings-card input,.console-settings-card button{min-width:0;max-width:100%;padding:.5rem;color:inherit;background:var(--admin-hover-bg);border:1px solid var(--admin-header-border);border-radius:6px}
-@media(max-width:1200px){.console-settings-page{margin-inline-start:70px}}
-@media(max-width:768px){.console-settings-page{margin-inline-start:0}}
-</style>
-<main class="main-content console-settings-page">
-<h1>Настройки VNC</h1>
-<section class="console-settings-card">
-<?php if ($saved): ?><p role="status">Настройки сохранены. Они применятся к новым сеансам.</p><?php endif ?>
-<?php if ($error): ?><p role="alert"><?= htmlspecialchars($error) ?></p><?php endif ?>
-<?php if (consoleRemoteBroker() !== null): ?>
-<p>Внешний прокси <code><?= htmlspecialchars(consoleRemoteBroker()) ?></code></p>
-<?php else: ?>
-<p>Локальный сокет <code><?= htmlspecialchars(consoleSocketPath()) ?></code></p>
-<?php endif ?>
-<?php if ($status['status'] === 'ok'): ?><p role="status">Прокси подключён.</p><?php endif ?>
-<?php if ($status['status'] !== 'ok'): ?>
-<p role="status"><?= $status['status'] === 'legacy' ? 'Прокси отвечает. Для настройки из панели требуется обновить его версию.' : 'Прокси не отвечает. Проверьте соединение и конфигурацию выбранного режима.' ?></p>
-<?php endif ?>
-<?php if (consoleSettingsPath() !== null): ?>
-<form method="post">
-<h2>Редактирование подключения</h2>
-<input type="hidden" name="node_csrf" value="<?= htmlspecialchars($_SESSION['node_csrf']) ?>">
-<label>Тип подключения<select name="broker_mode">
-    <option value="local" <?= $connection['url'] === null ? 'selected' : '' ?>>Локальный сокет</option>
-    <option value="remote" <?= $connection['url'] !== null ? 'selected' : '' ?>>Внешний HTTPS-прокси</option>
-</select></label>
-<label>HTTPS-адрес внешнего прокси<input type="url" name="broker_url" value="<?= htmlspecialchars($connection['url'] ?? '') ?>" placeholder="https://console.example.org"></label>
-<label>Общий секрет внешнего прокси<input type="password" name="broker_secret" autocomplete="new-password" maxlength="64"></label>
-<p>Указывайте только доверенный прокси. Он получает учётные данные Proxmox при открытии консоли. Пустое поле секрета сохраняет текущий секрет при прежнем адресе.</p>
-<label>HTTPS-адрес панели<input type="url" name="origin" list="console-origins" value="<?= htmlspecialchars($configuredOrigin) ?>" required></label>
-<datalist id="console-origins">
-<?php foreach ($status['origins'] ?? [] as $origin): ?>
-<option value="<?= htmlspecialchars($origin) ?>"></option>
-<?php endforeach ?>
-</datalist>
-<label>Срок билета, секунды<input type="number" name="ttl" min="15" max="90" value="<?= (int)($settings['ticket_ttl'] ?? $status['ticket_ttl'] ?? 30) ?>" required></label>
-<?php if ($consoleNodes): ?><fieldset>
-<legend>SHA-256 сертификатов Proxmox</legend>
-<p>Заполняйте после проверки отпечатка. Пустое поле использует настройки TLS прокси.</p>
-<?php foreach ($consoleNodes as $id => $name): ?>
-<label><?= htmlspecialchars($name) ?><input name="pins[<?= (int)$id ?>]" maxlength="95" value="<?= htmlspecialchars($settings['pins'][$id] ?? '') ?>" spellcheck="false"></label>
-<?php endforeach; ?></fieldset><?php endif ?>
-<button>Проверить и сохранить</button>
-</form>
-<?php else: ?>
-<p>Для сохранения параметров укажите путь <code>HOMEVLAD_CONSOLE_SETTINGS</code> к JSON-файлу вне веб-корня.</p>
-<?php endif ?>
-</section>
-<section class="console-settings-card console-settings-guide" aria-labelledby="console-hosting-title">
-<h2 id="console-hosting-title">VNC на хостинге без root</h2>
+<?php
+$isRemote = $connection['url'] !== null;
+$proxyStatus = match ($status['status']) {
+    'ok' => 'Подключён',
+    'legacy' => 'Требуется обновление',
+    default => 'Нет ответа',
+};
+$ticketTtl = (int) ($settings['ticket_ttl'] ?? $status['ticket_ttl'] ?? 30);
+$recordMetrics = [
+    ['Состояние прокси', $proxyStatus, 'circle-check', $status['status'] === 'ok' ? 'ok' : 'warning'],
+    ['Тип подключения', $isRemote ? 'Внешний HTTPS' : 'Локальный сокет', 'terminal', ''],
+    ['Срок билета', $ticketTtl . ' с', 'clock', ''],
+    ['Отпечатки нод', count(array_intersect_key($settings['pins'] ?? [], $consoleNodes)) . ' / ' . count($consoleNodes), 'fingerprint', ''],
+];
+?>
+<main class="aw-main aw-service-page">
+    <header class="aw-titlebar"><h1>Настройки VNC</h1></header>
+    <?php require __DIR__ . '/views/record-metrics.php'; ?>
+    <?php if ($saved): ?><p class="aw-service-notice" role="status">Настройки сохранены. Они применятся к новым сеансам.</p><?php endif; ?>
+    <?php if ($error): ?><p class="aw-service-notice" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
+    <div class="aw-service-split">
+        <?php if (consoleSettingsPath() !== null): ?>
+            <form method="post" class="aw-stack">
+                <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($_SESSION['node_csrf']) ?>">
+                <section class="aw-card">
+                    <header class="aw-card-head"><h2>Редактирование подключения</h2></header>
+                    <div class="aw-service-form">
+                        <div class="aw-service-fields">
+                            <label>Тип подключения<select name="broker_mode">
+                                <option value="local" <?= !$isRemote ? 'selected' : '' ?>>Локальный сокет</option>
+                                <option value="remote" <?= $isRemote ? 'selected' : '' ?>>Внешний HTTPS-прокси</option>
+                            </select></label>
+                            <label>Срок билета, секунды<input type="number" name="ttl" min="15" max="90" value="<?= $ticketTtl ?>" required></label>
+                        </div>
+                        <label>HTTPS-адрес панели<input type="url" name="origin" list="console-origins" value="<?= htmlspecialchars($configuredOrigin) ?>" required></label>
+                        <datalist id="console-origins">
+                            <?php foreach ($status['origins'] ?? [] as $origin): ?>
+                                <option value="<?= htmlspecialchars($origin) ?>"></option>
+                            <?php endforeach; ?>
+                        </datalist>
+                        <fieldset class="aw-service-fieldset">
+                            <legend>Внешний прокси</legend>
+                            <div class="aw-service-fields">
+                                <label>HTTPS-адрес внешнего прокси<input type="url" name="broker_url" value="<?= htmlspecialchars($connection['url'] ?? '') ?>" placeholder="https://console.example.org"></label>
+                                <label>Общий секрет внешнего прокси<input type="password" name="broker_secret" autocomplete="new-password" maxlength="64"></label>
+                            </div>
+                            <p class="aw-service-hint">Используйте доверенный прокси: он получает учётные данные Proxmox при открытии консоли. Пустое поле секрета сохраняет текущий секрет при прежнем адресе.</p>
+                        </fieldset>
+                    </div>
+                </section>
+                <?php if ($consoleNodes): ?>
+                    <section class="aw-card">
+                        <header class="aw-card-head"><h2>SHA-256 сертификатов Proxmox</h2></header>
+                        <p class="aw-service-hint aw-service-inset">Заполняйте после проверки отпечатка. Пустое поле использует настройки TLS прокси.</p>
+                        <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица отпечатков нод">
+                            <table class="aw-table aw-service-table aw-pin-table">
+                                <thead><tr><th scope="col">Нода</th><th scope="col">Отпечаток SHA-256</th></tr></thead>
+                                <tbody><?php foreach ($consoleNodes as $id => $name): ?>
+                                    <tr><th scope="row"><label for="console-pin-<?= (int) $id ?>"><?= htmlspecialchars($name) ?></label></th>
+                                        <td><input id="console-pin-<?= (int) $id ?>" name="pins[<?= (int) $id ?>]" maxlength="95" value="<?= htmlspecialchars($settings['pins'][$id] ?? '') ?>" spellcheck="false" autocomplete="off"></td></tr>
+                                <?php endforeach; ?></tbody>
+                            </table>
+                        </div>
+                    </section>
+                <?php endif; ?>
+                <div class="aw-actions"><button type="submit" class="aw-primary">Проверить и сохранить</button></div>
+            </form>
+        <?php else: ?>
+            <section class="aw-card">
+                <header class="aw-card-head"><h2>Редактирование подключения</h2></header>
+                <p class="aw-service-inset">Для сохранения параметров укажите путь <code>HOMEVLAD_CONSOLE_SETTINGS</code> к JSON-файлу вне веб-корня.</p>
+            </section>
+        <?php endif; ?>
+        <aside class="aw-stack">
+            <section class="aw-card">
+                <header class="aw-card-head"><h2>Подключение</h2></header>
+                <dl class="aw-service-key-values">
+                    <div><dt><?= $isRemote ? 'Внешний прокси' : 'Локальный сокет' ?></dt><dd><code><?= htmlspecialchars($isRemote ? $connection['url'] : consoleSocketPath()) ?></code></dd></div>
+                    <div><dt>Адрес панели</dt><dd><?= htmlspecialchars($configuredOrigin ?: '—') ?></dd></div>
+                </dl>
+                <?php if ($status['status'] !== 'ok'): ?>
+                    <p class="aw-service-inset aw-service-hint"><?= $status['status'] === 'legacy' ? 'Прокси отвечает. Для настройки из панели обновите его версию.' : 'Прокси не отвечает. Проверьте соединение и конфигурацию выбранного режима.' ?></p>
+                <?php endif; ?>
+            </section>
+            <section class="aw-card aw-service-guide" aria-labelledby="console-hosting-title">
+                <header class="aw-card-head"><h2 id="console-hosting-title">VNC на хостинге без root</h2></header>
 <ol>
     <li>Запустите <code>console/bridge.py</code> с Python и aiohttp на своём VPS или другом сервере с доступом к API Proxmox. Опубликуйте прокси через HTTPS с поддержкой WebSocket.</li>
     <li>Создайте общий секрет командой <code>openssl rand -hex 32</code>. На прокси задайте <code>CONSOLE_ISSUER_SECRET</code> и укажите HTTPS-адрес панели в <code>CONSOLE_ORIGIN</code>.</li>
@@ -117,6 +146,8 @@ require __DIR__ . '/admin_sidebar.php';
     <li>Откройте эту страницу. Когда появится статус «Прокси подключён», сохраните настройки и откройте консоль тестовой ВМ из веб-панели.</li>
 </ol>
 <p><a href="https://github.com/mortal2424/proxmox-billing-pub/blob/main/console/README.md#хостинг-без-root">Пример файла конфигурации и требования к прокси</a></p>
-</section>
+            </section>
+        </aside>
+    </div>
 </main>
 <?php require __DIR__ . '/admin_footer.php'; ?>

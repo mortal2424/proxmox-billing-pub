@@ -3,6 +3,7 @@ $title ??= 'Админ панель | HomeVlad Cloud';
 require_once __DIR__ . '/../includes/functions.php';
 $sharedAdminShell = true;
 $adminWorkspacePage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$servicePage = in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php'], true);
 $maintenancePage = in_array($adminWorkspacePage, ['settings.php', 'image.php', 'quotas.php', 'backup.php'], true);
 $recordListPage = in_array($adminWorkspacePage, [
     'users.php', 'nodes.php', 'payments.php', 'ticket.php',
@@ -34,7 +35,10 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <?php if ($maintenancePage): ?>
         <link rel="stylesheet" href="/admin/css/admin-maintenance.css?v=2">
     <?php endif; ?>
-    <?php if ($recordListPage || $maintenancePage): ?>
+    <?php if ($servicePage): ?>
+        <link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
+    <?php endif; ?>
+    <?php if ($recordListPage || $maintenancePage || $adminWorkspacePage === 'logs.php'): ?>
         <script src="/admin/js/admin-records.js?v=1" defer></script>
     <?php endif; ?>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>

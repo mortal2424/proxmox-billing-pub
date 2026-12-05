@@ -52,66 +52,97 @@ try {
 require __DIR__ . '/admin_header.php';
 require __DIR__ . '/admin_sidebar.php';
 ?>
-<style>
-.license-page{margin-inline-start:280px;padding:clamp(1rem,3vw,2rem);color:var(--admin-header-text);min-height:calc(100vh - 70px)}
-.admin-sidebar.compact + style + .license-page{margin-inline-start:70px}
-.license-page h1{margin:0 0 1rem;font-size:clamp(1.5rem,3vw,2rem)}
-.license-card{padding:clamp(1rem,2.5vw,1.5rem);background:var(--admin-card-bg);border:1px solid var(--admin-header-border);border-radius:14px;max-width:64rem}
-.license-card p{margin:0 0 1rem}.license-card p:last-child{margin:1rem 0 0}
-.license-table{overflow:auto}.license-table table{width:100%;min-width:22rem;border-collapse:collapse;text-align:left}
-.license-table th,.license-table td{padding:.65rem .85rem;border-bottom:1px solid var(--admin-header-border)}
-.license-activation{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--admin-header-border)}
-.license-activation h2{margin:.8rem 0 .4rem;font-size:1.1rem}.license-form{display:grid;gap:.5rem;margin-top:.7rem}
-.license-input{box-sizing:border-box;width:100%;padding:.65rem;border:1px solid var(--admin-header-border);border-radius:7px;background:var(--admin-hover-bg);color:var(--admin-header-text)}
-.license-form button{justify-self:start;padding:.55rem .85rem;border:0;border-radius:7px;background:var(--admin-accent-hover);color:white;cursor:pointer}
-.license-table thead{background:var(--admin-hover-bg);color:var(--admin-header-text-secondary)}
-@media(max-width:1200px){.license-page{margin-inline-start:70px}}
-@media(max-width:768px){.license-page{margin-inline-start:0!important}}
-</style>
-<main class="main-content license-page">
-    <h1>Лицензия панели</h1>
-    <?php if ($sent): ?><p role="status">Код запроса отправлен. Ответ придёт на указанный email.</p><?php endif; ?>
-    <section class="license-card" aria-label="Статус и лимиты лицензии">
-    <?php if ($error): ?>
-        <p role="alert"><?= htmlspecialchars($error) ?></p>
-    <?php elseif ($status['mode'] === 'trial'): ?>
-        <p>Пробный период действует до <?= gmdate('d.m.Y H:i', $status['until']) ?> UTC.</p>
-    <?php elseif ($status['mode'] === 'restricted'): ?>
-        <p>Ограниченный режим. Управление существующими ВМ доступно. Активируйте лицензию для добавления ресурсов.</p>
-    <?php elseif ($claims): ?>
-        <p>Домен <strong><?= htmlspecialchars($claims['domain']) ?></strong>, тариф <strong><?= htmlspecialchars($claims['plan']) ?></strong>.</p>
-        <div class="license-table"><table>
-            <thead><tr><th>Ресурс</th><th>Использовано</th><th>Лимит</th></tr></thead>
-            <tbody>
-            <?php foreach (HOMEVLAD_LICENSE_LABELS as $metric => $label): ?>
-                <tr><th scope="row"><?= htmlspecialchars($label) ?></th><td><?= $usage[$metric] ?></td>
-                    <td><?= $claims['limits'][$metric] ?? 'Без лимита' ?></td></tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table></div>
-        <p>Подтверждение действует до <?= gmdate('d.m.Y H:i', $claims['valid_until']) ?> UTC.</p>
-        <form method="post" class="license-form"><input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
-            <button type="submit" name="action" value="refresh">Обновить лимиты</button></form>
-    <?php endif; ?>
-    <?php if ($request): ?>
-    <div class="license-activation">
-        <h2>Код запроса</h2><p>Передайте его администратору центра лицензирования.</p>
-        <textarea class="license-input" aria-label="Код установки" readonly rows="4"><?= htmlspecialchars($request) ?></textarea>
-        <?php if (!$smtp): ?><p>Почта не настроена. <a href="/admin/settings.php">Настройте SMTP</a> или скопируйте код вручную.</p><?php else: ?>
-        <form method="post" class="license-form">
-            <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
-            <label for="license-reply">Email для получения ключа</label>
-            <input class="license-input" id="license-reply" name="reply_email" type="email" maxlength="254" required>
-            <button type="submit" name="action" value="send-request">Отправить код установки</button>
-        </form><?php endif; ?>
-        <h2>Активация</h2><form method="post" class="license-form">
-            <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
-            <label for="license-key">Ключ от администратора</label>
-            <input class="license-input" id="license-key" name="license_key" type="password" maxlength="128" required autocomplete="off" placeholder="dvl1_…">
-            <button type="submit" name="action" value="activate">Активировать</button>
-        </form>
+<?php
+$mode = $status['mode'] ?? 'restricted';
+$modeLabel = match ($mode) {
+    'licensed' => 'Активна',
+    'trial' => 'Пробный период',
+    default => 'Ограниченный режим',
+};
+$term = $claims['valid_until'] ?? $status['until'] ?? null;
+$recordMetrics = [
+    ['Статус', $modeLabel, 'key', $mode === 'licensed' ? 'ok' : 'warning'],
+    ['Тариф', $claims['plan'] ?? '—', 'tag', ''],
+    ['Домен', $claims['domain'] ?? '—', 'globe', ''],
+    ['Подтверждение до', $term ? gmdate('d.m.Y H:i', $term) . ' UTC' : '—', 'clock', ''],
+];
+?>
+<main class="aw-main aw-service-page">
+    <header class="aw-titlebar">
+        <h1>Лицензия панели</h1>
+        <?php if ($claims): ?>
+            <form method="post" class="aw-actions">
+                <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
+                <button type="submit" class="aw-button" name="action" value="refresh"><i class="fas fa-rotate" aria-hidden="true"></i> Обновить лимиты</button>
+            </form>
+        <?php endif; ?>
+    </header>
+    <?php require __DIR__ . '/views/record-metrics.php'; ?>
+    <?php if ($sent): ?><p class="aw-service-notice" role="status">Код запроса отправлен. Ответ придёт на указанный email.</p><?php endif; ?>
+    <?php if ($error): ?><p class="aw-service-notice" role="alert"><?= htmlspecialchars($error) ?></p>
+    <?php elseif ($mode === 'restricted'): ?><p class="aw-service-notice">Управление существующими ВМ доступно. Активируйте лицензию для добавления ресурсов.</p><?php endif; ?>
+
+    <div class="aw-service-split">
+        <section class="aw-card">
+            <header class="aw-card-head"><h2>Лимиты ресурсов</h2></header>
+            <?php if ($usage): ?>
+                <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица лимитов лицензии">
+                    <table class="aw-table aw-service-table">
+                        <thead><tr><th scope="col">Ресурс</th><th scope="col">Использовано</th><th scope="col">Лимит</th></tr></thead>
+                        <tbody>
+                        <?php foreach (HOMEVLAD_LICENSE_LABELS as $metric => $label):
+                            $cap = $claims['limits'][$metric] ?? null;
+                            $used = $usage[$metric] ?? 0;
+                        ?>
+                            <tr><th scope="row"><?= htmlspecialchars($label) ?></th><td><?= (int) $used ?></td>
+                                <td><span class="aw-pill<?= $cap !== null && $used >= $cap ? ' warning' : '' ?>"><?= $claims ? ($cap ?? 'Без лимита') : '—' ?></span></td></tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?><p class="aw-empty">Данные об использовании ресурсов недоступны.</p><?php endif; ?>
+        </section>
+        <?php if ($request): ?>
+            <aside class="aw-stack" aria-label="Запрос и активация лицензии">
+                <section class="aw-card">
+                    <header class="aw-card-head"><h2>Код запроса</h2></header>
+                    <div class="aw-service-form">
+                        <label for="license-request-code">Код установки<textarea id="license-request-code" readonly rows="4" spellcheck="false"><?= htmlspecialchars($request) ?></textarea></label>
+                        <div class="aw-actions"><button type="button" id="copy-license-code">Скопировать код</button><span id="copy-license-status" role="status"></span></div>
+                        <?php if (!$smtp): ?>
+                            <p class="aw-service-hint">Для отправки кода из панели настройте SMTP в <a href="/admin/settings.php">системных настройках</a>.</p>
+                        <?php else: ?>
+                            <form class="aw-service-form" method="post">
+                                <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
+                                <label for="license-reply">Email для получения ключа<input id="license-reply" name="reply_email" type="email" maxlength="254" required></label>
+                                <button type="submit" name="action" value="send-request" class="aw-button">Отправить код установки</button>
+                            </form>
+                        <?php endif; ?>
+                    </div>
+                </section>
+                <section class="aw-card">
+                    <header class="aw-card-head"><h2>Активация</h2></header>
+                    <form method="post" class="aw-service-form">
+                        <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($csrf) ?>">
+                        <label for="license-key">Ключ от администратора<input id="license-key" name="license_key" type="password" maxlength="128" required autocomplete="off" placeholder="dvl1_…"></label>
+                        <button type="submit" name="action" value="activate" class="aw-primary">Активировать</button>
+                    </form>
+                </section>
+            </aside>
+        <?php endif; ?>
     </div>
-    <?php endif; ?>
-    </section>
 </main>
+<script>
+document.getElementById('copy-license-code')?.addEventListener('click', async () => {
+    const code = document.getElementById('license-request-code');
+    const status = document.getElementById('copy-license-status');
+    try {
+        await navigator.clipboard.writeText(code.value);
+        status.textContent = 'Код скопирован.';
+    } catch {
+        code.select();
+        status.textContent = 'Код выделен для копирования.';
+    }
+});
+</script>
 <?php require __DIR__ . '/admin_footer.php'; ?>

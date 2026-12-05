@@ -28,10 +28,10 @@ if (!$user || !$user['is_admin']) {
 }
 
 $days = $_POST['days'] ?? 7;
-$logs_dir = realpath(__DIR__ . '/../../../logs/');
+$logs_dir = dirname(__DIR__, 2) . '/logs';
 $compressed = 0;
 
-if (is_dir($logs_dir)) {
+if (is_dir($logs_dir) && !is_link($logs_dir)) {
     $files = scandir($logs_dir);
     $cutoff_time = time() - ($days * 24 * 60 * 60);
     
@@ -39,19 +39,16 @@ if (is_dir($logs_dir)) {
         if ($file === '.' || $file === '..') continue;
         
         $filepath = $logs_dir . '/' . $file;
-        if (is_file($filepath) && preg_match('/\.(log|txt)$/i', $file)) {
+        if (!is_link($filepath) && is_file($filepath) && preg_match('/\.(log|txt)$/i', $file)) {
             if (filemtime($filepath) < $cutoff_time) {
                 // Архивируем файл
                 $zip = new ZipArchive();
                 $zip_filename = $logs_dir . '/' . $file . '.zip';
                 
-                if ($zip->open($zip_filename, ZipArchive::CREATE) === TRUE) {
-                    $zip->addFile($filepath, $file);
-                    $zip->close();
-                    
-                    // Удаляем оригинальный файл
-                    unlink($filepath);
-                    $compressed++;
+                if ($zip->open($zip_filename, ZipArchive::CREATE | ZipArchive::EXCL) === true) {
+                    $added = $zip->addFile($filepath, $file);
+                    $closed = $zip->close();
+                    if ($added && $closed && unlink($filepath)) $compressed++;
                 }
             }
         }
