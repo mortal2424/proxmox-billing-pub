@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.6",
+  "from": "3.0.0-Pre-release1.5",
+  "source_commit": "1b43b0c64ba1c0c7fd923cafe1dc1ce72c4659bb",
+  "changelog": "- Дашборд и остальные разделы админки используют оформление «Рабочей консоли» в обеих темах.\n- Постоянный файл ключа 2FA можно указать через `BILLING_TOTP_KEY_FILE`. Переносите существующий ключ того же экземпляра вне веб-корня. Для HomeVlad поддерживается `private/billing-totp.key`. Ключ также нужен для чтения сохранённых секретов Google и CAPTCHA.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "248b68cf7314ea249f3f400c9e00b16e040a22e4426924dd1bc5e8324319b943",
+      "sha256": "f883a1652f33626c528ef838223eafe0074138913285fc1408339f7ff543cc60"
+    },
+    "admin/css/admin-shared.css": {
+      "before": null,
+      "sha256": "c165143d4cd723d158beee5d956edce4f2df32f8ab05f69d14efa67c239d4155"
+    },
+    "admin/js/admin-workspace.js": {
+      "before": "8e27a7f18d72c42148266e163b542a58cbf43a6ff8cd517bb8825fcf4c2f61cb",
+      "sha256": "2d64be5c426025fdabaea03ee8b79580fdd167187961748b17620df54ef5c88b"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "2de1c837a98a1b81dbc1eca704bb006425d2d1c9744ed6baf1a577c971777ac7",
+      "sha256": "718388fe8f581a43e8a5399ba7683fed8b917ca4eddad14fd427d583c8106128"
+    },
+    "includes/account_totp.php": {
+      "before": "0ac80d6b2c5818d350f7a7ec7708ceb63b7a7164547999434676457c785b762e",
+      "sha256": "9d9f44090782d350fedcd966eefb6c838d185e95f61fa2545469edf9a5e85286"
+    },
+    "includes/version.php": {
+      "before": "44c656914b87aff308b3cebd976aa1849cb5d3c172e9abd58ba4657edb75f4c0",
+      "sha256": "7396a1dd146dcfcba78edc3558679d2ec9f203b21f6591c2f9b9387cd15bd898"
+    }
+  }
+}
