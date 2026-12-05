@@ -1,6 +1,7 @@
 """Docker smoke with a small TLS Proxmox fixture and real panel endpoints."""
 import asyncio
 import json
+import re
 from pathlib import Path
 import ssl
 import sys
@@ -49,7 +50,7 @@ async def guest(request):
         await socket.close()
         return socket
     if operation == 'config' and request.method == 'GET':
-        return web.json_response({'data': {'cores': 1, 'sockets': 1, 'memory': 256, 'scsi0': 'qa-storage:disk,size=1G'}})
+        return web.json_response({'data': {'cores': 1, 'sockets': 1, 'memory': 256, 'digest': 'a' * 40, 'scsi0': 'qa-storage:disk,size=1G'}})
     if operation == 'config' and request.method == 'PUT':
         record(f'{kind}:{vmid}:config')
         return web.json_response({'data': None})
@@ -166,8 +167,7 @@ async def license_power_smoke():
                                               'guest_settings_csrf': config['sessions']['customer']['guest_settings_csrf']}) as response:
                     page = await response.text()
                     assert response.status == 200 and 'Лимит лицензии' in page, (
-                        response.status, [line.strip()[:220] for line in page.splitlines()
-                                          if 'alert-danger' in line or 'Лимит лицензии' in line][:6])
+                        response.status, re.findall(r'<div class="alert alert-danger">\s*([\s\S]*?)</div>', page)[:2])
             assert eventlog.read_text() == before
             admin = config['sessions']['admin']
             async with browser.post(origin + '/api/mobile_admin.php', ssl=tls,
