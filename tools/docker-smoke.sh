@@ -209,6 +209,13 @@ verify='require "includes/db.php"; $d=(new Database())->getConnection();
     if (!extension_loaded("sodium") || !is_readable($c["client"]) ||
         is_writable($c["client"]) || file_put_contents($c["cache"], "test lease") === false) exit(1);
     if (file_put_contents($c["key_file"], "refresh-fixture") === false) exit(1);'
+totp_box=$("${compose[@]}" exec -T --user www-data apache php -r '
+    require "includes/account_totp.php";
+    $file = getenv("BILLING_TOTP_KEY_FILE");
+    if ($file !== "/var/lib/homevlad-private/billing-totp.key") exit(1);
+    umask(0077);
+    if (file_put_contents($file, base64_encode(random_bytes(32))) === false) exit(1);
+    echo accountTotpCrypt("docker-totp-fixture", true);')
 export HOMEVLAD_UPDATE_SIGNATURE_REQUIRED=1
 export HOMEVLAD_UPDATE_PUBLIC_KEY=/run/homevlad-update-trust/homevlad-update.pub
 "${compose[@]}" up -d --no-deps --force-recreate apache nginx
@@ -220,6 +227,9 @@ export HOMEVLAD_UPDATE_PUBLIC_KEY=/run/homevlad-update-trust/homevlad-update.pub
 "${compose[@]}" cp tools/test-update-signature.php apache:/tmp/test-update-signature.php
 "${compose[@]}" exec -T --user www-data apache php /tmp/test-update-signature.php /var/www/html
 ready
+"${compose[@]}" exec -T --user www-data apache php -r '
+    require "includes/account_totp.php";
+    if (accountTotpCrypt($argv[1], false) !== "docker-totp-fixture") exit(1);' "$totp_box"
 "${compose[@]}" exec -T --user www-data apache php -r "$verify"
 "${compose[@]}" exec -T --user www-data apache php -l includes/mobile_admin_directory.php
 "${compose[@]}" exec -T --user www-data apache grep -Fqx "test lease" /var/lib/homevlad-private/license/lease.json

@@ -3,6 +3,8 @@
 .env
 docker-compose.yml
 README.md
+docs/screenshots/
+docs/development/
 node_modules
 logs/*
 uploads/*

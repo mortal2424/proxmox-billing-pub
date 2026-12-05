@@ -89,7 +89,7 @@ trait ProxmoxGuestMutations
                     ($cpu === (int)$vm['cpu'] && $ram === (int)$vm['ram'] && $disk === (int)$vm['disk'])) {
                     throw new RuntimeException('Новый тариф должен увеличивать ресурсы гостя');
                 }
-            } elseif ($disk !== $actual) {
+            } elseif ((float)$disk !== $actual) {
                 throw new RuntimeException('Размер дисков меняется отдельно в разделе «Диски». Укажите текущий размер');
             }
             $this->guestQuota($vm, $cpu, $ram, $disk);

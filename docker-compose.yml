@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   init-ssl:
     image: certbot/certbot
@@ -58,6 +56,7 @@ services:
     #  - .:/var/www/html
     environment:
       BILLING_TOTP_KEY: ${BILLING_TOTP_KEY:-}
+      BILLING_TOTP_KEY_FILE: ${BILLING_TOTP_KEY_FILE:-/var/lib/homevlad-private/billing-totp.key}
       CONSOLE_ORIGIN: https://${DOMAIN}
       HOMEVLAD_ENABLE_INSTALL: ${HOMEVLAD_ENABLE_INSTALL:-0}
       HOMEVLAD_PUBLIC_URL: https://${DOMAIN}

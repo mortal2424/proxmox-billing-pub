@@ -164,7 +164,10 @@ async def license_power_smoke():
                                         data={'change_resources': '1', 'plan_id': '0', 'custom_cpu': str(cpu),
                                               'custom_ram': str(ram), 'custom_disk': '1',
                                               'guest_settings_csrf': config['sessions']['customer']['guest_settings_csrf']}) as response:
-                    assert response.status == 200 and 'Лимит лицензии' in await response.text(), response.status
+                    page = await response.text()
+                    assert response.status == 200 and 'Лимит лицензии' in page, (
+                        response.status, [line.strip()[:220] for line in page.splitlines()
+                                          if 'alert-danger' in line or 'Лимит лицензии' in line][:6])
             assert eventlog.read_text() == before
             admin = config['sessions']['admin']
             async with browser.post(origin + '/api/mobile_admin.php', ssl=tls,

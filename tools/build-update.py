@@ -30,8 +30,8 @@ for row in git("diff", "--name-status", "--no-renames", base, target).decode().s
     if (
         path in build_files
         or path.startswith(("Dockerfile.", "docker-compose.", "docker/"))
-        or path.startswith(("updates/", "tools/", ".github/", "mobile/"))
-        or path in ("README.md", ".DS_Store", "install/sql-install.sql")
+        or path.startswith(("updates/", "tools/", ".github/", "mobile/", "docs/screenshots/"))
+        or path in ("README.md", ".DS_Store", ".env.example", "install/sql-install.sql")
     ):
         continue
     if status == "D":
