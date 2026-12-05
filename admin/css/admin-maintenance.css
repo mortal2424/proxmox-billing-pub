@@ -329,6 +329,7 @@
 }
 
 .aw-maintenance-page .backup-form-section .section-title {
+    justify-content: flex-start;
     padding: 9px 12px;
     margin: 0;
     border-bottom: 1px solid var(--line);
@@ -379,4 +380,12 @@
     .aw-maintenance-page .backup-form-container {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.aw-maintenance-page .backup-form-section > form :is(.form-input, .form-select) {
+    width: 100%;
+}
+
+.aw-maintenance-page .settings-wrapper .settings-tabs {
+    background: transparent;
 }

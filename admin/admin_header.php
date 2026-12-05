@@ -32,7 +32,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
         <link rel="stylesheet" href="/admin/css/admin-records.css?v=2">
     <?php endif; ?>
     <?php if ($maintenancePage): ?>
-        <link rel="stylesheet" href="/admin/css/admin-maintenance.css?v=1">
+        <link rel="stylesheet" href="/admin/css/admin-maintenance.css?v=2">
     <?php endif; ?>
     <?php if ($recordListPage || $maintenancePage): ?>
         <script src="/admin/js/admin-records.js?v=1" defer></script>

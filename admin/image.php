@@ -175,6 +175,15 @@ $images = [];
 $available_templates = [];
 $cloudVolumes = [];
 $cloudStores = [];
+$cloudCatalog = [];
+if ($image_type === 'cloud') {
+    try {
+        $cloudCatalog = cloudImageCatalog($pdo);
+    } catch (PDOException $catalogError) {
+        error_log('Cloud image catalog unavailable: ' . $catalogError->getCode());
+        $error = 'Не удалось загрузить группы Cloud-образов. Обновите страницу.';
+    }
+}
 $mountedImages = [];
 if ($image_type === 'cloud' && getenv('HOMEVLAD_CLOUD_IMAGE_SOURCE_DIR')) {
     require_once __DIR__ . '/../includes/cloud_image_import.php';
@@ -224,6 +233,8 @@ if ($current_node_id) {
                     }
                 }
                 $inStorage = cloudImportInventory([$proxmoxApi, 'request'], $current_node['node_name'], $storage);
+                // Proxmox can take longer than the idle lifetime of the database connection.
+                $pdo = (new Database())->getConnection();
                 $cloudVolumes = cloudImportVolumes([$proxmoxApi, 'request'], $current_node['node_name'], $storage, $pdo, (int)$current_node_id, $inStorage);
                 if ($pdo->query("SHOW COLUMNS FROM cloud_image_settings LIKE 'source_volume'")->fetch()) {
                     $cloudExisting = array_filter(array_keys($inStorage), static fn(string $volume): bool =>
@@ -1157,7 +1168,7 @@ require __DIR__ . '/admin_header.php';
                             <button class="btn-update" name="action" value="create_group">Создать группу</button>
                         </form>
                     </details>
-                    <?php foreach (cloudImageCatalog($pdo) as $key => $cloud): ?>
+                    <?php foreach ($cloudCatalog as $key => $cloud): ?>
                         <?php
                         $setting = $cloudSettings[$key] ?? [];
                         $files = $cloudVolumes[$key] ?? [];
