@@ -1291,80 +1291,23 @@ require 'admin_header.php';
         </div>
     </div>
 
-    <!-- Статистика -->
-    <div class="ticket-stats-grid">
-        <div class="ticket-stat-card ticket-stat-card-total">
-            <div class="ticket-stat-header">
-                <div class="ticket-stat-icon">
-                    <i class="fas fa-ticket-alt"></i>
-                </div>
-            </div>
-            <div class="ticket-stat-content">
-                <h3>Всего тикетов</h3>
-                <div class="ticket-stat-value"><?= number_format($stats['total']) ?></div>
-                <p class="ticket-stat-subtext">Всего обращений в поддержку</p>
-            </div>
-        </div>
+    <?php
+    $recordMetrics = [
+        ['Все тикеты', $stats['total'], 'ticket', ''],
+        ['Открытые', $stats['open'], 'circle-exclamation', 'warning'],
+        ['В ожидании', $stats['pending'], 'clock', ''],
+        ['Отвеченные', $stats['answered'], 'circle-check', 'ok'],
+        ['Закрытые', $stats['closed'], 'lock', ''],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
 
-        <div class="ticket-stat-card ticket-stat-card-open">
-            <div class="ticket-stat-header">
-                <div class="ticket-stat-icon">
-                    <i class="fas fa-exclamation-circle"></i>
-                </div>
-            </div>
-            <div class="ticket-stat-content">
-                <h3>Открытые</h3>
-                <div class="ticket-stat-value"><?= number_format($stats['open']) ?></div>
-                <p class="ticket-stat-subtext">Требуют внимания</p>
-            </div>
-        </div>
-
-        <div class="ticket-stat-card ticket-stat-card-pending">
-            <div class="ticket-stat-header">
-                <div class="ticket-stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-            </div>
-            <div class="ticket-stat-content">
-                <h3>В ожидании</h3>
-                <div class="ticket-stat-value"><?= number_format($stats['pending']) ?></div>
-                <p class="ticket-stat-subtext">Ожидают ответа пользователя</p>
-            </div>
-        </div>
-
-        <div class="ticket-stat-card ticket-stat-card-answered">
-            <div class="ticket-stat-header">
-                <div class="ticket-stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-            </div>
-            <div class="ticket-stat-content">
-                <h3>Отвеченные</h3>
-                <div class="ticket-stat-value"><?= number_format($stats['answered']) ?></div>
-                <p class="ticket-stat-subtext">Обработаны поддержкой</p>
-            </div>
-        </div>
-
-        <div class="ticket-stat-card ticket-stat-card-closed">
-            <div class="ticket-stat-header">
-                <div class="ticket-stat-icon">
-                    <i class="fas fa-lock"></i>
-                </div>
-            </div>
-            <div class="ticket-stat-content">
-                <h3>Закрытые</h3>
-                <div class="ticket-stat-value"><?= number_format($stats['closed']) ?></div>
-                <p class="ticket-stat-subtext">Решённые проблемы</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Фильтры -->
-    <div class="ticket-filters">
-        <form method="GET" class="ticket-filter-form">
+    <section class="ticket-list-container aw-record-surface">
+        <header class="aw-card-head"><h2>Обращения</h2></header>
+        <form method="GET" class="ticket-filters ticket-filter-form">
             <div class="ticket-filter-group">
-                <label class="ticket-filter-label">Статус</label>
-                <select name="status" class="ticket-filter-select" onchange="this.form.submit()">
+                <label class="ticket-filter-label" for="ticket-status-filter">Статус</label>
+                <select name="status" id="ticket-status-filter" class="ticket-filter-select" onchange="this.form.submit()">
                     <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Все статусы</option>
                     <option value="open" <?= $status === 'open' ? 'selected' : '' ?>>Открытые</option>
                     <option value="answered" <?= $status === 'answered' ? 'selected' : '' ?>>Отвеченные</option>
@@ -1374,8 +1317,8 @@ require 'admin_header.php';
             </div>
 
             <div class="ticket-filter-group">
-                <label class="ticket-filter-label">Отдел</label>
-                <select name="department" class="ticket-filter-select" onchange="this.form.submit()">
+                <label class="ticket-filter-label" for="ticket-department-filter">Отдел</label>
+                <select name="department" id="ticket-department-filter" class="ticket-filter-select" onchange="this.form.submit()">
                     <option value="all" <?= $department === 'all' ? 'selected' : '' ?>>Все отделы</option>
                     <option value="technical" <?= $department === 'technical' ? 'selected' : '' ?>>Технический</option>
                     <option value="billing" <?= $department === 'billing' ? 'selected' : '' ?>>Биллинг</option>
@@ -1387,17 +1330,14 @@ require 'admin_header.php';
 
             <div class="ticket-filter-actions">
                 <button type="submit" class="ticket-btn ticket-btn-primary">
-                    <i class="fas fa-filter"></i> Применить фильтры
+                    <i class="fas fa-filter"></i> Применить
                 </button>
                 <a href="ticket.php" class="ticket-btn ticket-btn-secondary">
                     <i class="fas fa-redo"></i> Сбросить
                 </a>
             </div>
         </form>
-    </div>
 
-    <!-- Список тикетов -->
-    <div class="ticket-list-container">
         <?php if (empty($tickets)): ?>
             <div class="ticket-empty-state">
                 <i class="fas fa-ticket-alt"></i>
@@ -1405,7 +1345,7 @@ require 'admin_header.php';
                 <p>Попробуйте изменить параметры фильтрации или дождитесь новых обращений</p>
             </div>
         <?php else: ?>
-            <div style="overflow-x: auto;">
+            <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица обращений">
                 <table class="ticket-table">
                     <thead>
                         <tr>
@@ -1425,9 +1365,9 @@ require 'admin_header.php';
                             <td data-label="ID">#<?= $ticket['id'] ?></td>
                             <td data-label="Тема">
                                 <div class="ticket-info-cell">
-                                    <span class="ticket-subject" onclick="openTicketModal(<?= $ticket['id'] ?>)">
+                                    <button type="button" class="ticket-subject" onclick="openTicketModal(<?= $ticket['id'] ?>)">
                                         <?= htmlspecialchars($ticket['subject']) ?>
-                                    </span>
+                                    </button>
                                 </div>
                             </td>
                             <td data-label="Пользователь">
@@ -1483,17 +1423,17 @@ require 'admin_header.php';
                 </table>
             </div>
         <?php endif; ?>
-    </div>
+    </section>
 </div>
 
 <!-- Модальное окно просмотра тикета -->
 <div id="ticketModal" class="ticket-modal-overlay">
-    <div class="ticket-modal-container">
+    <div class="ticket-modal-container" role="dialog" aria-modal="true" aria-label="Карточка тикета">
         <div class="ticket-modal-header">
             <h3 class="ticket-modal-title">
                 <i class="fas fa-ticket-alt"></i> Тикет #<span id="ticketModalTicketId"></span>
             </h3>
-            <button type="button" class="ticket-modal-close" onclick="closeModal()">&times;</button>
+            <button type="button" class="ticket-modal-close" aria-label="Закрыть карточку" onclick="closeModal()">&times;</button>
         </div>
         <div class="ticket-modal-body" id="ticketModalBody">
             <div class="ticket-loading-spinner">

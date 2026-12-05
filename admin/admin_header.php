@@ -2,6 +2,13 @@
 $title ??= 'Админ панель | HomeVlad Cloud';
 require_once __DIR__ . '/../includes/functions.php';
 $sharedAdminShell = true;
+$recordListPage = in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), [
+    'users.php', 'nodes.php', 'payments.php', 'ticket.php',
+], true);
+$recordFormPage = in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), [
+    'user_add.php', 'user_edit.php', 'add_node.php', 'edit_node.php',
+    'add_cluster.php', 'edit_cluster.php', 'payment_add.php', 'payment_details.php',
+], true);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -19,8 +26,14 @@ $sharedAdminShell = true;
     <link rel="stylesheet" href="/admin/css/customer-palette.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
     <link rel="stylesheet" href="/admin/css/admin-shared.css?v=2">
+    <?php if ($recordListPage || $recordFormPage): ?>
+        <link rel="stylesheet" href="/admin/css/admin-records.css?v=1">
+    <?php endif; ?>
+    <?php if ($recordListPage): ?>
+        <script src="/admin/js/admin-records.js?v=1" defer></script>
+    <?php endif; ?>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=3" defer></script>
 </head>
-<body class="admin-workspace-shell guest-layout">
+<body class="admin-workspace-shell guest-layout<?= $recordListPage ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?>">
 <?php require __DIR__ . '/views/workspace-top.php'; ?>

@@ -1,0 +1,396 @@
+.aw-record-list-page :is(.dashboard-header, .nodes-header, .ticket-header),
+.aw-record-form-page :is(.dashboard-header, .node-header, .edit-header, .cluster-header, .form-header, .payment-add-header) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 0;
+    margin: 0 0 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+:is(.aw-record-list-page, .aw-record-form-page) :is(.dashboard-header, .nodes-header, .ticket-header, .node-header, .edit-header, .cluster-header, .form-header, .payment-add-header) h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+.aw-record-list-page :is(.dashboard-header, .nodes-header, .ticket-header) h1 i {
+    display: none;
+}
+
+.aw-record-list-page :is(.dashboard-header, .nodes-header, .ticket-header) p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.aw-record-list-page .aw-record-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    margin: 0 0 12px;
+}
+
+.aw-record-metrics .aw-stat {
+    box-shadow: inset -1px 0 var(--line);
+}
+
+.aw-record-metrics .aw-stat:last-child {
+    box-shadow: none;
+}
+
+.aw-record-metrics strong {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.aw-record-list-page .aw-record-surface,
+.aw-record-form-page :is(.user-form-container, .edit-card, .cluster-card, .form-card, .payment-form-card, .payment-info-card, .user-info-card, .node-form-grid > .form-section),
+.aw-record-list-page .ticket-modal-container {
+    padding: 0;
+    margin-bottom: 12px;
+    min-width: 0;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface :is(.users-table-header, .dashboard-widget-header, .section-header, .aw-card-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    min-height: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+}
+
+.aw-record-list-page .aw-record-surface :is(.users-table-header h3, .dashboard-widget-header h3, .section-header h2, .aw-card-head h2) {
+    margin: 0;
+    margin-inline-end: auto;
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.aw-record-list-page .aw-record-surface .table-header-left {
+    margin-inline-end: auto;
+}
+
+.aw-record-list-page .aw-record-surface :is(.dashboard-widget-link, .dashboard-widget-body, .section-body) {
+    padding: 0;
+    color: var(--muted);
+}
+
+.aw-record-list-page .aw-record-surface :is(.table-search, .filter-group, .ticket-filter-group) {
+    flex: 0 1 auto;
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.aw-record-list-page .aw-record-surface :is(#paymentsFilterForm, .filters-grid, .filter-actions, .ticket-filter-form, .ticket-filter-actions),
+.aw-record-list-page .aw-record-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
+}
+
+.aw-record-list-page .aw-record-surface :is(#paymentsFilterForm, .ticket-filters) {
+    margin: 0;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface :is(.filter-group label, .ticket-filter-label) {
+    display: block;
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.aw-record-list-page :is(.aw-record-surface input, .aw-record-surface select, #ticketModal select, #ticketModal textarea),
+.aw-record-form-page form :is(input:not([type=checkbox],[type=radio],[type=hidden]), textarea, select) {
+    min-height: 34px;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .875rem;
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface :is(input, select) {
+    padding: 4px 8px;
+}
+
+.aw-record-list-page .table-search:has(input[type=search]) i {
+    display: none;
+}
+
+.aw-record-list-page .aw-record-tabs {
+    margin-bottom: 8px;
+}
+
+.aw-record-tabs button[aria-pressed="true"] {
+    background: var(--tint);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.aw-record-list-page .aw-record-surface :is(.mobile-table-scroll, .dashboard-table-container) {
+    overflow-x: auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface table {
+    display: table;
+    width: 100%;
+    min-width: 710px;
+    margin: 0;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: .85rem;
+}
+
+.aw-record-list-page .aw-record-surface thead {
+    display: table-header-group;
+}
+
+.aw-record-list-page .aw-record-surface tbody {
+    display: table-row-group;
+}
+
+.aw-record-list-page .aw-record-surface tr {
+    display: table-row;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface tbody tr:hover {
+    background: var(--soft);
+}
+
+.aw-record-list-page .aw-record-surface :is(th, td) {
+    display: table-cell;
+    padding: 7px 9px;
+    color: inherit;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    vertical-align: middle;
+}
+
+.aw-record-list-page .aw-record-surface td::before {
+    content: none;
+}
+
+.aw-record-list-page .aw-record-surface th {
+    background: var(--soft);
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 650;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+}
+
+.aw-record-list-page .aw-record-surface tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.aw-record-list-page .aw-record-surface :is(.user-email, .payment-user-email, .ticket-user-email, .payment-date, .user-date, small) {
+    color: var(--muted);
+}
+
+.aw-record-list-page .aw-record-surface :is(.user-badge, .user-type-badge, .status-badge, .payment-status, .user-status-badge, .ticket-status-badge) {
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: .76rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-transform: none;
+    box-shadow: none;
+}
+
+.aw-record-list-page .aw-record-surface :is(.status-active, .payment-status-completed, .ticket-status-answered, .user-status-active) {
+    color: var(--ok);
+    background: var(--ok-bg);
+}
+
+.aw-record-list-page .aw-record-surface :is(.payment-status-pending, .ticket-status-pending, .ticket-status-open) {
+    color: var(--warn);
+    background: var(--warn-bg);
+}
+
+.aw-record-list-page .aw-record-surface :is(.payment-status-failed, .status-inactive, .user-status-inactive) {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.aw-record-list-page .aw-record-surface :is(.user-actions, .payment-actions, .ticket-actions, .action-buttons) {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.aw-record-list-page .aw-record-surface :is(.user-action-btn, .payment-action-btn, .ticket-action-icon-btn, .btn-icon) {
+    box-shadow: none;
+    border-radius: 7px;
+    min-width: 30px;
+    min-height: 30px;
+}
+
+.aw-record-list-page :is(.dashboard-action-btn, .nodes-action-btn, .ticket-action-btn, .filter-btn, .ticket-btn),
+.aw-record-form-page .form-actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .85rem;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+.aw-record-list-page :is(.dashboard-action-btn-primary, .nodes-action-btn-primary, .filter-btn-primary, .ticket-btn-primary),
+.aw-record-form-page .form-actions button[type=submit] {
+    border-color: var(--button);
+    background: var(--button);
+    color: white;
+}
+
+.aw-record-list-page .aw-record-surface .ticket-subject {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    color: var(--accent);
+    text-align: start;
+    white-space: normal;
+}
+
+.aw-record-list-page #ticketModal {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: 0;
+}
+
+.aw-record-list-page #ticketModal .ticket-modal-container {
+    width: min(620px, 100%);
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    border-radius: 10px 0 0 10px;
+}
+
+.aw-record-list-page #ticketModal :is(.ticket-modal-header, .ticket-modal-body, .ticket-form-wrapper) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+.aw-record-list-page #ticketModal :is(select, textarea) {
+    border-color: var(--line);
+    color: var(--ink);
+    background: var(--surface);
+}
+
+.aw-record-form-page .user-form-container {
+    padding: 12px;
+}
+
+.aw-record-form-page :is(.form-section, .info-card) {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.aw-record-form-page .node-form-grid > .form-section {
+    padding: 0;
+}
+
+.aw-record-form-page :is(.form-section-header, .form-card-header, .edit-card-header, .cluster-card-header, .info-card-header, .dashboard-widget-header) {
+    padding: 9px 12px;
+    color: var(--ink);
+    background: var(--soft);
+    border-color: var(--line);
+    box-shadow: none;
+}
+
+.aw-record-form-page :is(.form-section-body, .form-card-body, .edit-card-body, .cluster-card-body, .info-card-body, .dashboard-widget-body) {
+    padding: 12px;
+    color: var(--ink);
+}
+
+.aw-record-form-page :is(.form-section-title, .form-label, .form-section-header h2, .form-card-header h3, .edit-card-header h2, .cluster-card-header h2, .info-card-header h3) {
+    margin-top: 0;
+    color: var(--ink);
+    font-size: .9rem;
+}
+
+.aw-record-form-page :is(.form-grid, .node-form-grid) {
+    gap: 10px;
+}
+
+.aw-record-form-page :is(.form-group, .form-field) {
+    margin-bottom: 10px;
+}
+
+.aw-record-form-page .form-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-color: var(--line);
+}
+
+.aw-record-form-page .user-form-container > form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    align-items: start;
+    gap: 10px;
+}
+
+.aw-record-form-page .user-form-container > form > .form-section {
+    margin: 0;
+    min-width: 0;
+}
+
+.aw-record-form-page .user-form-container > form > .form-actions {
+    grid-column: 1 / -1;
+    margin: 0;
+}

@@ -771,23 +771,8 @@ $userBlock = homevladLicenseBlockReason($pdo, ['users'=>1]);
         </div>
         <div class="dashboard-quick-actions">
             <?= homevladLicenseAction('user_add.php', 'dashboard-action-btn dashboard-action-btn-primary', '<i class="fas fa-user-plus"></i> Добавить пользователя', $userBlock) ?>
-            <a href="#" class="dashboard-action-btn dashboard-action-btn-secondary">
-                <i class="fas fa-file-export"></i> Экспорт
-            </a>
         </div>
     </div>
-
-    <!-- Статистика пользователей -->
-    <div class="users-stats">
-        <div class="user-stat-card">
-            <div class="user-stat-icon total">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="user-stat-content">
-                <h4>Всего пользователей</h4>
-                <div class="user-stat-value"><?= count($users) ?></div>
-            </div>
-        </div>
 
         <?php
         $admin_count = 0;
@@ -804,40 +789,15 @@ $userBlock = homevladLicenseBlockReason($pdo, ['users'=>1]);
             }
         }
         ?>
-
-        <div class="user-stat-card">
-            <div class="user-stat-icon active">
-                <i class="fas fa-user-check"></i>
-            </div>
-            <div class="user-stat-content">
-                <h4>Активных</h4>
-                <div class="user-stat-value"><?= $active_count ?></div>
-                <p class="user-stat-subtext"><?= $active_count ?> из <?= count($users) ?></p>
-            </div>
-        </div>
-
-        <div class="user-stat-card">
-            <div class="user-stat-icon admins">
-                <i class="fas fa-user-shield"></i>
-            </div>
-            <div class="user-stat-content">
-                <h4>Администраторов</h4>
-                <div class="user-stat-value"><?= $admin_count ?></div>
-                <p class="user-stat-subtext"><?= $admin_count ?> из <?= count($users) ?></p>
-            </div>
-        </div>
-
-        <div class="user-stat-card">
-            <div class="user-stat-icon balance">
-                <i class="fas fa-credit-card"></i>
-            </div>
-            <div class="user-stat-content">
-                <h4>Общий баланс</h4>
-                <div class="user-stat-value"><?= number_format($total_balance, 2) ?> ₽</div>
-                <p class="user-stat-subtext">Средний: <?= count($users) > 0 ? number_format($total_balance / count($users), 2) : '0' ?> ₽</p>
-            </div>
-        </div>
-    </div>
+    <?php
+    $recordMetrics = [
+        ['Пользователи', count($users), 'users', ''],
+        ['Активные', $active_count, 'user-check', 'ok'],
+        ['Администраторы', $admin_count, 'user-shield', ''],
+        ['Общий баланс', number_format($total_balance, 2, ',', ' ') . ' ₽', 'wallet', ''],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
 
     <!-- Уведомления -->
     <?php if (isset($_SESSION['success'])): ?>
@@ -855,21 +815,31 @@ $userBlock = homevladLicenseBlockReason($pdo, ['users'=>1]);
     <?php endif; ?>
 
     <!-- Таблица пользователей -->
-    <div class="users-table-container">
+    <section class="users-table-container aw-record-surface" data-record-list>
         <!-- Заголовок таблицы -->
         <div class="users-table-header">
             <div class="table-header-left">
                 <h3><i class="fas fa-list"></i> Список пользователей</h3>
             </div>
             <div class="table-search">
-                <input type="text" id="userSearch" placeholder="Поиск пользователей..." onkeyup="searchUsers()">
-                <i class="fas fa-search"></i>
+                <input type="search" id="userSearch" data-record-search aria-label="Поиск пользователей" placeholder="Имя, email или ID">
+                <i class="fas fa-search" aria-hidden="true"></i>
             </div>
+            <select data-record-filter="role" aria-label="Роль">
+                <option value="">Все роли</option>
+                <option value="admin">Администраторы</option>
+                <option value="user">Пользователи</option>
+            </select>
+            <select data-record-filter="status" aria-label="Статус пользователя">
+                <option value="">Все статусы</option>
+                <option value="active">Активные</option>
+                <option value="inactive">Неактивные</option>
+            </select>
         </div>
 
         <!-- Таблица -->
         <?php if (!empty($users)): ?>
-            <div class="mobile-table-scroll">
+            <div class="mobile-table-scroll" tabindex="0" role="region" aria-label="Таблица пользователей">
             <table class="users-table">
                 <thead>
                     <tr>
@@ -886,7 +856,8 @@ $userBlock = homevladLicenseBlockReason($pdo, ['users'=>1]);
                 </thead>
                 <tbody>
                     <?php foreach ($users as $user): ?>
-                    <tr>
+                    <tr data-record-row data-role="<?= $user['is_admin'] ? 'admin' : 'user' ?>"
+                        data-status="<?= $user['is_active'] ? 'active' : 'inactive' ?>">
                         <td class="user-id">#<?= $user['id'] ?></td>
                         <td class="user-email"><?= htmlspecialchars($user['email']) ?></td>
                         <td><?= htmlspecialchars($user['full_name'] ?? 'Не указано') ?></td>
@@ -939,7 +910,8 @@ $userBlock = homevladLicenseBlockReason($pdo, ['users'=>1]);
                 <p>В системе еще нет зарегистрированных пользователей</p>
             </div>
         <?php endif; ?>
-    </div>
+        <p class="aw-empty" data-record-empty hidden>Нет пользователей по этим фильтрам.</p>
+    </section>
 </div>
 
 <script>
@@ -995,35 +967,6 @@ function confirmDelete(userId, userEmail) {
     return confirm('Вы уверены, что хотите удалить пользователя #' + userId + ' (' + userEmail + ')? Все связанные данные (платежи, тикеты, баланс, виртуальные машины и т.д.) также будут удалены. Это действие нельзя отменить!');
 }
 
-function searchUsers() {
-    const input = document.getElementById('userSearch');
-    const filter = input.value.toLowerCase();
-    const table = document.querySelector('.users-table tbody');
-    const rows = table.getElementsByTagName('tr');
-
-    for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const cells = row.getElementsByTagName('td');
-        let show = false;
-
-        for (let j = 0; j < cells.length; j++) {
-            const cell = cells[j];
-            if (cell) {
-                const textValue = cell.textContent || cell.innerText;
-                if (textValue.toLowerCase().indexOf(filter) > -1) {
-                    show = true;
-                    break;
-                }
-            }
-        }
-
-        if (show) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    }
-}
 </script>
 
 <?php require 'admin_footer.php'; ?>

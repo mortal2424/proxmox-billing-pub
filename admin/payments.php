@@ -879,74 +879,15 @@ require 'admin_header.php';
         </div>
     </div>
 
-    <!-- Карточки статистики -->
-    <div class="dashboard-stats-grid">
-        <!-- Общий доход -->
-        <div class="dashboard-stat-card dashboard-stat-card-total">
-            <div class="dashboard-stat-header">
-                <div class="dashboard-stat-icon">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <span class="dashboard-stat-trend dashboard-stat-trend-positive"><?= number_format($stats['today'], 0) ?> ₽ сегодня</span>
-            </div>
-            <div class="dashboard-stat-content">
-                <h3>Общий доход</h3>
-                <div class="dashboard-stat-value"><?= number_format($stats['total'], 0) ?> <span>₽</span></div>
-                <p class="dashboard-stat-subtext">За все время</p>
-            </div>
-        </div>
-
-        <!-- Доход сегодня -->
-        <div class="dashboard-stat-card dashboard-stat-card-today">
-            <div class="dashboard-stat-header">
-                <div class="dashboard-stat-icon">
-                    <i class="fas fa-calendar-day"></i>
-                </div>
-                <?php if ($stats['today'] > 0): ?>
-                <span class="dashboard-stat-trend dashboard-stat-trend-positive">+<?= number_format($stats['today'], 0) ?> ₽</span>
-                <?php endif; ?>
-            </div>
-            <div class="dashboard-stat-content">
-                <h3>Сегодня</h3>
-                <div class="dashboard-stat-value"><?= number_format($stats['today'], 0) ?> <span>₽</span></div>
-                <p class="dashboard-stat-subtext">Доход за сегодня</p>
-            </div>
-        </div>
-
-        <!-- Доход за месяц -->
-        <div class="dashboard-stat-card dashboard-stat-card-month">
-            <div class="dashboard-stat-header">
-                <div class="dashboard-stat-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <span class="dashboard-stat-trend <?= $stats['month'] > 0 ? 'dashboard-stat-trend-positive' : 'dashboard-stat-trend-warning' ?>">
-                    <?= number_format($stats['month'], 0) ?> ₽
-                </span>
-            </div>
-            <div class="dashboard-stat-content">
-                <h3>Этот месяц</h3>
-                <div class="dashboard-stat-value"><?= number_format($stats['month'], 0) ?> <span>₽</span></div>
-                <p class="dashboard-stat-subtext">Доход за текущий месяц</p>
-            </div>
-        </div>
-
-        <!-- Ожидающие платежи -->
-        <div class="dashboard-stat-card dashboard-stat-card-pending">
-            <div class="dashboard-stat-header">
-                <div class="dashboard-stat-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <?php if ($stats['pending'] > 0): ?>
-                <span class="dashboard-stat-trend dashboard-stat-trend-warning"><?= $stats['pending'] ?> ожидают</span>
-                <?php endif; ?>
-            </div>
-            <div class="dashboard-stat-content">
-                <h3>Ожидают подтверждения</h3>
-                <div class="dashboard-stat-value"><?= $stats['pending'] ?></div>
-                <p class="dashboard-stat-subtext">Требуют вашего внимания</p>
-            </div>
-        </div>
-    </div>
+    <?php
+    $recordMetrics = [
+        ['Общий доход', number_format($stats['total'], 2, ',', ' ') . ' ₽', 'wallet', ''],
+        ['Сегодня', number_format($stats['today'], 2, ',', ' ') . ' ₽', 'calendar-day', 'ok'],
+        ['Этот месяц', number_format($stats['month'], 2, ',', ' ') . ' ₽', 'calendar', ''],
+        ['Ожидают подтверждения', $stats['pending'], 'clock', 'warning'],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
 
     <!-- Уведомления -->
     <?php if (isset($_SESSION['admin_message'])): ?>
@@ -957,71 +898,60 @@ require 'admin_header.php';
         <?php unset($_SESSION['admin_message']); ?>
     <?php endif; ?>
 
-    <!-- Виджет фильтров -->
-    <div class="dashboard-filters-widget">
-        <div class="dashboard-widget">
-            <div class="dashboard-widget-header">
-                <h3><i class="fas fa-filter"></i> Фильтры</h3>
-            </div>
-            <div class="dashboard-widget-body">
-                <form method="GET" id="paymentsFilterForm">
-                    <div class="filters-grid">
-                        <div class="filter-group">
-                            <label for="status">Статус платежа</label>
-                            <select name="status" id="status" onchange="this.form.submit()">
-                                <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Все статусы</option>
-                                <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Ожидает подтверждения</option>
-                                <option value="completed" <?= $status === 'completed' ? 'selected' : '' ?>>Завершен</option>
-                                <option value="failed" <?= $status === 'failed' ? 'selected' : '' ?>>Ошибка</option>
-                            </select>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="date_from">Дата с</label>
-                            <input type="date" name="date_from" id="date_from" 
-                                   value="<?= htmlspecialchars($date_from) ?>"
-                                   onchange="this.form.submit()">
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="date_to">Дата по</label>
-                            <input type="date" name="date_to" id="date_to" 
-                                   value="<?= htmlspecialchars($date_to) ?>"
-                                   onchange="this.form.submit()">
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="search">Поиск</label>
-                            <input type="text" name="search" id="search" 
-                                   placeholder="Email, ФИО, ID платежа..."
-                                   value="<?= htmlspecialchars($search) ?>">
-                        </div>
-                    </div>
-
-                    <div class="filter-actions">
-                        <button type="submit" class="filter-btn filter-btn-primary">
-                            <i class="fas fa-search"></i> Применить фильтры
-                        </button>
-                        <a href="payments.php" class="filter-btn filter-btn-secondary">
-                            <i class="fas fa-times"></i> Сбросить
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <!-- Таблица платежей -->
-    <div class="dashboard-widget">
+    <div class="dashboard-widget aw-record-surface">
         <div class="dashboard-widget-header">
             <h3><i class="fas fa-list"></i> История платежей</h3>
             <div class="dashboard-widget-link">
                 Страница <?= $page ?> из <?= $total_pages ?>
             </div>
         </div>
+        <form method="GET" id="paymentsFilterForm">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="status">Статус платежа</label>
+                    <select name="status" id="status" onchange="this.form.submit()">
+                        <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Все статусы</option>
+                        <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Ожидает подтверждения</option>
+                        <option value="completed" <?= $status === 'completed' ? 'selected' : '' ?>>Завершён</option>
+                        <option value="failed" <?= $status === 'failed' ? 'selected' : '' ?>>Ошибка</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="date_from">Дата с</label>
+                    <input type="date" name="date_from" id="date_from"
+                           value="<?= htmlspecialchars($date_from) ?>"
+                           onchange="this.form.submit()">
+                </div>
+
+                <div class="filter-group">
+                    <label for="date_to">Дата по</label>
+                    <input type="date" name="date_to" id="date_to"
+                           value="<?= htmlspecialchars($date_to) ?>"
+                           onchange="this.form.submit()">
+                </div>
+
+                <div class="filter-group">
+                    <label for="search">Поиск</label>
+                    <input type="text" name="search" id="search"
+                           placeholder="Email, ФИО, ID платежа..."
+                           value="<?= htmlspecialchars($search) ?>">
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="filter-btn filter-btn-primary">
+                    <i class="fas fa-search"></i> Применить
+                </button>
+                <a href="payments.php" class="filter-btn filter-btn-secondary">
+                    <i class="fas fa-times"></i> Сбросить
+                </a>
+            </div>
+        </form>
         <div class="dashboard-widget-body">
             <?php if (!empty($payments)): ?>
-                <div class="dashboard-table-container">
+                <div class="dashboard-table-container" tabindex="0" role="region" aria-label="Таблица платежей">
                     <table class="dashboard-table">
                         <thead>
                             <tr>

@@ -37,7 +37,7 @@ $activeNodes = count(array_filter($nodes, function($node) {
 }));
 $inactiveNodes = $totalNodes - $activeNodes;
 
-$title = "Управление нодами и зоны доступностими | HomeVlad Cloud";
+$title = "Ноды и зоны доступности | HomeVlad Cloud";
 require 'admin_header.php';
 require_once __DIR__ . '/../includes/license_guard.php';
 $zoneBlock = homevladLicenseBlockReason($pdo, ['zones'=>1]);
@@ -783,7 +783,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
         <!-- Шапка страницы -->
         <div class="nodes-header">
             <div class="nodes-header-left">
-                <h1><i class="fas fa-network-wired"></i> Управление нодами и зоны доступностими</h1>
+                <h1><i class="fas fa-network-wired"></i> Ноды и зоны доступности</h1>
                 <p>Мониторинг и управление серверами Proxmox</p>
             </div>
             <div class="section-actions">
@@ -806,74 +806,26 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
             <?php unset($_SESSION['success']); ?>
         <?php endif; ?>
 
-        <!-- Карточки статистики -->
-        <div class="nodes-stats-grid">
-            <div class="node-stat-card node-stat-card-clusters">
-                <div class="node-stat-header">
-                    <div class="node-stat-icon">
-                        <i class="fas fa-network-wired"></i>
-                    </div>
-                </div>
-                <div class="node-stat-content">
-                    <h3>Зоны доступности</h3>
-                    <div class="node-stat-value"><?= $totalClusters ?></div>
-                    <p class="node-stat-subtext">Всего зон доступности в системе</p>
-                </div>
-            </div>
+    <?php
+    $recordMetrics = [
+        ['Зоны доступности', $totalClusters, 'network-wired', ''],
+        ['Ноды', $totalNodes, 'server', ''],
+        ['Активные', $activeNodes, 'circle-check', 'ok'],
+        ['Неактивные', $inactiveNodes, 'triangle-exclamation', 'warning'],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
 
-            <div class="node-stat-card node-stat-card-nodes">
-                <div class="node-stat-header">
-                    <div class="node-stat-icon">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <?php if ($totalNodes > 0): ?>
-                    <span class="node-stat-trend node-stat-trend-positive"><?= $totalNodes ?> нод</span>
-                    <?php endif; ?>
-                </div>
-                <div class="node-stat-content">
-                    <h3>Всего нод</h3>
-                    <div class="node-stat-value"><?= $totalNodes ?></div>
-                    <p class="node-stat-subtext">Серверов Proxmox</p>
-                </div>
-            </div>
-
-            <div class="node-stat-card node-stat-card-active">
-                <div class="node-stat-header">
-                    <div class="node-stat-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <?php if ($activeNodes > 0): ?>
-                    <span class="node-stat-trend node-stat-trend-positive"><?= $activeNodes ?> активных</span>
-                    <?php endif; ?>
-                </div>
-                <div class="node-stat-content">
-                    <h3>Активные ноды</h3>
-                    <div class="node-stat-value"><?= $activeNodes ?></div>
-                    <p class="node-stat-subtext">Работают и доступны</p>
-                </div>
-            </div>
-
-            <div class="node-stat-card node-stat-card-inactive">
-                <div class="node-stat-header">
-                    <div class="node-stat-icon">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <?php if ($inactiveNodes > 0): ?>
-                    <span class="node-stat-trend node-stat-trend-warning"><?= $inactiveNodes ?> неактивных</span>
-                    <?php endif; ?>
-                </div>
-                <div class="node-stat-content">
-                    <h3>Неактивные ноды</h3>
-                    <div class="node-stat-value"><?= $inactiveNodes ?></div>
-                    <p class="node-stat-subtext">Требуют внимания</p>
-                </div>
-            </div>
+        <div class="aw-record-tabs" aria-label="Инфраструктура" hidden>
+            <button type="button" data-record-tab="record-nodes" aria-pressed="true">Ноды</button>
+            <button type="button" data-record-tab="record-zones" aria-pressed="false">Зоны доступности</button>
         </div>
 
         <!-- Секция зон доступности -->
-        <div class="section-wrapper">
+        <div class="section-wrapper aw-record-surface" id="record-zones" data-record-list>
             <div class="section-header">
                 <h2><i class="fas fa-network-wired"></i> Список зон доступности</h2>
+                <input type="search" data-record-search aria-label="Поиск по списку" placeholder="Поиск по списку">
                 <div class="section-actions">
                     <?= homevladLicenseAction('add_cluster.php', 'btn-icon btn-edit', '<i class="fas fa-plus"></i>', $zoneBlock) ?>
                 </div>
@@ -881,6 +833,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
 
             <div class="section-body">
                 <?php if (!empty($clusters)): ?>
+                    <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица зон доступности">
                     <table class="nodes-table">
                         <thead>
                             <tr>
@@ -893,7 +846,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                         </thead>
                         <tbody>
                             <?php foreach ($clusters as $cluster): ?>
-                            <tr>
+                            <tr data-record-row>
                                 <td>
                                     <div style="display: flex; flex-direction: column;">
                                         <strong><?= htmlspecialchars($cluster['name']) ?></strong>
@@ -929,6 +882,8 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
+                    <p class="aw-empty" data-record-empty hidden>Нет совпадений.</p>
                 <?php else: ?>
                     <div class="no-data">
                         <i class="fas fa-network-wired"></i>
@@ -941,9 +896,10 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
         </div>
 
         <!-- Секция нод -->
-        <div class="section-wrapper">
+        <div class="section-wrapper aw-record-surface" id="record-nodes" data-record-list>
             <div class="section-header">
                 <h2><i class="fas fa-server"></i> Список нод</h2>
+                <input type="search" data-record-search aria-label="Поиск по списку" placeholder="Поиск по списку">
                 <div class="section-actions">
                     <?= homevladLicenseAction('add_node.php', 'btn-icon btn-edit', '<i class="fas fa-plus"></i>', $nodeBlock) ?>
                 </div>
@@ -951,6 +907,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
 
             <div class="section-body">
                 <?php if (!empty($nodes)): ?>
+                    <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица нод">
                     <table class="nodes-table">
                         <thead>
                             <tr>
@@ -964,7 +921,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                         </thead>
                         <tbody>
                             <?php foreach ($nodes as $node): ?>
-                            <tr>
+                            <tr data-record-row>
                                 <td>
                                     <div style="display: flex; flex-direction: column;">
                                         <strong><?= htmlspecialchars($node['cluster_name']) ?></strong>
@@ -1009,6 +966,8 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
+                    <p class="aw-empty" data-record-empty hidden>Нет совпадений.</p>
                 <?php else: ?>
                     <div class="no-data">
                         <i class="fas fa-server"></i>
