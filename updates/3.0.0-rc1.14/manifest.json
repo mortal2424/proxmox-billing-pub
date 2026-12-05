@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.14",
+  "from": "3.0.0-Pre-release1.13",
+  "source_commit": "768a233c78b2f42f20fd007649d479737bede476",
+  "changelog": "Завершено обновление разделов админки: административные ВМ и метрики, документация, мониторинг, пулы размещения, восстановление, юридические данные, CAPTCHA и Google.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "23b10f2bcdd2732bbabf357d7f6c5516248e675600dc5c0aa24661a5c8b96719",
+      "sha256": "08992b5e2f46a52e1ca7fec529c359a102b2317fc8a983d26c61b863b7537b9d"
+    },
+    "admin/backup_restore.php": {
+      "before": "e5e8476d089220258896580e14d9ced3aa79252f6ebf148f328d1c64c80be61b",
+      "sha256": "93332e9f30721fffb96789129bb50ed212efcbc927d670f62240b56592f75044"
+    },
+    "admin/css/admin-finish.css": {
+      "before": null,
+      "sha256": "c4c186c6a30a6ca352ae9d56c584c878cad4df8d1e0dcc5b46267876e6eb52f8"
+    },
+    "admin/docs_categories.php": {
+      "before": "032ffe8b9ddcf3797e4e85d16311c5ec18f686a0202c840beaa528acc628cb78",
+      "sha256": "78e8edc13a50db719bc538787bdc0755df3cc4502bfa9ec07ec7c8d356adb471"
+    },
+    "admin/docs_editor.php": {
+      "before": "bf921c90274134dbad2a9521acd55d8cd9e057823a7e465939ddbac092671238",
+      "sha256": "db695296a1fb633d3dd00ff4dd2e83b669c9d22e8a60d28de48dd4af89bd2a85"
+    },
+    "admin/legal_info.php": {
+      "before": "c803a25de0a0ad8b1b65e6cde2229e16f63e7f78fbe3a781434bb1cb50f6f5b7",
+      "sha256": "0c071deaaec0d8260a068d2bd2f0a8857167d503675bd9d559f5ff3b9a404af0"
+    },
+    "admin/monitoring.php": {
+      "before": "2475cfb2f5de8b51ed9e38ca4759ac8c5408372e055387be3d8e90b478cbc969",
+      "sha256": "882949d2b0c0be5971112d52d68ef542bf16bc02ef7ce0080ae1998cf42af215"
+    },
+    "admin/node_placement_pools.php": {
+      "before": "8d68b69e6397881d49d6b95570980c046ab8043abe3e50dadc31ad13f6aea9f0",
+      "sha256": "0fe4dec60f6ad5fb7781ddd84e88968e172d861ae393cbcacfc2ea9306877c95"
+    },
+    "admin/views/docs-list.php": {
+      "before": null,
+      "sha256": "a95d1a970bfc67863a2870eaa48faad503b04361d344a7627bd8ef8854290f7d"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": "fc981010058b27697e22257fe72a4a03699a0573e15afb5c1602de1985906da5",
+      "sha256": "ccbbedd577395bde9b8c9abdf389ed1c6c50a863f81e576eae749e3afb9cb661"
+    },
+    "admin/vm_add.php": {
+      "before": "7cae19de5f33d45ffcec8765fc44d9b3dd73a1cb0a9d2e3fa28be83b10ea321a",
+      "sha256": "c752fd8e3552ed6b03453e222eceff33c1909b8ed4ac5829c5a5b6764a4ea56e"
+    },
+    "admin/vm_stats.php": {
+      "before": "ca425602d7395ce49b2f3635cd9530319cd64184bd273984bcdd5b2e26335cf9",
+      "sha256": "0acd42b38777bb2d7a9e070d187b5845ad157d855d257e11af1d11ffd41ebbeb"
+    },
+    "admin/vms.php": {
+      "before": "94896b009d7add2d75f6a55ee51b1aa4046817a7cd290b84c1b83a038f68ad38",
+      "sha256": "089c535966870294650d47d686f7a85b53b0b782f04311481113212b7870c3a0"
+    },
+    "includes/captcha_admin_view.php": {
+      "before": "3928412183bb5b54e8423cd0feff7e8f4169625797614857d9b20fdf777803f9",
+      "sha256": "e7d462356680bafe552934181476740c7eb79665f2e020cbff1fe7ab3d074ee9"
+    },
+    "includes/google_admin_view.php": {
+      "before": "b4cfbe523fcf2fbbd3b47f529b1af4c0560f4a16c4f845ecf844af0b33f5c691",
+      "sha256": "f6da67acf05e7a5b579e12a738cb30730667ae43fb1cc5a6f7a604e09588d185"
+    },
+    "includes/version.php": {
+      "before": "5c84dfd215a715737c63c4c96b36255269ebd853e5e12fd4d840efead479082f",
+      "sha256": "b4a191536f0a2920ee0a1c80efe05372c0e075cc82b7a9dcc21b78fbe6c2cd66"
+    }
+  }
+}
