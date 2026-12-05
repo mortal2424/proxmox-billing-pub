@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.9",
+  "from": "3.0.0-Pre-release1.8",
+  "source_commit": "e608e65babc05c6fc51b9e541fe4400be04f5362",
+  "changelog": "Повышен контраст меток отдела, статуса и приоритета тикетов в новой админке.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "0d30f549b57a7038b1adef94fdc230bedfd13534913256432c58f966f6c8f18f",
+      "sha256": "0223af2dcdda2828eb6eb773f6b92d0127e895cdfba1304c4f5c5eceae940021"
+    },
+    "admin/css/admin-records.css": {
+      "before": "cf389d96afbe55910215258b90aec3b32f3c13fbcabdb1159cbc3a484ee0b801",
+      "sha256": "f9a881f35aae2afe9c9d4dbc16412656b8a803210a7d07f54cbd167129963eb0"
+    },
+    "includes/version.php": {
+      "before": "a08cfee6b786a823d1ec9fcf4487a8c90013a105c74645127986ef475c67f78a",
+      "sha256": "737810987a48595126135e069999a83c84f97d28e1f9da306048a55aedd369b5"
+    }
+  }
+}
