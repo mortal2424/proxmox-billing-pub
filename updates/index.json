@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.10",
+      "display_version": "3.0.0-Pre-release1.10",
+      "commit": "19ed1650e2ba2d5e6b3e5eecce7fa15250c9ab7f",
+      "sha256": "629c8e76a0850427d9b5afb1573a5d528d527237251c262451208a6af4256b73",
+      "summary": "Рабочие области системных настроек, образов ОС, квот и резервного копирования."
+    },
+    {
       "version": "3.0.0-rc1.9",
       "display_version": "3.0.0-Pre-release1.9",
       "commit": "390e72cc6f50063394725bbb46b77647695e8eab",
