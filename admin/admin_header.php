@@ -27,7 +27,7 @@ $recordFormPage = in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), [
     <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
     <link rel="stylesheet" href="/admin/css/admin-shared.css?v=2">
     <?php if ($recordListPage || $recordFormPage): ?>
-        <link rel="stylesheet" href="/admin/css/admin-records.css?v=1">
+        <link rel="stylesheet" href="/admin/css/admin-records.css?v=2">
     <?php endif; ?>
     <?php if ($recordListPage): ?>
         <script src="/admin/js/admin-records.js?v=1" defer></script>
