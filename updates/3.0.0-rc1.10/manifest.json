@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.10",
+  "from": "3.0.0-Pre-release1.9",
+  "source_commit": "0a538161856ad369ee6aac104a2698738daef16b",
+  "changelog": "Обновлены рабочие области системных настроек, образов ОС, квот и резервного копирования.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "0223af2dcdda2828eb6eb773f6b92d0127e895cdfba1304c4f5c5eceae940021",
+      "sha256": "78422c473398a729f809c1fd7091d2ddb85824afb918b1d988b7289b4a88f838"
+    },
+    "admin/backup.php": {
+      "before": "2e9f1f68a1975becafb4dfe2441a0a398c6fe68956b7f5b36973a1965644f493",
+      "sha256": "38bd18a90e5eb60d67301a88bd6d504d7ec858c136a552ddaa0a37056b00d6e2"
+    },
+    "admin/css/admin-maintenance.css": {
+      "before": null,
+      "sha256": "36159e99a40a6321f44fe4123462153f3780feb268c2b42d60f46aef422c97a0"
+    },
+    "admin/image.php": {
+      "before": "a02c731310a9f7dea91022ec378a80e64c677ef1e444a8e60395e86dac970e80",
+      "sha256": "831854749580652829a4fa7782b1e02e9f1ca4dbb8f22906d16cf0cc01351c96"
+    },
+    "admin/quotas.php": {
+      "before": "19d82a524f9ef48136d05af1bea6d75326fb92e53d2155499c099dbc58b678e7",
+      "sha256": "b18d6a0fe8e71e5563783bf3c8093005a907c26135e229e3482a43f97d84ecfd"
+    },
+    "admin/settings.php": {
+      "before": "bc162278270cd1c59341d339e8484e8b19d66a593cb14756098d3adf32959ad2",
+      "sha256": "568459c925ecc4fe9706b035a1f43d54b7835fe50b4d1d767581a23a2b241127"
+    },
+    "includes/version.php": {
+      "before": "737810987a48595126135e069999a83c84f97d28e1f9da306048a55aedd369b5",
+      "sha256": "ba382b48572352fc740ed8c86f3b3557e7c25c141ed78ba4048ea2603eca6601"
+    }
+  }
+}
