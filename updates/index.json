@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.15",
+      "display_version": "3.0.0-Pre-release1.15",
+      "commit": "d015262570a365c02cfe90196023a9e6bc50f790",
+      "sha256": "0dae98e7eb2d25a32d0e71ef998cbcbc06b94a6e8eff810ecddbe88cc3d068fd",
+      "summary": "Исправлены пулы размещения после медленного ответа ноды, добавлена таблица файлов восстановления."
+    },
+    {
       "version": "3.0.0-rc1.14",
       "display_version": "3.0.0-Pre-release1.14",
       "commit": "daddcdcf72c67f0e8795d72c19c975d0e2bab77c",
