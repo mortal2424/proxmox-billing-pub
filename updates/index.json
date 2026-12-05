@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.13",
+      "display_version": "3.0.0-Pre-release1.13",
+      "commit": "74e1a06ef162e19c323bb6e53dc324716ab9b01c",
+      "sha256": "8b847b56aeb2e75dc2e5f78f69e704ad67b7ce11d858742475c083b00dd267d7",
+      "summary": "Удалён футер админки HomeVlad."
+    },
+    {
       "version": "3.0.0-rc1.12",
       "display_version": "3.0.0-Pre-release1.12",
       "commit": "eb378bb20c7f141ac3cbb2a0d3b4a35f27a21df9",
