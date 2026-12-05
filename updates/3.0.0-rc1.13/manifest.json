@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.13",
+  "from": "3.0.0-Pre-release1.12",
+  "source_commit": "c7faa974ddd8f799d202bd417274e5b59f12318e",
+  "changelog": "Удалён футер админки HomeVlad.\n",
+  "files": {
+    "admin/admin_footer.php": {
+      "before": "33456de34187ab962a45cf388d76f3dc400344d0f0cb369a53fd0577d9247f93",
+      "sha256": "d7425989d8e69302bd99455acae6f79657199cd6c18bcf2087794aaf0e3057a5"
+    },
+    "includes/version.php": {
+      "before": "eed9562ab3415d7adc7f1101a96923d35c3cfc55cd25983fd59d02d4816bd792",
+      "sha256": "5c84dfd215a715737c63c4c96b36255269ebd853e5e12fd4d840efead479082f"
+    }
+  }
+}
