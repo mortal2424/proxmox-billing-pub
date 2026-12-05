@@ -105,3 +105,50 @@ body.admin-workspace-shell :is(.admin-header, .admin-sidebar, .admin-footer) {
 .admin-workspace-shell :is(.data-table, .dashboard-table, .users-table, .payments-table) thead {
     background: var(--console-soft);
 }
+
+/* Older forms and tables now sit in the console shell. Keep their existing
+   fields, data hooks, validation and modal behavior. */
+body.admin-workspace-shell {
+    --legacy-nav-offset: var(--sidebar);
+}
+body.admin-workspace-shell:not(:has(#aw-navigation)) {
+    --legacy-nav-offset: 0px;
+}
+body.admin-workspace-shell :is(.dashboard-wrapper,.settings-wrapper,.nodes-wrapper,.ticket-wrapper,.quotas-wrapper,.monitoring-wrapper,.editor-wrapper,.categories-wrapper,.payment-add-wrapper,.form-wrapper,.node-wrapper,.edit-wrapper,.cluster-wrapper,.updates-main,.main-content,.placement-workspace) {
+    margin-left: var(--legacy-nav-offset) !important;
+    background: var(--console-bg);
+    color: var(--console-ink);
+    min-width: 0;
+}
+body.admin-workspace-shell :is(.main-container, .admin-main-container) { margin-top: 0; }
+body.admin-workspace-shell .aw-top { font-family: Inter,system-ui,-apple-system,sans-serif; }
+body.admin-workspace-shell .aw-nav { font-family: Inter,system-ui,-apple-system,sans-serif; }
+body.admin-workspace-shell .aw-nav a { white-space: normal; }
+body.admin-workspace-shell .aw-nav a span { overflow-wrap: anywhere; }
+body.admin-workspace-shell :is(.table-panel,.settings-section,.node-card,.ticket-card,.backup-card,.tab-content,.dashboard-card,.editor-card) {
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-color: var(--console-line);
+    border-radius: 10px;
+    box-shadow: none;
+}
+body.admin-workspace-shell :is(.tabs, .settings-tabs, .dashboard-tabs, .tab-buttons) {
+    background: var(--console-soft);
+    border-color: var(--console-line);
+    box-shadow: none;
+}
+@media(max-width:992px) {
+    body.admin-workspace-shell { --sidebar: 0px; }
+    body.admin-workspace-shell #aw-navigation-toggle { display: block; }
+    body.admin-workspace-shell .aw-nav { display: none; }
+    body.admin-workspace-shell .aw-nav[data-open] { display: block; width: min(245px,85vw); }
+}
+body.admin-workspace-shell {
+    --admin-header-text: var(--console-ink);
+    --admin-header-text-secondary: var(--console-muted);
+    --admin-header-border: var(--console-line);
+    --admin-hover-bg: var(--console-soft);
+}
+body.admin-workspace-shell :is(.console-settings-page,.license-page) {
+    margin-inline-start: var(--legacy-nav-offset) !important;
+}
