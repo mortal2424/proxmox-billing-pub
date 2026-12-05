@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.12",
+      "display_version": "3.0.0-Pre-release1.12",
+      "commit": "eb378bb20c7f141ac3cbb2a0d3b4a35f27a21df9",
+      "sha256": "d289b6904c9815a5d14c0296f389937a1ecdaacf8b64c0ef5f505c48d95e1b26",
+      "summary": "Обновлены таблицы и формы журналов, обновлений, лицензии и настроек VNC."
+    },
+    {
       "version": "3.0.0-rc1.11",
       "display_version": "3.0.0-Pre-release1.11",
       "commit": "15a34af0a53264d4c9ccbfff86d166bd6c9274b9",
