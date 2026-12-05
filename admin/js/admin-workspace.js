@@ -20,7 +20,7 @@
             search.focus();
         }
     });
-    if (document.body.classList.contains('operations-layout')) {
+    if (document.body.classList.contains('dashboard-workspace')) {
         search.addEventListener('input', () => {
             const text = search.value.trim().toLocaleLowerCase('ru-RU');
             for (const item of document.querySelectorAll('[data-aw-searchable]')) {

@@ -20,13 +20,13 @@ $navigation = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=1">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
-    <script src="/admin/js/admin-workspace.js?v=1" defer></script>
+    <script src="/admin/js/admin-workspace.js?v=2" defer></script>
 </head>
-<body class="<?= $operations ? 'operations-layout' : 'guest-layout' ?>">
+<body class="guest-layout<?= $operations ? ' dashboard-workspace' : '' ?>">
 <header class="aw-top">
     <button id="aw-navigation-toggle" type="button" aria-controls="aw-navigation" aria-expanded="false" aria-label="Разделы"><i class="fas fa-bars" aria-hidden="true"></i></button>
     <a href="/admin/" class="aw-brand"><i class="fas fa-cloud" aria-hidden="true"></i> HomeVlad <span>Cloud</span></a>
-    <span class="aw-mode"><i class="fas fa-layer-group" aria-hidden="true"></i> <?= $operations ? 'Операционный центр' : 'Рабочая консоль' ?></span>
+    <span class="aw-mode"><i class="fas fa-layer-group" aria-hidden="true"></i> Рабочая консоль</span>
     <?php if ($operations): ?><span class="aw-breadcrumb">› &nbsp; Дашборд</span><?php endif ?>
     <label class="aw-search"><i class="fas fa-search" aria-hidden="true"></i><input id="aw-search" type="search" placeholder="<?= $operations ? 'Поиск по ресурсам и событиям…' : 'Поиск по ВМ, VMID, IP, владельцу…' ?>" aria-label="Поиск"><kbd>⌘ K</kbd></label>
     <button id="aw-theme" type="button" aria-label="Тёмная тема" aria-pressed="false"><i class="fas fa-moon" aria-hidden="true"></i></button>

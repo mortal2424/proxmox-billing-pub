@@ -16,9 +16,21 @@ function accountTotpRow(PDO $db, int $id): ?array
 function accountTotpCrypt(string $value, bool $encrypt): string
 {
     $encoded = getenv('BILLING_TOTP_KEY');
-    if (!$encoded && basename(dirname(__DIR__, 2)) === 'homevlad.ru') {
-        $file = dirname(__DIR__, 4) . '/tmp/homevlad-production-totp.key';
-        if (is_readable($file)) $encoded = trim(file_get_contents($file));
+    if (!$encoded) {
+        $configuredFile = getenv('BILLING_TOTP_KEY_FILE');
+        $files = is_string($configuredFile) && $configuredFile !== '' ? [$configuredFile] : [];
+        if (!$files && basename(dirname(__DIR__, 2)) === 'homevlad.ru') {
+            $files = [
+                dirname(__DIR__, 2) . '/private/billing-totp.key',
+                dirname(__DIR__, 4) . '/tmp/homevlad-production-totp.key',
+            ];
+        }
+        foreach ($files as $file) {
+            if (is_file($file) && is_readable($file)) {
+                $encoded = trim((string) file_get_contents($file));
+                break;
+            }
+        }
     }
     $key = is_string($encoded) ? base64_decode($encoded, true) : false;
     if ($key === false || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {

@@ -838,8 +838,9 @@ if (($admin_role === 'admin' || $admin_role === 'superadmin') && !defined('ON_DA
             }
         }
     </style>
+    <link rel="stylesheet" href="/admin/css/admin-shared.css?v=1">
 </head>
-<body>
+<body class="admin-workspace-shell">
     <!-- Шапка админки -->
     <header class="admin-header modern-header">
         <div class="admin-header-container">
@@ -849,8 +850,8 @@ if (($admin_role === 'admin' || $admin_role === 'superadmin') && !defined('ON_DA
                     <i class="fas fa-cloud"></i>
                 </div>
                 <div class="admin-logo-text">
-                    <span class="admin-logo-title">HomeVlad Админ Панель</span>
-                    <span class="admin-logo-subtitle">Cloud Admin</span>
+                    <span class="admin-logo-title">HomeVlad <span>Cloud</span></span>
+                    <span class="admin-logo-subtitle">Рабочая консоль</span>
                 </div>
             </a>
 

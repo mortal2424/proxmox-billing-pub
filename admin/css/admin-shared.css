@@ -1,0 +1,107 @@
+body.admin-workspace-shell {
+    --console-bg: #eef5fb;
+    --console-surface: #f9fbfd;
+    --console-line: #dce6ef;
+    --console-ink: #122033;
+    --console-muted: #516478;
+    --console-soft: #e9f1f7;
+    --console-accent: #087f70;
+    --console-tint: #ddf5f0;
+    background: var(--console-bg);
+    color: var(--console-ink);
+}
+:root[data-theme="dark"] body.admin-workspace-shell {
+    --console-bg: #0a1726;
+    --console-surface: #102235;
+    --console-line: #294258;
+    --console-ink: #edf5fd;
+    --console-muted: #b5c9db;
+    --console-soft: #193247;
+    --console-accent: #6fdfcd;
+    --console-tint: #153d42;
+}
+body.admin-workspace-shell :is(.admin-header, .admin-sidebar, .admin-footer) {
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-color: var(--console-line);
+    box-shadow: none;
+}
+.admin-workspace-shell .admin-logo-title,
+.admin-workspace-shell .sidebar-title { color: var(--console-ink); }
+.admin-workspace-shell .admin-logo-title span { color: var(--console-accent); }
+.admin-workspace-shell .admin-logo-subtitle {
+    color: var(--console-accent);
+    background: var(--console-tint);
+    padding: 3px 6px;
+    border-radius: 6px;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.admin-workspace-shell :is(.admin-logo-icon, .menu-icon, .sidebar-toggle) {
+    color: var(--console-accent);
+    background: var(--console-tint);
+    box-shadow: none;
+}
+.admin-workspace-shell .menu-section-title { color: var(--console-muted); letter-spacing: normal; text-transform: none; }
+.admin-workspace-shell .sidebar-menu-link { color: var(--console-ink); border-radius: 6px; }
+.admin-workspace-shell :is(.sidebar-menu-item:hover, .sidebar-menu-item.active) .sidebar-menu-link {
+    background: var(--console-tint);
+    color: var(--console-accent);
+    box-shadow: none;
+}
+.admin-workspace-shell :is(.main-content, .dashboard-wrapper, main) {
+    --admin-bg: var(--console-bg);
+    --admin-card-bg: var(--console-surface);
+    --admin-border: var(--console-line);
+    --admin-text: var(--console-ink);
+    --admin-text-secondary: var(--console-muted);
+    --admin-shadow: none;
+}
+.admin-workspace-shell :is(.page-header h1, .dashboard-header h1, .page-title) {
+    color: var(--console-ink);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: clamp(1.5rem, 3vw, 2.05rem);
+    line-height: 1.2;
+}
+.admin-workspace-shell :is(.dashboard-widget, .dashboard-stat-card, .stat-card, .table-card, .settings-card, .form-card, .card, .table-container) {
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-color: var(--console-line);
+    border-radius: 10px;
+    box-shadow: none;
+}
+.admin-workspace-shell :is(.table-card, .table-container, .dashboard-widget, main, .main-content) th {
+    background: var(--console-soft);
+    color: var(--console-muted);
+    text-transform: none;
+    letter-spacing: normal;
+}
+.admin-workspace-shell :is(.table-card, .table-container, .dashboard-widget, main, .main-content) td {
+    border-color: var(--console-line);
+}
+.admin-workspace-shell .sidebar-header { border-color: var(--console-line); background: var(--console-surface); }
+.admin-workspace-shell .sidebar-header .sidebar-title { font-size: .82rem; font-weight: 650; }
+.admin-workspace-shell .sidebar-menu-item { margin-block: 2px; }
+.admin-workspace-shell .sidebar-menu-link { padding-block: 7px; font-size: .875rem; }
+.admin-workspace-shell .sidebar-menu-link .menu-icon { box-shadow: none; }
+.admin-workspace-shell .admin-logo-icon { border-radius: 7px; }
+.admin-workspace-shell .admin-logo-title { font-size: 1.18rem; letter-spacing: -.035em; }
+.admin-workspace-shell :is(.admin-quick-btn, .admin-notification-btn, .admin-profile-btn, .admin-theme-label) {
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-color: var(--console-line);
+    box-shadow: none;
+}
+.admin-workspace-shell :is(.admin-quick-btn, .admin-notification-btn):hover {
+    background: var(--console-tint);
+    color: var(--console-accent);
+}
+.admin-workspace-shell :is(.admin-profile-menu, .admin-notifications-menu) {
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-color: var(--console-line);
+}
+.admin-workspace-shell :is(.data-table, .dashboard-table, .users-table, .payments-table) thead {
+    background: var(--console-soft);
+}
