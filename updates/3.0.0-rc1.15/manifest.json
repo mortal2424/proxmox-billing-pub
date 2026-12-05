@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.15",
+  "from": "3.0.0-Pre-release1.14",
+  "source_commit": "1e3554f2a7a1d3ff1f0ecc83d4433a14e7daf815",
+  "changelog": "Исправлена загрузка пулов после медленного ответа ноды. Добавлены переход к мониторингу и таблица файлов в предпросмотре восстановления.\n",
+  "files": {
+    "admin/backup_restore.php": {
+      "before": "93332e9f30721fffb96789129bb50ed212efcbc927d670f62240b56592f75044",
+      "sha256": "e80dc810111d6409e66f339af5318fc6c3398af3d9f613a36d86dd37af26dbcd"
+    },
+    "admin/node_placement_pools.php": {
+      "before": "0fe4dec60f6ad5fb7781ddd84e88968e172d861ae393cbcacfc2ea9306877c95",
+      "sha256": "ca894293251daabe33cd8129c6951ec4425ecb69584fc4f0df7588309ac951f7"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": "ccbbedd577395bde9b8c9abdf389ed1c6c50a863f81e576eae749e3afb9cb661",
+      "sha256": "bcf3d202a9c544d1cbe1bb82c45569fc5b1d1d9fe6ac6d3fe66cde2c0b788fa7"
+    },
+    "includes/version.php": {
+      "before": "b4a191536f0a2920ee0a1c80efe05372c0e075cc82b7a9dcc21b78fbe6c2cd66",
+      "sha256": "72e15a74e29a0fda6c0cc0c73a00b5612bb2f466ada98e5e324fc853d4b13e56"
+    }
+  }
+}
