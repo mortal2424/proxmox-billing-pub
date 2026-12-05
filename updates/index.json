@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.9",
+      "display_version": "3.0.0-Pre-release1.9",
+      "commit": "390e72cc6f50063394725bbb46b77647695e8eab",
+      "sha256": "35ae86d47e38d3a8f46ded9effe8e07d2eb1760bfde114c51cecc89814eda3c6",
+      "summary": "Повышен контраст меток тикетов в новой админке."
+    },
+    {
       "version": "3.0.0-rc1.8",
       "display_version": "3.0.0-Pre-release1.8",
       "commit": "8bfb3c4e9f8118ee5a8e054aa21295c63a75cb53",
