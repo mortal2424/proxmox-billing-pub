@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.16",
+  "from": "3.0.0-Pre-release1.15",
+  "source_commit": "60667a5b674e6d57d9b24a5e5b59ffa6a5975af9",
+  "changelog": "Предпросмотр крупных резервных копий, безопасное восстановление через SSH и исключение старых дистрибутивов. В пулах размещения отображаются ошибки отдельных источников инвентаря.\n",
+  "files": {
+    "admin/backup_restore.php": {
+      "before": "e80dc810111d6409e66f339af5318fc6c3398af3d9f613a36d86dd37af26dbcd",
+      "sha256": "f84ddbb5ccb8d32db38a11b3bd445d069d1b37fce9a504112b09067c5658ab4c"
+    },
+    "admin/node_placement_pools.php": {
+      "before": "ca894293251daabe33cd8129c6951ec4425ecb69584fc4f0df7588309ac951f7",
+      "sha256": "3d48f632ed4978b460b1836db2eab4a777b9217ee562d7b8796bfc82df7267b7"
+    },
+    "cronjobs/restore_backup.php": {
+      "before": null,
+      "sha256": "d04aac09ddb086bf96c5158b025d510ae71cbab34f292a11586f0e2655f9f032"
+    },
+    "includes/ProxmoxApiClient.php": {
+      "before": "ebe0565f431d5dcab08fc66ea288451e4fbee8d9e31cc23572d797326c58604a",
+      "sha256": "da3c4ab76a9a266fcb6a99679457e1998242ec09a825292ed280354e36efee82"
+    },
+    "includes/backup_functions.php": {
+      "before": "14c4a89188b51bfb40df34f62bee5e50a95bdca0e1d7b9b9da3cb961e5919437",
+      "sha256": "b63140997d576a8b6d9b3402476172d18675caa783e32858cf63fbbd2259357b"
+    },
+    "includes/backup_paths.php": {
+      "before": null,
+      "sha256": "9a0f716db320c9151b7b93040857a8978d1028ce16a9690d551168894035b1de"
+    },
+    "includes/backup_restore.php": {
+      "before": "96fea8545612a98f8ae4c77053eed68899be80bc92bf225d8f7eee3247b1300f",
+      "sha256": "71288ab268e92dbb3b477f6bdab06781be9a2ef55c2095b090f830578813f745"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "3bed2c17aded5835618e77d17800a97f8cc41a39bbe3581bea256fa8b7e8df14",
+      "sha256": "5faa76affa829c99b6508c82267650db91d143b494fef39e5367098d8906094c"
+    },
+    "includes/version.php": {
+      "before": "72e15a74e29a0fda6c0cc0c73a00b5612bb2f466ada98e5e324fc853d4b13e56",
+      "sha256": "4fe501656dc402d3a439693a80447cf5387e55adf8a42b710fc674bba62a63c6"
+    },
+    "includes/zone_placement.php": {
+      "before": "abab46d8a02c1299d632e18ebd9e62fc47a2ae314bb8f2ca667ad2a96a9b96ea",
+      "sha256": "b68fc0b2b648286377b3154ad9d9cb97121e8fb88bdb49352e904754ba7398e4"
+    }
+  }
+}
