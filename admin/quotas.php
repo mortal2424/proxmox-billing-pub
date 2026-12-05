@@ -589,80 +589,28 @@ require 'admin_header.php';
             <?php unset($_SESSION['success_message']); ?>
         <?php endif; ?>
 
-        <!-- Статистика квот -->
-        <div class="quotas-stats-grid">
-            <div class="quota-stat-card">
-                <div class="quota-stat-icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="quota-stat-content">
-                    <h3>Пользователей</h3>
-                    <div class="quota-stat-value"><?= count($users) ?></div>
-                    <p class="quota-stat-subtext">Всего с квотами</p>
-                </div>
-            </div>
-            
-            <div class="quota-stat-card">
-                <div class="quota-stat-icon" style="background: linear-gradient(135deg, var(--quota-warning), #f59e0b);">
-                    <i class="fas fa-server"></i>
-                </div>
-                <div class="quota-stat-content">
-                    <h3>Общий лимит ВМ</h3>
-                    <?php 
-                    $totalVMs = array_sum(array_column($users, 'max_vms'));
-                    $usedVMs = 0;
-                    foreach ($users as $user) {
-                        $usage = getCurrentUsage2($pdo, $user['id']);
-                        $usedVMs += $usage['vms'];
-                    }
-                    ?>
-                    <div class="quota-stat-value"><?= $usedVMs ?>/<?= $totalVMs ?></div>
-                    <p class="quota-stat-subtext">Использовано / Всего</p>
-                </div>
-            </div>
-            
-            <div class="quota-stat-card">
-                <div class="quota-stat-icon" style="background: linear-gradient(135deg, var(--quota-info), #3b82f6);">
-                    <i class="fas fa-microchip"></i>
-                </div>
-                <div class="quota-stat-content">
-                    <h3>Общий CPU</h3>
-                    <?php 
-                    $totalCPU = array_sum(array_column($users, 'max_cpu'));
-                    $usedCPU = 0;
-                    foreach ($users as $user) {
-                        $usage = getCurrentUsage2($pdo, $user['id']);
-                        $usedCPU += $usage['cpu'];
-                    }
-                    ?>
-                    <div class="quota-stat-value"><?= $usedCPU ?>/<?= $totalCPU ?> ядер</div>
-                    <p class="quota-stat-subtext">Использовано / Всего</p>
-                </div>
-            </div>
-            
-            <div class="quota-stat-card">
-                <div class="quota-stat-icon" style="background: linear-gradient(135deg, var(--quota-success), #10b981);">
-                    <i class="fas fa-hdd"></i>
-                </div>
-                <div class="quota-stat-content">
-                    <h3>Общий диск</h3>
-                    <?php 
-                    $totalDisk = array_sum(array_column($users, 'max_disk'));
-                    $usedDisk = 0;
-                    foreach ($users as $user) {
-                        $usage = getCurrentUsage2($pdo, $user['id']);
-                        $usedDisk += $usage['disk'];
-                    }
-                    ?>
-                    <div class="quota-stat-value"><?= $usedDisk ?>/<?= $totalDisk ?> GB</div>
-                    <p class="quota-stat-subtext">Использовано / Всего</p>
-                </div>
-            </div>
-        </div>
+        <?php
+        $usageByUser = [];
+        foreach ($users as $quotaUser) {
+            $usageByUser[$quotaUser['id']] = getCurrentUsage2($pdo, $quotaUser['id']);
+        }
+        $recordMetrics = [
+            ['Пользователи', count($users), 'users', ''],
+            ['ВМ · занято / лимит', array_sum(array_column($usageByUser, 'vms')) . ' / ' . array_sum(array_column($users, 'max_vms')), 'server', ''],
+            ['vCPU · занято / лимит', array_sum(array_column($usageByUser, 'cpu')) . ' / ' . array_sum(array_column($users, 'max_cpu')), 'microchip', ''],
+            ['RAM, ГиБ · занято / лимит', round(array_sum(array_column($usageByUser, 'ram')) / 1024, 1) . ' / ' . round(array_sum(array_column($users, 'max_ram')) / 1024, 1), 'memory', ''],
+            ['Диск, ГиБ · занято / лимит', array_sum(array_column($usageByUser, 'disk')) . ' / ' . array_sum(array_column($users, 'max_disk')), 'hard-drive', ''],
+        ];
+        require __DIR__ . '/views/record-metrics.php';
+        ?>
 
-        <form method="POST" action="quotas.php">
+        <form method="POST" action="quotas.php" class="aw-record-surface" data-record-list>
+            <header class="aw-card-head">
+                <h2>Лимиты пользователей</h2>
+                <input type="search" data-record-search placeholder="Имя или email" aria-label="Поиск по пользователям">
+            </header>
             <!-- Таблица квот -->
-            <div class="quotas-table-container">
+            <div class="quotas-table-container aw-table-scroll" tabindex="0" role="region" aria-label="Таблица квот">
                 <table class="quotas-table">
                     <thead>
                         <tr>
@@ -675,13 +623,13 @@ require 'admin_header.php';
                     </thead>
                     <tbody>
                         <?php foreach ($users as $user):
-                            $usage = getCurrentUsage2($pdo, $user['id']);
+                            $usage = $usageByUser[$user['id']];
                             $vmPercentage = $user['max_vms'] > 0 ? min(100, ($usage['vms'] / $user['max_vms'] * 100)) : 0;
                             $cpuPercentage = $user['max_cpu'] > 0 ? min(100, ($usage['cpu'] / $user['max_cpu'] * 100)) : 0;
                             $ramPercentage = $user['max_ram'] > 0 ? min(100, ($usage['ram'] / $user['max_ram'] * 100)) : 0;
                             $diskPercentage = $user['max_disk'] > 0 ? min(100, ($usage['disk'] / $user['max_disk'] * 100)) : 0;
                         ?>
-                            <tr>
+                            <tr data-record-row>
                                 <td>
                                     <div class="quota-user-info">
                                         <div class="quota-user-name"><?= htmlspecialchars($user['full_name']) ?></div>
@@ -692,6 +640,7 @@ require 'admin_header.php';
                                     <div class="quota-input-group">
                                         <input type="number" 
                                                name="quotas[<?= $user['id'] ?>][max_vms]"
+                                               aria-label="Лимит ВМ для <?= htmlspecialchars($user['email'], ENT_QUOTES) ?>"
                                                value="<?= $user['max_vms'] ?>" 
                                                min="1" 
                                                max="100"
@@ -714,6 +663,7 @@ require 'admin_header.php';
                                     <div class="quota-input-group">
                                         <input type="number" 
                                                name="quotas[<?= $user['id'] ?>][max_cpu]"
+                                               aria-label="Лимит vCPU для <?= htmlspecialchars($user['email'], ENT_QUOTES) ?>"
                                                value="<?= $user['max_cpu'] ?>" 
                                                min="1" 
                                                max="100"
@@ -736,6 +686,7 @@ require 'admin_header.php';
                                     <div class="quota-input-group">
                                         <input type="number" 
                                                name="quotas[<?= $user['id'] ?>][max_ram]"
+                                               aria-label="Лимит RAM в МиБ для <?= htmlspecialchars($user['email'], ENT_QUOTES) ?>"
                                                value="<?= $user['max_ram'] ?>" 
                                                min="256" 
                                                step="256"
@@ -758,6 +709,7 @@ require 'admin_header.php';
                                     <div class="quota-input-group">
                                         <input type="number" 
                                                name="quotas[<?= $user['id'] ?>][max_disk]"
+                                               aria-label="Лимит диска в ГиБ для <?= htmlspecialchars($user['email'], ENT_QUOTES) ?>"
                                                value="<?= $user['max_disk'] ?>" 
                                                min="10" 
                                                step="10"
@@ -782,6 +734,7 @@ require 'admin_header.php';
                 </table>
             </div>
 
+            <p class="aw-empty" data-record-empty hidden>Пользователи по этому запросу не найдены.</p>
             <!-- Кнопки действий -->
             <div class="quotas-actions">
                 <a href="javascript:history.back()" class="quota-btn quota-btn-secondary">

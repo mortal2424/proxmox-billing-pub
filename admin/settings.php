@@ -1344,8 +1344,7 @@ require 'admin_header.php';
     <!-- Шапка -->
     <div class="settings-header">
         <div class="header-left">
-            <h1><i class="fas fa-cog"></i> Настройки сайта</h1>
-            <p>Управление настройками системы в одном месте</p>
+            <h1>Системные настройки</h1>
         </div>
         <div class="dashboard-quick-actions">
             <a href="/admin/license_status.php" class="btn btn-primary">
@@ -1388,7 +1387,7 @@ require 'admin_header.php';
     <section class="settings-panel" role="tabpanel" id="settings-panel-telegram" aria-labelledby="settings-tab-telegram">
     <div class="settings-grid settings-telegram-grid">
         <!-- Telegram Support Bot -->
-        <div class="setting-card fade-in">
+        <div class="setting-card aw-card fade-in">
             <div class="card-header">
                 <h3><i class="fab fa-telegram"></i> Telegram Support Bot</h3>
                 <span class="status-badge <?= !empty($supportBotSettings['bot_token']) ? 'status-active' : 'status-inactive' ?>">
@@ -1439,7 +1438,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Telegram Chat Bot -->
-        <div class="setting-card fade-in">
+        <div class="setting-card aw-card fade-in">
             <div class="card-header">
                 <h3><i class="fas fa-comments"></i> Telegram Chat Bot</h3>
                 <span class="status-badge <?= !empty($chatBotSettings['bot_token']) ? 'status-active' : 'status-inactive' ?>">
@@ -1493,7 +1492,7 @@ require 'admin_header.php';
     </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-smtp" aria-labelledby="settings-tab-smtp">
         <!-- SMTP Настройки -->
-        <div class="setting-card fade-in">
+        <div class="setting-card aw-card fade-in">
             <div class="card-header">
                 <h3><i class="fas fa-envelope"></i> SMTP Настройки</h3>
                 <span class="status-badge <?= !empty($smtpSettings['host']) ? 'status-active' : 'status-inactive' ?>">
@@ -1575,13 +1574,14 @@ require 'admin_header.php';
     </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-prices" aria-labelledby="settings-tab-prices">
         <!-- Базовые цены на ресурсы -->
-        <div class="setting-card fade-in">
+        <div class="setting-card aw-card fade-in">
             <div class="card-header">
                 <h3><i class="fas fa-money-bill-wave"></i> Базовые цены на ресурсы</h3>
             </div>
             <div class="card-body">
                 <form method="POST" class="setting-form">
                     <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
+                    <div class="aw-pricing-grid">
                     <fieldset class="pricing-group"><legend>Виртуальные машины QEMU</legend>
                     <div class="form-row">
                         <!-- Цены для QEMU (KVM) -->
@@ -1631,6 +1631,7 @@ require 'admin_header.php';
                                    value="<?= htmlspecialchars((string)($defaultPrices['price_per_hour_ipv4'] ?? '0.000000'), ENT_QUOTES) ?>" required>
                         </div></div>
                     </fieldset>
+                    </div>
 
                     <div class="info-block">
                         <h5><i class="fas fa-info-circle"></i> Информация о ценах</h5>
@@ -1651,7 +1652,7 @@ require 'admin_header.php';
 
     <section class="settings-panel" role="tabpanel" id="settings-panel-tariffs" aria-labelledby="settings-tab-tariffs">
     <!-- Секция: Тарифы -->
-    <div class="table-section fade-in">
+    <div class="table-section aw-record-surface fade-in">
         <div class="table-header">
             <h3><i class="fas fa-tags"></i> Управление тарифами</h3>
             <span class="status-badge status-active"><?= count($tariffs) ?> тарифов</span>
@@ -1834,17 +1835,14 @@ require 'admin_header.php';
     </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-features" aria-labelledby="settings-tab-features">
     <!-- Секция: Возможности -->
-    <div class="table-section fade-in" style="margin-top: 25px;">
+    <div class="table-section aw-record-surface fade-in">
         <div class="table-header">
             <h3><i class="fas fa-star"></i> Управление возможностями</h3>
             <span class="status-badge status-active"><?= count($features) ?> возможностей</span>
         </div>
         <div class="table-container">
-            <!-- Форма добавления возможности -->
-            <div style="background: var(--db-hover); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
-                <h4 style="color: var(--db-text); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                    <i class="fas fa-plus-circle"></i> Добавить новую возможность
-                </h4>
+            <details class="tariff-create">
+                <summary><i class="fas fa-plus" aria-hidden="true"></i> Добавить возможность</summary>
                 <form method="POST" class="setting-form">
                     <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
                     <div class="form-row">
@@ -1874,7 +1872,7 @@ require 'admin_header.php';
                         <i class="fas fa-plus"></i> Добавить возможность
                     </button>
                 </form>
-            </div>
+            </details>
 
             <!-- Список возможностей -->
             <?php if (!empty($features)): ?>
@@ -1932,17 +1930,14 @@ require 'admin_header.php';
     </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-promos" aria-labelledby="settings-tab-promos">
     <!-- Секция: Акции -->
-    <div class="table-section fade-in" style="margin-top: 25px;">
+    <div class="table-section aw-record-surface fade-in">
         <div class="table-header">
             <h3><i class="fas fa-percentage"></i> Управление акциями</h3>
             <span class="status-badge status-active"><?= count($promotions) ?> акций</span>
         </div>
         <div class="table-container">
-            <!-- Форма добавления акции -->
-            <div style="background: var(--db-hover); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
-                <h4 style="color: var(--db-text); margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                    <i class="fas fa-plus-circle"></i> Добавить новую акцию
-                </h4>
+            <details class="tariff-create">
+                <summary><i class="fas fa-plus" aria-hidden="true"></i> Добавить акцию</summary>
                 <form method="POST" class="setting-form">
                     <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
                     <div class="form-row">
@@ -1981,7 +1976,7 @@ require 'admin_header.php';
                         <i class="fas fa-plus"></i> Добавить акцию
                     </button>
                 </form>
-            </div>
+            </details>
 
             <!-- Список акций -->
             <?php if (!empty($promotions)): ?>
@@ -2048,7 +2043,7 @@ require 'admin_header.php';
     </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-custom" aria-labelledby="settings-tab-custom">
     <!-- Секция: Кастомные конфигурации -->
-    <div class="table-section fade-in" style="margin-top: 25px;">
+    <div class="table-section aw-record-surface fade-in">
         <div class="table-header">
             <h3><i class="fas fa-cogs"></i> Кастомные конфигурации</h3>
             <span class="status-badge status-active"><?= count($customResources) ?> конфигураций</span>

@@ -1550,69 +1550,27 @@ require 'admin_header.php';
         </div>
     <?php endif; ?>
 
-<!-- Карточки статистики -->
-<div class="backup-stats-grid">
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon backup-stat-icon-success">
-            <i class="fas fa-file-archive"></i>
-        </div>
-        <div class="backup-stat-value"><?= count($backups) ?></div>
-        <p class="backup-stat-label">Всего бэкапов</p>
+    <div class="aw-card aw-record-metrics">
+        <?php
+        $backupMetrics = [
+            ['Архивы', count($backups), 'file-archive', ''],
+            ['Активные расписания', count(array_filter($schedules, static fn ($schedule) => $schedule['is_active'])), 'clock', ''],
+            ['Последняя копия', $backups ? date('d.m.Y', $backups[0]['modified']) : 'Нет', 'history', ''],
+            ['Размер последней', formatBytesss($last_backup_size), 'weight-hanging', 'last_backup_size'],
+            ['Размер всех копий', formatBytesss($total_backup_size), 'database', 'total_backup_size'],
+            ['Свободное место', formatBytesss(disk_free_space($backup_dir)), 'server', 'free_space'],
+        ];
+        foreach ($backupMetrics as [$label, $value, $icon, $metric]) :
+        ?>
+            <div class="aw-stat">
+                <span class="aw-tile" aria-hidden="true"><i class="fas fa-<?= $icon ?>"></i></span>
+                <div>
+                    <small><?= $label ?></small>
+                    <strong<?= $metric !== '' ? ' id="backup-metric-' . $metric . '"' : '' ?>><?= htmlspecialchars((string) $value) ?></strong>
+                </div>
+            </div>
+        <?php endforeach; ?>
     </div>
-
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon backup-stat-icon-info">
-            <i class="fas fa-clock"></i>
-        </div>
-        <div class="backup-stat-value"><?= count($schedules) ?></div>
-        <p class="backup-stat-label">Активных расписаний</p>
-    </div>
-
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon backup-stat-icon-warning">
-            <i class="fas fa-history"></i>
-        </div>
-        <div class="backup-stat-value">
-            <?php
-                if (!empty($backups)) {
-                    $latest = $backups[0];
-                    echo date('d.m.Y', $latest['modified']);
-                } else {
-                    echo 'Нет';
-                }
-            ?>
-        </div>
-        <p class="backup-stat-label">Последний бэкап</p>
-    </div>
-
-    <!-- НОВАЯ КАРТОЧКА: Размер последнего бэкапа -->
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
-            <i class="fas fa-weight-hanging"></i>
-        </div>
-        <div class="backup-stat-value"><?= formatBytesss($last_backup_size) ?></div>
-        <p class="backup-stat-label">Размер последнего бэкапа</p>
-    </div>
-
-    <!-- НОВАЯ КАРТОЧКА: Общий размер бэкапов -->
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
-            <i class="fas fa-database"></i>
-        </div>
-        <div class="backup-stat-value"><?= formatBytesss($total_backup_size) ?></div>
-        <p class="backup-stat-label">Общий размер бэкапов</p>
-    </div>
-
-    <div class="backup-stat-card">
-        <div class="backup-stat-icon backup-stat-icon-danger">
-            <i class="fas fa-server"></i>
-        </div>
-        <div class="backup-stat-value">
-            <?= formatBytesss(disk_free_space($backup_dir)) ?>
-        </div>
-        <p class="backup-stat-label">Свободно места</p>
-    </div>
-</div>
 
     <div class="backup-form-section" id="current-operations-section" style="margin-bottom: 30px; display: none;">
     <h3 class="section-title">
@@ -1624,8 +1582,107 @@ require 'admin_header.php';
     </div>
     </div>
 
+    <div class="aw-record-tabs" aria-label="Разделы резервного копирования" hidden>
+        <button type="button" data-record-tab="backup-archives" aria-pressed="true">Архивы</button>
+        <button type="button" data-record-tab="schedule-section" aria-pressed="false">Расписания</button>
+        <button type="button" data-record-tab="backup-transfers" aria-pressed="false">Создание и FTPS</button>
+    </div>
+
+    <!-- Список бэкапов -->
+    <section class="backup-table-container aw-record-surface" id="backup-archives" data-record-list>
+        <header class="aw-card-head">
+            <h2>Список резервных копий</h2>
+            <input type="search" data-record-search aria-label="Поиск по архивам" placeholder="Имя файла или комментарий">
+            <button type="button" class="aw-button" onclick="showLogs()"><i class="fas fa-history"></i> Показать логи</button>
+        </header>
+
+        <?php if (empty($backups)): ?>
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>Бэкапы отсутствуют</h3>
+                <p>Создайте первый бэкап для защиты данных системы</p>
+            </div>
+        <?php else: ?>
+            <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица архивов">
+            <table class="backup-table">
+                <thead>
+                    <tr>
+                        <th>Имя файла</th>
+                        <th>Тип</th>
+                        <th>Размер</th>
+                        <th>Дата создания</th>
+                        <th>Комментарий</th>
+                        <th style="text-align: right;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($backups as $backup): ?>
+                        <tr data-record-row>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-file-archive" style="color: var(--db-purple);"></i>
+                                    <div>
+                                        <div style="font-weight: 500; color: var(--db-text);">
+                                            <?= htmlspecialchars($backup['filename']) ?>
+                                            <?php if ($backup['is_auto']): ?>
+                                                <span style="font-size: 11px; color: var(--db-success);">[АВТО]</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div style="font-size: 12px; color: var(--db-text-muted);">
+                                            <?= $backup['files'] === 'yes' ? 'Файлы ' : '' ?>
+                                            <?= $backup['database'] === 'yes' ? 'БД' : '' ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="backup-type-badge backup-type-<?= $backup['type'] ?>">
+                                    <?= $backup['type'] ?>
+                                </span>
+                            </td>
+                            <td style="font-family: monospace; font-weight: 500;">
+                                <?= $backup['size_formatted'] ?>
+                            </td>
+                            <td>
+                                <?= $backup['date'] ?>
+                            </td>
+                            <td>
+                                <?= $backup['comment'] ? htmlspecialchars($backup['comment']) :
+                                    '<span style="color: var(--db-text-muted); font-style: italic;">Нет комментария</span>' ?>
+                            </td>
+                            <td>
+                                <div class="backup-actions">
+                                    <a href="?action=download&file=<?= urlencode($backup['filename']) ?>"
+                                       class="backup-action-btn backup-action-btn-success"
+                                       title="Скачать">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    <a href="/admin/backup_restore.php?file=<?= urlencode($backup['filename']) ?>"
+                                       class="backup-action-btn backup-action-btn-warning"
+                                       title="Восстановить">
+                                        <i class="fas fa-undo"></i>
+                                    </a>
+                                    <form method="POST" action="?action=delete&amp;file=<?= urlencode($backup['filename']) ?>" onsubmit="return confirm('Удалить эту резервную копию?')" style="margin:0">
+                                        <input type="hidden" name="backup_csrf" value="<?= htmlspecialchars($_SESSION['backup_csrf']) ?>">
+                                        <button class="backup-action-btn backup-action-btn-danger" title="Удалить"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            </div>
+            <p class="aw-empty" data-record-empty hidden>Архивы по этому запросу не найдены.</p>
+        <?php endif; ?>
+        <div class="aw-backup-actions">
+            <button type="button" class="btn btn-warning" onclick="cleanupOldBackups()"><i class="fas fa-broom"></i> Очистить старые бэкапы</button>
+            <button type="button" class="btn btn-danger" onclick="createEmergencyBackup()"><i class="fas fa-first-aid"></i> Экстренный бэкап</button>
+        </div>
+    </section>
+
     <!-- Секция расписаний -->
-    <div class="backup-form-section" id="schedule-section" style="margin-bottom: 30px;">
+    <div class="backup-form-section aw-record-surface" id="schedule-section">
         <h3 class="section-title">
             <i class="fas fa-clock"></i> Расписания автоматического бэкапа
         </h3>
@@ -1718,9 +1775,9 @@ require 'admin_header.php';
     </div>
 
     <!-- Формы создания бэкапа и FTP -->
-    <div class="backup-form-container">
+    <div class="backup-form-container" id="backup-transfers">
         <!-- Форма создания бэкапа -->
-        <div class="backup-form-section">
+        <div class="backup-form-section aw-record-surface">
             <h3 class="section-title">
                 <i class="fas fa-plus-circle"></i> Создать новый бэкап
             </h3>
@@ -1764,7 +1821,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Форма синхронизации с FTPS -->
-        <div class="backup-form-section">
+        <div class="backup-form-section aw-record-surface">
             <h3 class="section-title">
                 <i class="fas fa-cloud-upload-alt"></i> Синхронизация с FTPS
             </h3>
@@ -1817,108 +1874,6 @@ require 'admin_header.php';
                 </div>
             </form>
         </div>
-    </div>
-
-    <!-- Список бэкапов -->
-    <div class="backup-table-container">
-        <div style="padding: 24px 24px 0 24px;">
-            <h3 class="section-title" style="border: none; padding: 0; margin: 0;">
-                <i class="fas fa-list"></i> Список резервных копий
-            </h3>
-            <p style="color: var(--db-text-secondary); font-size: 14px; margin-top: 8px;">
-                Доступно архивов: <?= count($backups) ?>. Лимиты расписаний применяются отдельно
-            </p>
-        </div>
-
-        <?php if (empty($backups)): ?>
-            <div class="empty-state">
-                <i class="fas fa-box-open"></i>
-                <h3>Бэкапы отсутствуют</h3>
-                <p>Создайте первый бэкап для защиты данных системы</p>
-            </div>
-        <?php else: ?>
-            <table class="backup-table">
-                <thead>
-                    <tr>
-                        <th>Имя файла</th>
-                        <th>Тип</th>
-                        <th>Размер</th>
-                        <th>Дата создания</th>
-                        <th>Комментарий</th>
-                        <th style="text-align: right;">Действия</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($backups as $backup): ?>
-                        <tr>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <i class="fas fa-file-archive" style="color: var(--db-purple);"></i>
-                                    <div>
-                                        <div style="font-weight: 500; color: var(--db-text);">
-                                            <?= htmlspecialchars($backup['filename']) ?>
-                                            <?php if ($backup['is_auto']): ?>
-                                                <span style="font-size: 11px; color: var(--db-success);">[АВТО]</span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <div style="font-size: 12px; color: var(--db-text-muted);">
-                                            <?= $backup['files'] === 'yes' ? 'Файлы ' : '' ?>
-                                            <?= $backup['database'] === 'yes' ? 'БД' : '' ?>
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="backup-type-badge backup-type-<?= $backup['type'] ?>">
-                                    <?= $backup['type'] ?>
-                                </span>
-                            </td>
-                            <td style="font-family: monospace; font-weight: 500;">
-                                <?= $backup['size_formatted'] ?>
-                            </td>
-                            <td>
-                                <?= $backup['date'] ?>
-                            </td>
-                            <td>
-                                <?= $backup['comment'] ? htmlspecialchars($backup['comment']) :
-                                    '<span style="color: var(--db-text-muted); font-style: italic;">Нет комментария</span>' ?>
-                            </td>
-                            <td>
-                                <div class="backup-actions">
-                                    <a href="?action=download&file=<?= urlencode($backup['filename']) ?>"
-                                       class="backup-action-btn backup-action-btn-success"
-                                       title="Скачать">
-                                        <i class="fas fa-download"></i>
-                                    </a>
-                                    <a href="/admin/backup_restore.php?file=<?= urlencode($backup['filename']) ?>"
-                                       class="backup-action-btn backup-action-btn-warning"
-                                       title="Восстановить">
-                                        <i class="fas fa-undo"></i>
-                                    </a>
-                                    <form method="POST" action="?action=delete&amp;file=<?= urlencode($backup['filename']) ?>" onsubmit="return confirm('Удалить эту резервную копию?')" style="margin:0">
-                                        <input type="hidden" name="backup_csrf" value="<?= htmlspecialchars($_SESSION['backup_csrf']) ?>">
-                                        <button class="backup-action-btn backup-action-btn-danger" title="Удалить"><i class="fas fa-trash"></i></button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
-    </div>
-
-    <!-- Панель быстрых действий -->
-    <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: center;">
-        <button class="btn btn-warning" onclick="cleanupOldBackups()">
-            <i class="fas fa-broom"></i> Очистить старые бэкапы
-        </button>
-        <button class="btn btn-info" onclick="showLogs()">
-            <i class="fas fa-history"></i> Показать логи
-        </button>
-        <button class="btn btn-danger" onclick="createEmergencyBackup()">
-            <i class="fas fa-first-aid"></i> Экстренный бэкап
-        </button>
     </div>
 </div>
 
@@ -2420,21 +2375,13 @@ function showNotification(message, type = 'info') {
 // Drag and drop для бэкапов
 if (window.File && window.FileReader && window.FileList && window.Blob) {
     const dropZone = document.createElement('div');
+    dropZone.className = 'aw-backup-upload';
     dropZone.innerHTML = `
-        <div style="text-align: center; padding: 40px; border: 2px dashed var(--db-border);
-                    border-radius: 12px; margin-top: 30px; cursor: pointer;">
-            <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--db-accent); margin-bottom: 16px;"></i>
-            <h3 style="color: var(--db-text); margin: 0 0 8px 0;">Загрузить бэкап</h3>
-            <p style="color: var(--db-text-secondary); margin: 0;">Перетащите файл бэкапа сюда или кликните для выбора</p>
-            <input type="file" id="backupUpload" accept=".zip" style="display: none;">
-        </div>
+        <label for="backupUpload">Загрузить архив ZIP <small>Можно перетащить файл сюда</small></label>
+        <input type="file" id="backupUpload" accept=".zip">
     `;
 
-    document.querySelector('.dashboard-wrapper').appendChild(dropZone);
-
-    dropZone.addEventListener('click', () => {
-        document.getElementById('backupUpload').click();
-    });
+    document.getElementById('backup-transfers').appendChild(dropZone);
 
     document.getElementById('backupUpload').addEventListener('change', function(e) {
         if (this.files.length > 0) {
@@ -2817,13 +2764,9 @@ function updateBackupStats() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Обновляем значения на странице
-                document.querySelectorAll('.backup-stat-value')[2].textContent = 
-                    formatBytesss(data.last_backup_size);
-                document.querySelectorAll('.backup-stat-value')[3].textContent = 
-                    formatBytesss(data.total_backup_size);
-                document.querySelectorAll('.backup-stat-value')[5].textContent = 
-                    formatBytesss(data.free_space);
+                for (const key of ['last_backup_size', 'total_backup_size', 'free_space']) {
+                    document.getElementById('backup-metric-' + key).textContent = formatBytesss(data[key]);
+                }
             }
         })
         .catch(error => console.error('Ошибка обновления статистики:', error));

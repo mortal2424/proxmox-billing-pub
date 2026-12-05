@@ -1,0 +1,382 @@
+.aw-maintenance-page :is(.settings-wrapper, .quotas-wrapper, .dashboard-wrapper, .main-content) {
+    padding: 14px 17px 24px;
+}
+
+.aw-maintenance-page :is(.settings-header, .quotas-header, .image-page-heading) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    margin: 0 0 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.aw-maintenance-page :is(.settings-header, .quotas-header, .image-page-heading) h1 {
+    margin: 0;
+    background: none;
+    color: var(--ink);
+    -webkit-text-fill-color: currentColor;
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+
+.aw-maintenance-page :is(.quotas-header h1, .aw-card-head h2) i {
+    display: none;
+}
+
+.aw-maintenance-page .quotas-header p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.aw-maintenance-page :is(.settings-tabs, .image-type-selector, .template-filter) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    margin: 0 0 10px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.aw-maintenance-page :is(.settings-tabs button, .image-type-btn, .template-filter-btn, .btn, .btn-update, .btn-download, .btn-submit, .quota-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    min-height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    box-shadow: none;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.aw-maintenance-page :is(.settings-tabs button[aria-selected=true], .image-type-btn.active, .template-filter-btn.active) {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.aw-maintenance-page :is(.setting-form button[type=submit], .modal-container button[type=submit], .upload-form .btn-submit, .cloud-image-form button[type=submit], .cloud-image-form button:not([type]), .quota-btn-primary, .backup-form-section .btn-primary, #scheduleModal .btn-primary) {
+    justify-self: start;
+    align-self: start;
+    width: auto;
+    border-color: var(--button);
+    background: var(--button);
+    color: white;
+}
+
+.aw-maintenance-page :is(.btn-danger, .btn-delete, .backup-action-btn-danger) {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.aw-maintenance-page :is(.btn-warning, .schedule-status-inactive) {
+    color: var(--warn);
+    background: var(--warn-bg);
+}
+
+.aw-maintenance-page :is(.table-section, .setting-card, .aw-image-controls, .backup-form-section, .schedule-card) {
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: none;
+}
+
+.aw-maintenance-page :is(.setting-card .card-header, .table-section .table-header, .cloud-toolbar, .aw-record-surface > h3) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    margin: 0;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.aw-maintenance-page :is(.setting-card .card-header h3, .table-section .table-header h3, .cloud-toolbar h2, .aw-record-surface > h3) {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.aw-maintenance-page :is(.table-section .table-container, .quotas-table-container, .aw-record-surface .table-responsive) {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.aw-maintenance-page .settings-table-scroll {
+    overflow-x: auto;
+}
+
+.aw-maintenance-page .aw-record-surface :is(.quotas-table, .images-table) {
+    min-width: 520px;
+}
+
+.aw-maintenance-page .aw-record-surface :is(.backup-table, .images-table) td:first-child {
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.aw-maintenance-page :is(.form-label, .cloud-image-form label, .node-selector label) {
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+.aw-maintenance-page :is(.settings-wrapper, .main-content, .quotas-wrapper, .dashboard-wrapper, .modal-container, #scheduleModal, #downloadModal)
+:is(input:not([type=checkbox],[type=radio],[type=hidden]), select, textarea) {
+    min-width: 0;
+    min-height: 34px;
+    max-width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: none;
+    font-size: .875rem;
+}
+
+.aw-maintenance-page :is(.settings-panel, .backup-form-section) .form-group {
+    margin-bottom: 8px;
+}
+
+.aw-maintenance-page .setting-form {
+    gap: 10px;
+}
+
+.aw-maintenance-page .settings-panel :is(.form-row, .settings-grid) {
+    gap: 10px;
+}
+
+.aw-maintenance-page .settings-panel .card-body,
+.aw-maintenance-page :is(.cloud-image-form, .upload-form, .backup-form-section > form) {
+    padding: 10px 12px;
+}
+
+.aw-maintenance-page .aw-pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 10px;
+    align-items: start;
+}
+
+.aw-maintenance-page .aw-pricing-grid .pricing-group {
+    margin: 0;
+    padding: 8px 10px;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.aw-maintenance-page .pricing-group legend {
+    margin: 0;
+    width: auto;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.aw-maintenance-page .pricing-group .form-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+}
+
+.aw-maintenance-page .settings-panel .tariff-create {
+    margin: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.aw-maintenance-page .settings-panel .tariff-create > summary {
+    color: var(--accent);
+}
+
+.aw-maintenance-page .aw-image-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 12px;
+}
+
+.aw-maintenance-page .aw-image-controls :is(.node-selector, .image-type-selector) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.aw-maintenance-page .aw-image-controls .node-selector select {
+    min-width: min(220px, 100%);
+}
+
+.aw-maintenance-page .main-content .two-column-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
+    gap: 12px;
+    align-items: start;
+}
+
+.aw-maintenance-page .cloud-images .cloud-image-entry {
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+}
+
+.aw-maintenance-page .cloud-images .cloud-image-entry > summary {
+    padding: 8px 12px;
+    color: var(--ink);
+}
+
+.aw-maintenance-page .cloud-images .cloud-image-entry > summary > strong {
+    display: inline-block;
+    min-width: min(16rem, 52%);
+}
+
+.aw-maintenance-page .cloud-images .cloud-image-entry > summary > .aw-pill {
+    margin-inline: 6px 0;
+}
+
+.aw-maintenance-page .cloud-images .cloud-image-entry[open] > summary,
+.aw-maintenance-page .cloud-images .cloud-image-entry > summary:hover {
+    background: var(--soft);
+}
+
+.aw-maintenance-page .cloud-images :is(.cloud-image-form, .cloud-image-method, .cloud-image-file) {
+    margin: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.aw-maintenance-page .cloud-images :is(.cloud-image-method, .cloud-image-file) {
+    padding: 6px 9px;
+}
+
+.aw-maintenance-page :is(.quota-input-group, .quota-progress) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 90px;
+    margin: 0;
+}
+
+.aw-maintenance-page .aw-record-surface .quota-input {
+    width: 100%;
+    min-height: 30px;
+    padding: 3px 6px;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+
+.aw-maintenance-page .quota-progress-bar {
+    height: 4px;
+    background: var(--soft);
+}
+
+.aw-maintenance-page :is(.quota-progress-text, .quota-user-email, .quota-limit) {
+    color: var(--muted);
+}
+
+.aw-maintenance-page .quota-user-name {
+    color: var(--ink);
+}
+
+.aw-maintenance-page :is(.quotas-actions, .aw-backup-actions) {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    margin: 0;
+    border-top: 1px solid var(--line);
+}
+
+.aw-maintenance-page .backup-form-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+    margin: 0;
+}
+
+.aw-maintenance-page .backup-form-section .section-title {
+    padding: 9px 12px;
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.aw-maintenance-page :is(#schedules-list, #current-operations-list) {
+    padding: 8px 12px;
+}
+
+.aw-maintenance-page .schedule-card {
+    padding: 8px 10px;
+}
+
+.aw-maintenance-page .schedule-status-active {
+    color: var(--ok);
+    background: var(--ok-bg);
+}
+
+.aw-maintenance-page .aw-backup-upload {
+    display: grid;
+    gap: 6px;
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+}
+
+.aw-maintenance-page .aw-backup-upload small {
+    margin-inline-start: 6px;
+}
+
+.aw-maintenance-page :is(.modal-container, #scheduleModal .modal-content, #downloadModal .modal-content) {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.aw-maintenance-page :is(.modal-container, #scheduleModal, #downloadModal) .modal-header {
+    background: var(--soft);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+@media (max-width: 850px) {
+    .aw-maintenance-page .main-content .two-column-layout,
+    .aw-maintenance-page .backup-form-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

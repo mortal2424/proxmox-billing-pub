@@ -1067,11 +1067,11 @@ require __DIR__ . '/admin_header.php';
 
         <div class="main-content">
             <!-- Заголовок страницы -->
-            <div class="page-header">
+            <header class="aw-titlebar image-page-heading">
                 <h1 class="page-title">
-                    <i class="fas fa-images"></i> Управление образами
+                    Образы ОС
                 </h1>
-            </div>
+            </header>
 
             <!-- Уведомления -->
             <?php if ($error): ?>
@@ -1088,9 +1088,10 @@ require __DIR__ . '/admin_header.php';
                 </div>
             <?php endif; ?>
 
+            <div class="aw-card aw-image-controls">
             <!-- Выбор ноды -->
             <div class="node-selector">
-                <label><i class="fas fa-server"></i> Нода:</label>
+                <label for="node-select">Нода</label>
                 <select id="node-select" class="form-control" style="flex: 1;">
                     <option value="">-- Выберите ноду --</option>
                     <?php foreach ($nodes as $node): ?>
@@ -1123,6 +1124,8 @@ require __DIR__ . '/admin_header.php';
                 </button>
             </div>
 
+            </div>
+
             <?php if (empty($nodes)): ?>
                 <div class="notification notification-danger">
                     <i class="fas fa-exclamation-triangle"></i>
@@ -1134,9 +1137,10 @@ require __DIR__ . '/admin_header.php';
                     Выберите ноду для управления образами.
                 </div>
             <?php elseif ($image_type === 'cloud'): ?>
-                <section class="card cloud-images">
+                <section class="card cloud-images aw-record-surface" data-record-list>
                     <div class="cloud-toolbar">
-                        <h3><i class="fas fa-cloud"></i> Cloud-образы QEMU</h3>
+                        <h2>Cloud-образы QEMU</h2>
+                        <input type="search" data-record-search aria-label="Поиск по группам Cloud-образов" placeholder="Группа или ключ">
                         <a class="btn-update" href="?node_id=<?= (int)$current_node_id ?>&amp;type=cloud">Обновить из Import</a>
                     </div>
                     <?php if (!$cloudStores): ?>
@@ -1165,9 +1169,9 @@ require __DIR__ . '/admin_header.php';
                         $published = $enabled && (!$requiresPublication || $source !== '') && array_filter($files, static fn($file) =>
                             $source === '' || str_starts_with($file['volid'], $source . ':'));
                         ?>
-                        <details class="cloud-image-entry" <?= !empty($setting['pending_storage']) || !empty($setting['import_error']) ? 'open' : '' ?>>
+                        <details class="cloud-image-entry" data-record-row <?= !empty($setting['pending_storage']) || !empty($setting['import_error']) ? 'open' : '' ?>>
                             <summary><strong><?= htmlspecialchars($label === '' ? $cloud['label'] : $label) ?></strong>
-                                <small><?= $published ? 'В каталоге заказов' : 'Скрыт или отсутствует' ?></small>
+                                <small class="aw-pill <?= $published ? 'ok' : '' ?>"><?= $published ? 'В каталоге заказов' : 'Скрыт или отсутствует' ?></small>
                             </summary>
                             <p><?= htmlspecialchars($cloud['label']) ?> · ключ <code><?= htmlspecialchars($key) ?></code> · пользователь <code><?= htmlspecialchars($cloud['user']) ?></code>
                                 <?php if ($source !== ''): ?> · источник <code><?= htmlspecialchars($source) ?></code><?php endif ?>
@@ -1292,10 +1296,11 @@ require __DIR__ . '/admin_header.php';
                             <?php endif ?>
                         </details>
                     <?php endforeach ?>
+                    <p class="aw-empty" data-record-empty hidden>Нет групп по этому запросу.</p>
                 </section>
             <?php elseif ($is_templates_section): ?>
                 <!-- Секция шаблонов из репозитория -->
-                <div class="card" style="grid-column: span 2;">
+                <div class="card aw-record-surface">
                     <h3>
                         <i class="fas fa-cloud-download-alt"></i> Шаблоны из репозитория Proxmox
                         <button class="btn-update" onclick="updateTemplatesList()">
@@ -1330,7 +1335,7 @@ require __DIR__ . '/admin_header.php';
                                 </button>
                             </div>
                         <?php else: ?>
-                            <div class="table-responsive">
+                            <div class="table-responsive" tabindex="0" role="region" aria-label="Таблица образов">
                                 <table class="images-table">
                                     <thead>
                                         <tr>
@@ -1420,8 +1425,68 @@ require __DIR__ . '/admin_header.php';
             <?php else: ?>
                 <!-- Существующий код для ISO и LXC -->
                 <div class="two-column-layout">
-                    <!-- Левая колонка: Загрузка образа -->
-                    <div class="card">
+                    <!-- Список образов -->
+                    <div class="card aw-record-surface">
+                        <h3><i class="fas fa-list"></i> Доступные <?= $image_type === 'iso' ? 'ISO образы' : 'шаблоны LXC' ?></h3>
+
+                        <?php if (empty($images)): ?>
+                            <div class="no-data">
+                                <i class="fas fa-folder-open"></i>
+                                Нет <?= $image_type === 'iso' ? 'ISO образов' : 'шаблонов LXC' ?>
+                            </div>
+                        <?php else: ?>
+                            <?php if (empty($image_delete_permissions)): ?>
+                                <div class="notification notification-warning">Текущий токен позволяет загружать образы. Удаление требует права Datastore.Allocate, которое также разрешает менять настройки хранилища. Для удаления используйте интерфейс Proxmox.</div>
+                            <?php endif; ?>
+                            <div class="table-responsive" tabindex="0" role="region" aria-label="Таблица образов">
+                                <table class="images-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Имя файла</th>
+                                            <th>Хранилище</th>
+                                            <th>Размер</th>
+                                            <th>Действия</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($images as $image):
+                                            // Безопасное получение данных
+                                            $image_name = $image['name'] ?? (isset($image['volid']) ? basename($image['volid']) : 'Unknown');
+                                            $storage = $image['storage'] ?? 'N/A';
+                                            $size = $image['size'] ?? 0;
+                                            $volid = $image['volid'] ?? '';
+                                        ?>
+                                            <tr>
+                                                <td>
+                                                    <div class="image-name"><?= htmlspecialchars($image_name) ?></div>
+                                                </td>
+                                                <td>
+                                                    <span class="image-storage"><?= htmlspecialchars($storage) ?></span>
+                                                </td>
+                                                <td>
+                                                    <span class="image-size">
+                                                        <?= htmlspecialchars(is_numeric($size) ? formatBytess((float)$size) : (string)$size, ENT_QUOTES) ?>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($volid) && (!empty($image_delete_permissions[$storage]) || !empty($image_delete_permissions['*']))): ?>
+                                                        <button class="btn-delete"
+                                                                onclick="confirmDelete(<?= htmlspecialchars(json_encode($volid), ENT_QUOTES) ?>)">
+                                                            <i class="fas fa-trash"></i> Удалить
+                                                        </button>
+                                                    <?php else: ?>
+                                                        <span class="text-muted" title="Для удаления Proxmox требует Datastore.Allocate на хранилище">Удаление недоступно токену</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <!-- Загрузка образа -->
+                    <div class="card aw-record-surface aw-image-upload">
                         <h3><i class="fas fa-upload"></i> Загрузить <?= $image_type === 'iso' ? 'ISO образ' : 'шаблон LXC' ?></h3>
 
                         <form method="POST" enctype="multipart/form-data" class="upload-form" id="upload-form">
@@ -1481,67 +1546,6 @@ require __DIR__ . '/admin_header.php';
                                 <i class="fas fa-upload"></i> Загрузить
                             </button>
                         </form>
-                    </div>
-
-                    <!-- Правая колонка: Список образов -->
-                    <div class="card">
-                        <h3><i class="fas fa-list"></i> Доступные <?= $image_type === 'iso' ? 'ISO образы' : 'шаблоны LXC' ?></h3>
-
-                        <?php if (empty($images)): ?>
-                            <div class="no-data">
-                                <i class="fas fa-folder-open"></i>
-                                Нет <?= $image_type === 'iso' ? 'ISO образов' : 'шаблонов LXC' ?>
-                            </div>
-                        <?php else: ?>
-                            <?php if (empty($image_delete_permissions)): ?>
-                                <div class="notification notification-warning">Текущий токен позволяет загружать образы. Удаление требует права Datastore.Allocate, которое также разрешает менять настройки хранилища. Для удаления используйте интерфейс Proxmox.</div>
-                            <?php endif; ?>
-                            <div class="table-responsive">
-                                <table class="images-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Имя файла</th>
-                                            <th>Хранилище</th>
-                                            <th>Размер</th>
-                                            <th>Действия</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($images as $image):
-                                            // Безопасное получение данных
-                                            $image_name = $image['name'] ?? (isset($image['volid']) ? basename($image['volid']) : 'Unknown');
-                                            $storage = $image['storage'] ?? 'N/A';
-                                            $size = $image['size'] ?? 0;
-                                            $volid = $image['volid'] ?? '';
-                                        ?>
-                                            <tr>
-                                                <td>
-                                                    <div class="image-name"><?= htmlspecialchars($image_name) ?></div>
-                                                </td>
-                                                <td>
-                                                    <span class="image-storage"><?= htmlspecialchars($storage) ?></span>
-                                                </td>
-                                                <td>
-                                                    <span class="image-size">
-                                                        <?= htmlspecialchars(is_numeric($size) ? formatBytess((float)$size) : (string)$size, ENT_QUOTES) ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <?php if (!empty($volid) && (!empty($image_delete_permissions[$storage]) || !empty($image_delete_permissions['*']))): ?>
-                                                        <button class="btn-delete"
-                                                                onclick="confirmDelete(<?= htmlspecialchars(json_encode($volid), ENT_QUOTES) ?>)">
-                                                            <i class="fas fa-trash"></i> Удалить
-                                                        </button>
-                                                    <?php else: ?>
-                                                        <span class="text-muted" title="Для удаления Proxmox требует Datastore.Allocate на хранилище">Удаление недоступно токену</span>
-                                                    <?php endif; ?>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endif; ?>
                     </div>
                 </div>
             <?php endif; ?>
