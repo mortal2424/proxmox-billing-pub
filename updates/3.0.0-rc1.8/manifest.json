@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.8",
+  "from": "3.0.0-Pre-release1.7",
+  "source_commit": "f70de87f2e3f8e02be16fc1360d5784917784ed4",
+  "changelog": "Компактные таблицы, фильтры и формы разделов «Пользователи», «Ноды», «Платежи» и «Тикеты».\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "aa0298e7b597940d5fbfa79b16e97db61da9b28974d749d171e9f33faa7f1d87",
+      "sha256": "0d30f549b57a7038b1adef94fdc230bedfd13534913256432c58f966f6c8f18f"
+    },
+    "admin/css/admin-records.css": {
+      "before": null,
+      "sha256": "cf389d96afbe55910215258b90aec3b32f3c13fbcabdb1159cbc3a484ee0b801"
+    },
+    "admin/js/admin-records.js": {
+      "before": null,
+      "sha256": "e1ca54aef3dfc2b9626c15bcd76e67293394a8dd105959f6157731ddb5460aa4"
+    },
+    "admin/nodes.php": {
+      "before": "0e9996e5b58e728c28aec511abd9f1217345e966b7944fa9de157c88e2adc4c6",
+      "sha256": "2bba09203717d585850ca48621b82ea58240516b765693d581eeab5c962b17d7"
+    },
+    "admin/payments.php": {
+      "before": "8ca8afc7c4a05a9eb8a965930a834e355807f46b08b98ea1d81726662d875411",
+      "sha256": "3303d51430f2d6af75a35d4ca53557e9164c3a94a5cb3a3894f550492141b03f"
+    },
+    "admin/ticket.php": {
+      "before": "449334aacb70222d89e7b7dc89f6f2e0f4483d5280971257c9ce53aac22b4b78",
+      "sha256": "d408eb2eb85b3ab5578b75aa7336f72e48255246f773a3fc8a334de249c1c8d8"
+    },
+    "admin/users.php": {
+      "before": "2f340860aaacb7c80cec3a6d8e065265a704f05c775aa690025f2ac2a45a6f28",
+      "sha256": "aa9a9fcbf1271c7bf71388ea83e10f28dbcc221f954b2a9aa41b624de2d6d93f"
+    },
+    "admin/views/record-metrics.php": {
+      "before": null,
+      "sha256": "3daea449e080bdc2cb4a864abde98f5cc4c1a0677f14fa40ad1acf1cc6cc8fee"
+    },
+    "includes/version.php": {
+      "before": "3e46cb64a382248042749ca2a6e90846c847302c3429f6fe8e3f8228cbd39de4",
+      "sha256": "a08cfee6b786a823d1ec9fcf4487a8c90013a105c74645127986ef475c67f78a"
+    }
+  }
+}
