@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.14",
+      "display_version": "3.0.0-Pre-release1.14",
+      "commit": "daddcdcf72c67f0e8795d72c19c975d0e2bab77c",
+      "sha256": "e0f61499247f328eebd86f71d1dfdd7130e81365382cdc242a3c5e40b0e18af3",
+      "summary": "Обновлены оставшиеся административные формы, таблицы и страницы."
+    },
+    {
       "version": "3.0.0-rc1.13",
       "display_version": "3.0.0-Pre-release1.13",
       "commit": "74e1a06ef162e19c323bb6e53dc324716ab9b01c",
