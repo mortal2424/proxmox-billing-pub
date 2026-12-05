@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.7",
+      "display_version": "3.0.0-Pre-release1.7",
+      "commit": "2c877df7c43adf743c03388e75d51a27a1cc5128",
+      "sha256": "7a58d9d8ed5d665e2e3766a21b0145bd1613e5980ee3318fd9a44a3f144e6dc4",
+      "summary": "Единая шапка, навигация и поиск по разделам админки."
+    },
+    {
       "version": "3.0.0-rc1.6",
       "display_version": "3.0.0-Pre-release1.6",
       "commit": "75d8727247ad57b827b1692c325930401b9a5b5e",
