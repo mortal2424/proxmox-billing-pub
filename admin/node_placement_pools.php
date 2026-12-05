@@ -37,6 +37,9 @@ try {
     $inventoryError = 'Инвентарь ноды загружен не полностью. Пулы можно редактировать и удалять.';
 }
 
+// A slow Proxmox response can outlive the database session used to load the node.
+$pdo = (new Database())->getConnection();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $kind = $_POST['kind'] ?? '';
@@ -103,16 +106,17 @@ foreach ($query->fetchAll() as $entry) {
     $pools[$entry['kind']][$entry['pool_name']][] = $entry['resource'];
     $labels[$entry['kind']][$entry['pool_name']] = $entry['display_name'];
 }
+$title = 'Пулы размещения | HomeVlad Cloud';
+require __DIR__ . '/admin_header.php';
 ?>
-<?php require __DIR__ . '/admin_header.php'; ?>
 <?php require __DIR__ . '/admin_sidebar.php'; ?>
 <main class="aw-main aw-service-page">
 <header class="aw-titlebar"><h1>Пулы размещения · <?= $escape($node['node_name']) ?></h1>
 <a class="aw-button" href="nodes.php">К списку нод</a></header>
 <p>Одинаковые коды пулов объединяют ресурсы нескольких нод в одной зоне.</p>
-<?php if ($inventoryError !== ''): ?><p role="status"><?= $escape($inventoryError) ?></p><?php endif ?>
-<?php if ($notice !== ''): ?><p role="status"><?= $escape($notice) ?></p><?php endif ?>
-<?php if ($error !== ''): ?><p role="alert"><?= $escape($error) ?></p><?php endif ?>
+<?php if ($inventoryError !== ''): ?><p class="aw-service-notice" role="status"><?= $escape($inventoryError) ?></p><?php endif ?>
+<?php if ($notice !== ''): ?><p class="aw-service-notice" role="status"><?= $escape($notice) ?></p><?php endif ?>
+<?php if ($error !== ''): ?><p class="aw-service-notice" role="alert"><?= $escape($error) ?></p><?php endif ?>
 <div class="aw-pool-grid">
 <?php foreach (['network' => 'Внешние сети', 'storage' => 'Хранилища'] as $kind => $label): ?>
 <section class="aw-card">
@@ -120,7 +124,7 @@ foreach ($query->fetchAll() as $entry) {
 <?php if ($kind === 'storage'): ?>
 <p class="aw-service-inset aw-service-hint">Для пула отметьте несколько хранилищ одного класса. Панель выбирает подходящее хранилище по запасу свободного места после выделения диска. Все диски нового гостя создаются на выбранной ноде.</p>
 <?php endif; ?>
-<?php if (!$pools[$kind]): ?><p>Пулов пока нет.</p><?php endif ?>
+<?php if (!$pools[$kind]): ?><p class="aw-empty">Пулов пока нет.</p><?php endif ?>
 <div class="pool-list">
 <?php foreach ($pools[$kind] + ['' => []] as $name => $saved): ?>
 <?php

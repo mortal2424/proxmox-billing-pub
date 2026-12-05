@@ -63,7 +63,17 @@ require __DIR__ . '/admin_sidebar.php';
 <p>Файлов сайта: <?= count($plan['files']) ?> · База данных: <?= $plan['database'] ? 'есть' : 'нет' ?> · Защищённых файлов пропущено: <?= $plan['skipped'] ?></p>
 <p>Восстановление заменяет выбранные данные. Файлы, отсутствующие в архиве, сохраняются; таблицы базы заменяются полностью. Конфигурация, ключи, резервные копии и механизм восстановления сохраняются.</p>
 <p>Перед заменой автоматически сохраняется страховочная копия. При ошибке выполняется откат. На время операции панель будет недоступна. Перед восстановлением базы остановите фоновые задания и внешние записи в неё.</p>
-<details><summary>Какие файлы будут заменены</summary><ul><?php foreach ($plan['files'] as $file): ?><li><?= htmlspecialchars($file) ?></li><?php endforeach; ?></ul></details>
+<details class="aw-service-disclosure">
+<summary>Какие файлы будут заменены</summary>
+<?php if ($plan['files']): ?>
+<div class="aw-table-scroll" tabindex="0" role="region" aria-label="Файлы из архива">
+<table class="aw-table aw-service-table">
+<thead><tr><th scope="col">Путь в архиве</th></tr></thead>
+<tbody><?php foreach ($plan['files'] as $file): ?><tr><td><code><?= htmlspecialchars($file) ?></code></td></tr><?php endforeach; ?></tbody>
+</table>
+</div>
+<?php else: ?><p class="aw-empty">В архиве только база данных.</p><?php endif; ?>
+</details>
 </div></section>
 <aside class="aw-card"><header class="aw-card-head"><h2>Параметры восстановления</h2></header>
 <form method="post" autocomplete="off" class="aw-service-form">
