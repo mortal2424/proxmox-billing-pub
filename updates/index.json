@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.11",
+      "display_version": "3.0.0-Pre-release1.11",
+      "commit": "15a34af0a53264d4c9ccbfff86d166bd6c9274b9",
+      "sha256": "71da4e38976dbebeab334e32a4eb51e969ab729be91d4635ef458ac5cdcc064f",
+      "summary": "Загрузка Cloud-каталога при долгом ответе ноды и выравнивание форм резервного копирования."
+    },
+    {
       "version": "3.0.0-rc1.10",
       "display_version": "3.0.0-Pre-release1.10",
       "commit": "19ed1650e2ba2d5e6b3e5eecce7fa15250c9ab7f",
