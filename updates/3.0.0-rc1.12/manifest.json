@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.12",
+  "from": "3.0.0-Pre-release1.11",
+  "source_commit": "eb11177e759eebaabc509361ffd79e746ad934ca",
+  "changelog": "Обновлены таблицы и формы журналов, обновлений, лицензии и настроек VNC.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "a7f862d37bbca56efa9222e43cf46ba6171fcf9453e75999fbdd454846fc3f40",
+      "sha256": "23b10f2bcdd2732bbabf357d7f6c5516248e675600dc5c0aa24661a5c8b96719"
+    },
+    "admin/ajax/compress_logs.php": {
+      "before": "4a8fee665bbac958656ae4859378003ef5cd90bc1207a39b53fdabf759006267",
+      "sha256": "c05592bfca65e8d26f566576771325828e8906abd79ea2c7d54dcdd53e96d350"
+    },
+    "admin/ajax/delete_old_logs.php": {
+      "before": "af26ba12574c65ddbcddb7d509e628c4f0d91bf7895f074512db212246114e71",
+      "sha256": "5f2daf3f8203575375dbbb4e4f4d5f071b93dea2793e08b5bb7dc247d92c93d2"
+    },
+    "admin/console_settings.php": {
+      "before": "6c809a48f3e9cfba59798a5fe33a1553238d83bc3de172cade3d1aa49b3472f3",
+      "sha256": "5a8b24fa0bb7db325f8e77ff5436140a5c9eaa137b28e42f40b9fb1857a2b2c0"
+    },
+    "admin/css/admin-services.css": {
+      "before": null,
+      "sha256": "ecbadd87bb02b94d5ba57775b4083c96ddca3aad0baa5ff6e05964a719035c79"
+    },
+    "admin/license_status.php": {
+      "before": "a98d3a787b0ef22a6f1835926c5b15f5883a68e49f274e20f1cfd4cde00326ba",
+      "sha256": "fd4ce004c6c8d6275f9c7258694315540213fca907c12863e7b09e55a2b6b481"
+    },
+    "admin/logs.php": {
+      "before": "6cc8969fd34929d49e7ffeda236cf1539c674eb2d693f86e4200659bc8c2366e",
+      "sha256": "58de9cd4a28f07770ee6d818defa78d831578ed5bcecf429a5175b58aa3ffae2"
+    },
+    "admin/update.php": {
+      "before": "8eb9b6c9d1965d862184a4ec488d9800fe26939ac1f475000ce2a331ee5ceae7",
+      "sha256": "39a93ffb1356e8531ad3a9d43dc3584ef4996566fb7911dab5e512fecd7a9751"
+    },
+    "includes/version.php": {
+      "before": "6471a85446d3e7978d3dc905e1821e17bdf862fca12164167301b41cdd6130dc",
+      "sha256": "eed9562ab3415d7adc7f1101a96923d35c3cfc55cd25983fd59d02d4816bd792"
+    }
+  }
+}
