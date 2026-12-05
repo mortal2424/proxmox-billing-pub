@@ -758,7 +758,7 @@ require 'admin_header.php';
 <?php require 'admin_sidebar.php'; ?>
 
 <!-- Дашборд -->
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper aw-service-page">
     <!-- Шапка страницы -->
     <div class="dashboard-header">
         <div class="header-left">
@@ -784,16 +784,10 @@ require 'admin_header.php';
 
     <!-- Форма добавления ВМ -->
     <form method="POST" id="add-vms-form">
-        <div class="add-vm-container">
+        <div class="add-vm-container aw-card">
             <!-- Заголовок формы -->
-            <div class="add-vm-header">
+            <div class="add-vm-header aw-card-head">
                 <h3><i class="fas fa-server"></i> Доступные виртуальные машины</h3>
-            </div>
-
-            <!-- Информационная карточка -->
-            <div class="info-card">
-                <h4><i class="fas fa-info-circle"></i> Информация</h4>
-                <p>Выберите виртуальные машины из списка ниже. После добавления они будут отображаться в списке административных ВМ. Убедитесь, что ВМ существует на выбранной ноде Proxmox.</p>
             </div>
 
             <!-- Список нод -->
@@ -801,7 +795,7 @@ require 'admin_header.php';
                 <?php if (!empty($nodes)): ?>
                     <?php foreach ($nodes as $node): ?>
                     <div class="node-card">
-                        <div class="node-header" onclick="loadNodeVms(<?= $node['id'] ?>, this)">
+                        <button type="button" class="node-header" aria-expanded="false" aria-controls="node-vms-<?= (int)$node['id'] ?>" onclick="loadNodeVms(<?= (int)$node['id'] ?>, this)">
                             <h3>
                                 <i class="fas fa-server"></i>
                                 <?= htmlspecialchars($node['node_name']) ?>
@@ -811,7 +805,7 @@ require 'admin_header.php';
                                 <span class="status-badge status-active">Активна</span>
                                 <i class="fas fa-chevron-down"></i>
                             </div>
-                        </div>
+                        </button>
                         <div class="node-vms" id="node-vms-<?= $node['id'] ?>">
                             <div class="loading-spinner">
                                 <i class="fas fa-spinner fa-spin"></i> Загрузка данных...
@@ -883,6 +877,7 @@ async function loadNodeVms(nodeId, headerElement) {
     // Если уже открыто - закрываем
     if (container.classList.contains('show')) {
         container.classList.remove('show');
+        headerElement.setAttribute('aria-expanded', 'false');
         chevron.classList.remove('fa-rotate-180');
         return;
     }
@@ -890,6 +885,7 @@ async function loadNodeVms(nodeId, headerElement) {
     // Показываем спиннер
     container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</div>';
     container.classList.add('show');
+    headerElement.setAttribute('aria-expanded', 'true');
     chevron.classList.add('fa-rotate-180');
 
     try {
@@ -903,7 +899,7 @@ async function loadNodeVms(nodeId, headerElement) {
         const data = await response.json();
 
         if (data.error) {
-            container.innerHTML = `<div class="error-message">${data.error}</div>`;
+            container.innerHTML = `<div class="error-message">${escapeHtml(data.error)}</div>`;
             return;
         }
 
@@ -919,12 +915,12 @@ async function loadNodeVms(nodeId, headerElement) {
 
         // Создаем таблицу с ВМ
         let html = `
-            <div class="vm-table-container">
-                <table class="admin-table">
+            <div class="vm-table-container aw-table-scroll" tabindex="0" role="region" aria-label="Таблица доступных ВМ">
+                <table class="admin-table aw-table">
                     <thead>
                         <tr>
                             <th>
-                                <input type="checkbox" class="select-all-checkbox"
+                                <input type="checkbox" class="select-all-checkbox" aria-label="Выбрать все ВМ ноды"
                                     onclick="toggleSelectAll(${nodeId}, this)">
                             </th>
                             <th>VMID</th>
@@ -948,7 +944,7 @@ async function loadNodeVms(nodeId, headerElement) {
                 <tr>
                     <td>
                         <input type="checkbox" 
-                               name="selected_vms[]" 
+                               name="selected_vms[]" aria-label="Выбрать ВМ ${vm.vmid}"
                                value="${nodeId}-${vm.vmid}"
                                onchange="updateSubmitButton()">
                     </td>
@@ -996,7 +992,7 @@ async function loadNodeVms(nodeId, headerElement) {
 // Функция выделения всех ВМ в ноде
 function toggleSelectAll(nodeId, checkbox) {
     const container = document.getElementById(`node-vms-${nodeId}`);
-    const checkboxes = container.querySelectorAll('input[name="selected_vms[]"]');
+    const checkboxes = container.querySelectorAll('input[name="selected_vms[]" aria-label="Выбрать ВМ ${vm.vmid}"]');
 
     checkboxes.forEach(cb => {
         cb.checked = checkbox.checked;
@@ -1007,7 +1003,7 @@ function toggleSelectAll(nodeId, checkbox) {
 
 // Функция обновления состояния кнопки отправки
 function updateSubmitButton() {
-    const selectedVms = document.querySelectorAll('input[name="selected_vms[]"]:checked');
+    const selectedVms = document.querySelectorAll('input[name="selected_vms[]" aria-label="Выбрать ВМ ${vm.vmid}"]:checked');
     const submitBtn = document.getElementById('submit-btn');
 
     if (selectedVms.length > 0) {
@@ -1030,7 +1026,7 @@ function escapeHtml(unsafe) {
 
 // Обработка отправки формы
 document.getElementById('add-vms-form').addEventListener('submit', function(e) {
-    const selectedVms = document.querySelectorAll('input[name="selected_vms[]"]:checked');
+    const selectedVms = document.querySelectorAll('input[name="selected_vms[]" aria-label="Выбрать ВМ ${vm.vmid}"]:checked');
 
     if (selectedVms.length === 0) {
         e.preventDefault();

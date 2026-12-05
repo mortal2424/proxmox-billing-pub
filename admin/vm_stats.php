@@ -9,8 +9,8 @@ if (!isAdmin()) {
     exit;
 }
 
-$vmId = $_GET['vm_id'] ?? '';
-$nodeId = $_GET['node_id'] ?? '';
+$vmId = filter_input(INPUT_GET, 'vm_id', FILTER_VALIDATE_INT);
+$nodeId = filter_input(INPUT_GET, 'node_id', FILTER_VALIDATE_INT);
 $timeframe = $_GET['timeframe'] ?? 'hour';
 
 if (empty($vmId) || empty($nodeId)) {
@@ -62,81 +62,52 @@ $timeframes = [
 ];
 
 $title = "Статистика административной ВМ VMID: {$vmId} ({$vm['hostname']}) | HomeVlad Cloud";
+require __DIR__ . '/admin_header.php';
+require __DIR__ . '/admin_sidebar.php';
 ?>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?></title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
-    <link rel="icon" href="../img/cloud.png" type="image/png">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="/css/themes.css">
-    <style>
-        <?php include '../admin/css/admin_style.css'; ?>
-        <?php include '../css/metrics_style.css'; ?>
-    </style>
-    <script src="../js/theme.js" defer></script>
-</head>
-<body>
-    <?php include 'admin_header.php'; ?>
-
-    <div class="container">
-        <div class="admin-content">
-            <?php include 'admin_sidebar.php'; ?>
-
-            <main class="admin-main">
-                <div class="admin-header-container">
-                    <div class="admin-header-content">
-                        <h1 class="admin-title">
-                            <i class="fas fa-chart-line"></i> Статистика административной ВМ VMID: <?= $vmId ?> (<?= htmlspecialchars($vm['hostname']) ?>)
-                        </h1>
-                        <div class="timeframe-filter">
-                            <label for="timeframe">Период:</label>
-                            <select id="timeframe" onchange="updateTimeframe()">
-                                <?php foreach ($timeframes as $key => $value): ?>
-                                    <option value="<?= $key ?>" <?= $timeframe === $key ? 'selected' : '' ?>>
-                                        <?= $value ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<main class="aw-main aw-service-page">
+    <header class="aw-titlebar">
+        <div><h1><?= htmlspecialchars($vm['hostname']) ?></h1><small>Статистика ВМ · VMID <?= (int)$vmId ?></small></div>
+        <div class="aw-actions">
+            <label for="timeframe">Период</label>
+            <select id="timeframe" onchange="updateTimeframe()">
+                <?php foreach ($timeframes as $key => $value): ?>
+                    <option value="<?= $key ?>" <?= $timeframe === $key ? 'selected' : '' ?>><?= $value ?></option>
+                <?php endforeach; ?>
+            </select>
+            <a class="aw-button" href="vms.php">К списку ВМ</a>
+        </div>
+    </header>
                 <div class="progress-container">
                     <div class="progress-bar" id="loading-progress"></div>
                 </div>
 
                 <section class="section">
-                    <div class="metrics-grid">
-                        <div class="metric-card">
+                    <div class="metrics-grid aw-metric-grid">
+                        <div class="metric-card aw-card">
                             <div class="metric-chart">
                                 <canvas id="cpuChart"></canvas>
                             </div>
                         </div>
-                        <div class="metric-card">
+                        <div class="metric-card aw-card">
                             <div class="metric-chart">
                                 <canvas id="memoryChart"></canvas>
                             </div>
                         </div>
-                        <div class="metric-card">
+                        <div class="metric-card aw-card">
                             <div class="metric-chart">
                                 <canvas id="networkChart"></canvas>
                             </div>
                         </div>
-                        <div class="metric-card">
+                        <div class="metric-card aw-card">
                             <div class="metric-chart">
                                 <canvas id="diskChart"></canvas>
                             </div>
                         </div>
                     </div>
                 </section>
-            </main>
-        </div>
-    </div>
+</main>
 
     <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -181,12 +152,11 @@ $title = "Статистика административной ВМ VMID: {$vmI
                 updateProgress(100);
                 
                 const metricsGrid = document.querySelector('.metrics-grid');
-                metricsGrid.innerHTML = `
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        ${error.message}
-                    </div>
-                `;
+                const alert = document.createElement('p');
+                alert.className = 'aw-service-notice';
+                alert.setAttribute('role', 'alert');
+                alert.textContent = error.message;
+                metricsGrid.replaceChildren(alert);
                 
                 setTimeout(() => {
                     document.querySelector('.progress-container').style.opacity = '0';
@@ -490,5 +460,4 @@ $title = "Статистика административной ВМ VMID: {$vmI
         loadStats();
     });
     </script>
-</body>
-</html>
+<?php require __DIR__ . '/admin_footer.php'; ?>

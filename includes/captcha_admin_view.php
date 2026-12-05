@@ -32,31 +32,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Защита входа</title>
-<style>
-body{display:flex;flex-direction:column;min-height:100vh;margin:0;font:14px/1.45 system-ui;background:#f2f6fc;color:#172842}
-main{width:min(calc(100% - 2rem),44rem);box-sizing:border-box;margin:clamp(1rem,4vh,2rem) auto;padding:1.15rem;background:#fff;border:1px solid #cbd5e1;border-radius:12px}
-h1{font-size:1.4rem;margin:.45rem 0 .25rem}p{margin:.25rem 0 .8rem}a{color:#2458ac}
-.captcha-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.6rem 0 .2rem}
-.captcha-fields input{display:block;width:100%;box-sizing:border-box;margin-top:.2rem;padding:.4rem .55rem;border:1px solid #8799b2;border-radius:6px;font:inherit}
-button{margin-top:.65rem;padding:.45rem .85rem;border:0;border-radius:6px;background:#2458ac;color:#fff;font:inherit;cursor:pointer}
-footer{width:100%;box-sizing:border-box;margin-top:auto;padding:.75rem clamp(1rem,4vw,2rem);border-top:1px solid #cbd5e1;background:#fff;color:#4b6077}
-@media(max-width:520px){.captcha-fields{grid-template-columns:minmax(0,1fr)}}
-</style>
-<main><a target="_top" href="<?= $e($backUrl) ?>">Настройки панели</a><h1>Защита входа</h1>
-<p>Cloudflare Turnstile для <?= $e($hostname) ?>. Вход с Google Authenticator проходит без капчи.</p>
-<?php if ($message): ?><p role="status"><?= $e($message) ?></p><?php endif ?>
-<form method="post">
+<link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
+<link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
+<link rel="stylesheet" href="/admin/css/admin-finish.css?v=1">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
+</head><body class="aw-login-settings">
+<main class="aw-service-page">
+<header class="aw-titlebar"><h1>Защита входа</h1><a class="aw-button" target="_top" href="<?= $e($backUrl) ?>">Настройки панели</a></header>
+<section class="aw-card">
+<header class="aw-card-head"><h2>Cloudflare Turnstile</h2></header>
+<p class="aw-service-inset aw-service-hint"><?= $e($hostname) ?> · Вход с Google Authenticator проходит без капчи.</p>
+<?php if ($message): ?><p class="aw-service-notice" role="status"><?= $e($message) ?></p><?php endif ?>
+<form method="post" class="aw-service-form">
 <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
 <?php if (isset($_SESSION["node_csrf"])): ?><input type="hidden" name="node_csrf" value="<?= $e($_SESSION["node_csrf"]) ?>"><?php endif ?>
 <label><input type="checkbox" name="enabled" <?= $settings['enabled'] ? 'checked' : '' ?>> Включить капчу</label>
-<div class="captcha-fields">
+<div class="aw-service-fields">
 <label>Site key <input name="site_key" maxlength="128" value="<?= $e($settings['site_key']) ?>" autocomplete="off"></label>
 <label>Secret key <input type="password" name="secret" maxlength="128" autocomplete="new-password"></label>
 </div>
 <?php if ($settings['secret_box']): ?><small>Секрет сохранён. Оставьте поле пустым, чтобы его сохранить.</small><?php endif ?>
-<div><button>Сохранить</button></div>
-</form></main>
-<footer><?= $e($hostname) ?></footer>
-</html>
+<div><button type="submit" class="aw-primary">Сохранить</button></div>
+</form></section></main>
+</body></html>

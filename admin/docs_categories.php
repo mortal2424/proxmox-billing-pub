@@ -527,7 +527,7 @@ require 'admin_header.php';
 
 <?php require 'admin_sidebar.php'; ?>
 
-<div class="categories-wrapper">
+<div class="categories-wrapper aw-service-page">
     <div class="categories-header">
         <h1>
             <i class="fas fa-folder"></i>
@@ -549,76 +549,47 @@ require 'admin_header.php';
             <a href="/admin/docs_categories.php?action=create" class="btn btn-primary">
                 <i class="fas fa-plus"></i> Новая категория
             </a>
-            <a href="/admin/docs_editor.php" class="btn btn-secondary">
+            <a href="/admin/docs_editor.php?action=list" class="btn btn-secondary">
                 <i class="fas fa-file-alt"></i> Управление статьями
             </a>
         </div>
         
-        <div class="categories-list">
-            <?php if (empty($categories)): ?>
-                <div class="empty-categories">
-                    <i class="fas fa-folder-open"></i>
-                    <h3>Категорий пока нет</h3>
-                    <p>Создайте первую категорию для организации документации</p>
+        <section class="aw-card" data-record-list>
+            <header class="aw-card-head"><h2>Категории</h2>
+                <input type="search" data-record-search placeholder="Название или URL" aria-label="Поиск категорий">
+            </header>
+            <?php if (!$categories): ?><p class="aw-empty">Категорий пока нет.</p><?php else: ?>
+                <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица категорий документации">
+                    <table class="aw-table">
+                        <thead><tr><th>Название</th><th>Статьи</th><th>Просмотры</th><th>Статус</th><th>Действия</th></tr></thead>
+                        <tbody>
+                        <?php $statsById = array_column($stats, null, 'id');
+                        foreach ($categories as $category):
+                            $id = (int)$category['id'];
+                            $stat = $statsById[$id] ?? ['doc_count'=>0, 'total_views'=>0];
+                        ?>
+                            <tr data-record-row>
+                                <th scope="row"><div class="aw-category-name" style="--category-depth: <?= min(6, (int)$category['level']) ?>">
+                                    <strong><?= htmlspecialchars($category['name']) ?></strong>
+                                    <small><?= htmlspecialchars($category['slug']) ?><?= empty($category['description']) ? '' : ' · ' . htmlspecialchars($category['description']) ?></small>
+                                </div></th>
+                                <td><?= (int)$stat['doc_count'] ?></td><td><?= number_format((int)$stat['total_views']) ?></td>
+                                <td><span class="aw-pill <?= $category['is_active'] ? 'ok' : '' ?>"><?= $category['is_active'] ? 'Видна' : 'Скрыта' ?></span></td>
+                                <td><div class="aw-actions">
+                                    <a class="aw-button" href="/docs/docs.php?action=list&amp;category=<?= urlencode($category['slug']) ?>" aria-label="Просмотреть категорию" title="Просмотреть"><i class="fas fa-eye" aria-hidden="true"></i></a>
+                                    <a class="aw-button" href="/admin/docs_categories.php?action=edit&amp;id=<?= $id ?>" aria-label="Редактировать категорию" title="Редактировать"><i class="fas fa-edit" aria-hidden="true"></i></a>
+                                    <a class="aw-button" href="/admin/docs_editor.php?action=create&amp;category=<?= $id ?>" aria-label="Добавить статью" title="Добавить статью"><i class="fas fa-plus" aria-hidden="true"></i></a>
+                                    <button type="button" class="aw-danger-button" data-category-id="<?= $id ?>" data-category-name="<?= htmlspecialchars($category['name'], ENT_QUOTES) ?>" aria-label="Удалить категорию" title="Удалить"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                </div></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
                 </div>
-            <?php else: ?>
-                <?php foreach ($categories as $category): 
-                    $stat = array_filter($stats, fn($s) => $s['id'] == $category['id']);
-                    $stat = $stat ? reset($stat) : ['doc_count' => 0, 'total_views' => 0];
-                ?>
-                    <div class="category-item" style="padding-left: <?= 20 + ($category['level'] * 20) ?>px;">
-                        <div class="category-icon" style="background: <?= $category['color'] ?>;">
-                            <i class="fas <?= $category['icon'] ?>"></i>
-                        </div>
-                        
-                        <div class="category-info">
-                            <h3 class="category-name">
-                                <?= htmlspecialchars($category['name']) ?>
-                                <?php if (!$category['is_active']): ?>
-                                    <span style="color: var(--db-danger); font-size: 12px;"> (скрыта)</span>
-                                <?php endif; ?>
-                            </h3>
-                            <?php if ($category['description']): ?>
-                                <p class="category-description"><?= htmlspecialchars($category['description']) ?></p>
-                            <?php endif; ?>
-                            <div class="category-slug">/docs/docs.php?action=list&category=<?= $category['slug'] ?></div>
-                        </div>
-                        
-                        <div class="category-stats">
-                            <div class="category-stat">
-                                <span class="category-stat-value"><?= $stat['doc_count'] ?></span>
-                                <span class="category-stat-label">статей</span>
-                            </div>
-                            <div class="category-stat">
-                                <span class="category-stat-value"><?= number_format($stat['total_views']) ?></span>
-                                <span class="category-stat-label">просмотров</span>
-                            </div>
-                        </div>
-                        
-                        <div class="category-actions">
-                            <a href="/docs/docs.php?action=list&category=<?= $category['slug'] ?>" 
-                               class="category-action-btn" title="Просмотреть">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                            <a href="/admin/docs_categories.php?action=edit&id=<?= $category['id'] ?>" 
-                               class="category-action-btn" title="Редактировать">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="/admin/docs_editor.php?action=create&category=<?= $category['id'] ?>" 
-                               class="category-action-btn" title="Добавить статью">
-                                <i class="fas fa-plus"></i>
-                            </a>
-                            <a href="#" 
-                               onclick="deleteCategory(<?= $category['id'] ?>, '<?= htmlspecialchars($category['name']) ?>')"
-                               class="category-action-btn category-action-btn-danger" title="Удалить">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
+                <p class="aw-empty" data-record-empty hidden>Нет категорий по этому запросу.</p>
             <?php endif; ?>
-        </div>
-        
+        </section>
+
     <?php else: ?>
         <!-- Форма создания/редактирования категории -->
         <?php
@@ -642,7 +613,7 @@ require 'admin_header.php';
             }
         ?>
         
-        <form method="POST" class="category-form">
+        <form method="POST" class="category-form aw-card aw-service-form">
         <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
             <div class="form-grid">
                 <div class="form-group">
@@ -752,6 +723,10 @@ function updateColorPreview(color) {
 }
 
 // Удаление категории
+document.querySelectorAll('[data-category-id]').forEach(button => {
+    button.addEventListener('click', () => deleteCategory(button.dataset.categoryId, button.dataset.categoryName));
+});
+
 function deleteCategory(id, name) {
     if (confirm(`Вы уверены, что хотите удалить категорию "${name}"? Все статьи в этой категории будут перемещены в категорию "Без категории".`)) {
         fetch('/admin/ajax/delete_category.php', {

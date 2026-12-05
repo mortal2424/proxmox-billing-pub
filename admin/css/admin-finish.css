@@ -1,0 +1,409 @@
+.aw-finish-page :is(.dashboard-wrapper, .categories-wrapper, .editor-wrapper, .monitoring-wrapper) {
+    max-width: none;
+    padding: 14px 17px 24px;
+}
+
+.aw-finish-page :is(.dashboard-header, .categories-header, .editor-header, .monitoring-header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 0;
+    margin: 0 0 12px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.aw-finish-page :is(.dashboard-header, .categories-header, .editor-header, .monitoring-header) h1 {
+    margin: 0;
+    color: var(--ink);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+
+.aw-finish-page :is(.dashboard-header, .categories-header, .editor-header, .monitoring-header) h1 > i {
+    display: none;
+}
+
+.aw-finish-page :is(.dashboard-header, .categories-header, .editor-header, .monitoring-header) p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.aw-finish-page .aw-service-page :is(.btn, .dashboard-action-btn, .monitoring-action-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 8px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    box-shadow: none;
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.aw-finish-page .aw-service-page :is(.btn-primary, .dashboard-action-btn-primary, .monitoring-action-btn-primary) {
+    color: white;
+    background: var(--button);
+    border-color: var(--button);
+}
+
+.aw-finish-page :is(.vms-table-container, .add-vm-container, .editor-form, .category-form, .legal-form-container, .monitoring-tabs) {
+    margin: 0 0 12px;
+    padding: 0;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.aw-finish-page :is(.vms-table, .monitoring-table, .vm-table-container .admin-table) {
+    display: table;
+    width: 100%;
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.aw-finish-page .aw-table thead { display: table-header-group; }
+.aw-finish-page .aw-table tbody { display: table-row-group; }
+.aw-finish-page .aw-table tr { display: table-row; background: transparent; box-shadow: none; }
+.aw-finish-page .aw-table tbody tr:hover { background: var(--soft); }
+.aw-finish-page .aw-table :is(th, td) {
+    display: table-cell;
+    padding: 7px 8px;
+    text-align: start;
+    vertical-align: middle;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+.aw-finish-page .aw-table td::before { content: none; }
+.aw-finish-page .aw-table thead th {
+    color: var(--muted);
+    background: var(--soft);
+    font-weight: 650;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+.aw-finish-page .aw-table tbody tr:last-child > * { border-bottom: 0; }
+
+.aw-finish-page .aw-service-page :is(.vm-actions, .categories-actions, .form-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    margin: 0;
+    border-color: var(--line);
+}
+
+.aw-finish-page .aw-service-page :is(.vm-status-badge, .status-badge, .vm-badge) {
+    box-shadow: none;
+    font-size: .76rem;
+    letter-spacing: 0;
+    text-transform: none;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.aw-finish-page :is(.status-active, .status-running, .vm-status-running) {
+    color: var(--ok);
+    background: var(--ok-bg);
+}
+.aw-finish-page :is(.status-inactive, .status-stopped, .vm-status-stopped) {
+    color: var(--muted);
+    background: var(--soft);
+}
+.aw-finish-page #statsModal .modal-content {
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: none;
+}
+
+.aw-finish-page .nodes-accordion {
+    padding: 0;
+    margin: 0;
+}
+
+.aw-finish-page .nodes-accordion .node-card {
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.aw-finish-page .nodes-accordion .node-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--surface);
+    color: var(--ink);
+    text-align: start;
+}
+.aw-finish-page .nodes-accordion .node-header:is(:hover,[aria-expanded=true]) {
+    background: var(--soft);
+}
+.aw-finish-page .nodes-accordion .node-header h3 {
+    color: var(--ink);
+    margin: 0;
+    font-size: .9rem;
+}
+.aw-finish-page .nodes-accordion .node-vms.show {
+    padding: 0;
+}
+.aw-finish-page .nodes-accordion .vm-table-container {
+    margin: 0;
+    background: var(--surface);
+}
+
+.aw-finish-page .aw-category-name {
+    padding-inline-start: calc(var(--category-depth, 0) * 14px);
+}
+.aw-finish-page .aw-category-name small {
+    display: block;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.aw-finish-page .category-form.aw-service-form {
+    padding: 10px 12px;
+}
+.aw-finish-page .aw-service-page :is(.form-group, .radio-group, .checkbox-group) {
+    margin-bottom: 8px;
+}
+.aw-finish-page .aw-service-page .form-label {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.aw-finish-page .editor-form {
+    border: 0;
+    background: none;
+}
+.aw-finish-page .editor-form .form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 28%);
+    align-items: start;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+}
+.aw-finish-page .editor-form :is(.form-main, .form-sidebar) {
+    min-width: 0;
+    padding: 0 12px 8px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: none;
+}
+.aw-finish-page .editor-form .aw-card-head {
+    margin: 0 -12px 9px;
+}
+.aw-finish-page .editor-form .editor-content {
+    min-height: 220px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+}
+.aw-finish-page .editor-form .editor-content img {
+    max-width: 100%;
+}
+.aw-finish-page .editor-form .form-actions {
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.aw-finish-page .legal-form.aw-stack {
+    padding: 0;
+    margin: 0;
+    gap: 8px;
+}
+.aw-finish-page .legal-form .form-section {
+    margin: 0;
+    padding: 0 12px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: none;
+}
+.aw-finish-page .legal-form .section-title {
+    padding: 9px 12px;
+    margin: 0 -12px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 1rem;
+}
+.aw-finish-page :is(.legal-form, .category-form) .form-grid {
+    gap: 8px 10px;
+}
+.aw-finish-page .legal-form .form-actions {
+    justify-content: flex-end;
+}
+
+.aw-finish-page :is(.monitoring-stats-grid, .tab-details-grid, .aw-metric-grid, .aw-pool-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 12px;
+}
+.aw-finish-page .aw-pool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aw-finish-page :is(.monitoring-stat-card, .metric-card) {
+    min-width: 0;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: none;
+}
+.aw-finish-page .monitoring-stat-card::before { content: none; }
+.aw-finish-page .monitoring-stat-card .monitoring-stat-icon {
+    width: 34px; height: 34px; border-radius: 7px;
+    color: var(--accent); background: var(--tint) !important; box-shadow: none;
+    font-size: .88rem;
+}
+.aw-finish-page .monitoring-stat-card .monitoring-stat-value {
+    color: var(--ink);
+    font-size: 1.17rem;
+}
+.aw-finish-page .monitoring-tabs .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px;
+    margin: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+.aw-finish-page .monitoring-tabs .nav-tabs .nav-link {
+    padding: 6px 8px;
+    margin: 0;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+.aw-finish-page .monitoring-tabs .nav-tabs .nav-link.active {
+    color: var(--accent);
+    background: var(--tint);
+    border-color: var(--accent);
+}
+.aw-finish-page .monitoring-tabs .tab-content {
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px;
+    border: 0;
+}
+.aw-finish-page .monitoring-table-container {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+.aw-finish-page .aw-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aw-finish-page .metric-chart {
+    height: clamp(185px, 31vh, 330px);
+}
+.aw-finish-page .progress-container {
+    height: 5px;
+    margin-bottom: 8px;
+    background: var(--soft);
+}
+.aw-finish-page #loading-progress {
+    height: 5px;
+    background: var(--button);
+}
+.aw-finish-page .pool-entry + .pool-entry {
+    border-top: 1px solid var(--line);
+}
+.aw-finish-page .pool-entry summary {
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+}
+.aw-finish-page .pool-entry summary small {
+    margin-inline-start: 7px;
+}
+.aw-finish-page .pool-entry[open] > summary {
+    background: var(--soft);
+}
+.aw-finish-page .pool-entry-create > summary {
+    color: var(--accent);
+    font-weight: 650;
+}
+.aw-finish-page .pool-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aw-finish-page .pool-card :is(fieldset, .pool-actions) {
+    grid-column: 1 / -1;
+}
+.aw-finish-page .pool-card fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+.aw-finish-page .pool-card fieldset label {
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+.aw-login-settings {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+}
+.aw-login-settings .aw-service-page {
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding: 14px 16px;
+}
+.aw-login-settings .aw-service-fields label {
+    display: grid;
+}
+.aw-login-settings .aw-service-form form {
+    margin: 0;
+}
+
+@media (max-width: 850px) {
+    .aw-finish-page .editor-form .form-grid,
+    .aw-finish-page .aw-pool-grid,
+    .aw-finish-page .aw-metric-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 530px) {
+    .aw-finish-page .pool-card { grid-template-columns: minmax(0, 1fr); }
+}

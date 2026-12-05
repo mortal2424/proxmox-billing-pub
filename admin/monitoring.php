@@ -1486,7 +1486,7 @@ require 'admin_header.php';
 <?php require 'admin_sidebar.php'; ?>
 
 <!-- Мониторинг -->
-<div class="monitoring-wrapper">
+<div class="monitoring-wrapper aw-service-page">
     <?php $infrastructureAdmin = true; require __DIR__ . '/../includes/infrastructure_status.php'; ?>
     <!-- Шапка мониторинга -->
     <div class="monitoring-header">
@@ -1507,7 +1507,7 @@ require 'admin_header.php';
     <!-- Основные метрики -->
     <div class="monitoring-stats-grid">
         <!-- Система -->
-        <div class="monitoring-stat-card monitoring-stat-card-system">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-system">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-server"></i>
@@ -1524,7 +1524,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Диск -->
-        <div class="monitoring-stat-card monitoring-stat-card-disk">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-disk">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-hdd"></i>
@@ -1546,7 +1546,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Память -->
-        <div class="monitoring-stat-card monitoring-stat-card-memory">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-memory">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-memory"></i>
@@ -1571,7 +1571,7 @@ require 'admin_header.php';
         </div>
 
         <!-- CPU -->
-        <div class="monitoring-stat-card monitoring-stat-card-cpu">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-cpu">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-microchip"></i>
@@ -1593,7 +1593,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Аптайм -->
-        <div class="monitoring-stat-card monitoring-stat-card-uptime">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-uptime">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-clock"></i>
@@ -1610,7 +1610,7 @@ require 'admin_header.php';
         </div>
 
         <!-- База данных -->
-        <div class="monitoring-stat-card monitoring-stat-card-database">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-database">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-database"></i>
@@ -1632,7 +1632,7 @@ require 'admin_header.php';
         </div>
 
         <!-- Пользователи -->
-        <div class="monitoring-stat-card monitoring-stat-card-users">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-users">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-users"></i>
@@ -1649,7 +1649,7 @@ require 'admin_header.php';
         </div>
 
         <!-- ВМ -->
-        <div class="monitoring-stat-card monitoring-stat-card-vms">
+        <div class="aw-card monitoring-stat-card monitoring-stat-card-vms">
             <div class="monitoring-stat-header">
                 <div class="monitoring-stat-icon">
                     <i class="fas fa-server"></i>
@@ -1667,7 +1667,7 @@ require 'admin_header.php';
     </div>
 
     <!-- Вкладки с детальной информацией -->
-    <div class="monitoring-tabs">
+    <div class="monitoring-tabs aw-card">
         <ul class="nav nav-tabs" id="monitoringTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
@@ -1716,7 +1716,7 @@ require 'admin_header.php';
             <div class="tab-pane fade show active" id="system" role="tabpanel">
                 <div class="tab-details-grid">
                     <!-- Системная информация -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-header">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-info-circle"></i>
@@ -1737,7 +1737,7 @@ require 'admin_header.php';
 
                     <!-- Диск -->
                     <?php if (!isset($server_stats['disk']['error'])): ?>
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-header">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-hdd"></i>
@@ -1764,7 +1764,7 @@ require 'admin_header.php';
 
                     <!-- Память -->
                     <?php if (!isset($server_stats['memory']['error'])): ?>
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-header">
                             <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                                 <i class="fas fa-memory"></i>
@@ -1791,7 +1791,7 @@ require 'admin_header.php';
 
                     <!-- CPU -->
                     <?php if (!isset($server_stats['cpu']['error'])): ?>
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-header">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-microchip"></i>
@@ -1820,8 +1820,8 @@ require 'admin_header.php';
 
             <!-- Вкладка База данных -->
             <div class="tab-pane fade" id="database" role="tabpanel">
-                <div class="monitoring-table-container">
-                    <table class="monitoring-table">
+                <div class="monitoring-table-container aw-table-scroll" tabindex="0" role="region" aria-label="Таблица базы данных">
+                    <table class="monitoring-table aw-table">
                         <thead>
                             <tr>
                                 <th>Таблица</th>
@@ -1887,7 +1887,7 @@ require 'admin_header.php';
                         </div>
                     <?php else: ?>
                         <!-- Всего пользователей -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-users"></i>
                             </div>
@@ -1898,7 +1898,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Активных -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                                 <i class="fas fa-user-check"></i>
                             </div>
@@ -1910,7 +1910,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Админов -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-user-shield"></i>
                             </div>
@@ -1921,7 +1921,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Верифицированных -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-check-circle"></i>
                             </div>
@@ -1933,7 +1933,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Баланс -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-wallet"></i>
                             </div>
@@ -1945,7 +1945,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Новые сегодня -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                                 <i class="fas fa-user-plus"></i>
                             </div>
@@ -1957,7 +1957,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Telegram -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fab fa-telegram"></i>
                             </div>
@@ -1981,7 +1981,7 @@ require 'admin_header.php';
                         </div>
                     <?php else: ?>
                         <!-- Всего ВМ -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-server"></i>
                             </div>
@@ -1993,7 +1993,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Админ ВМ -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-user-shield"></i>
                             </div>
@@ -2004,7 +2004,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- CPU -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                                 <i class="fas fa-microchip"></i>
                             </div>
@@ -2016,7 +2016,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- RAM -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                                 <i class="fas fa-memory"></i>
                             </div>
@@ -2028,7 +2028,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Disk -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-hdd"></i>
                             </div>
@@ -2052,7 +2052,7 @@ require 'admin_header.php';
                         </div>
                     <?php else: ?>
                         <!-- Всего платежей -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                                 <i class="fas fa-credit-card"></i>
                             </div>
@@ -2063,7 +2063,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Успешных -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-check-circle"></i>
                             </div>
@@ -2075,7 +2075,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Ожидающих -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-clock"></i>
                             </div>
@@ -2086,7 +2086,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Неудачных -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-danger);">
                                 <i class="fas fa-times-circle"></i>
                             </div>
@@ -2097,7 +2097,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Общая сумма -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-wallet"></i>
                             </div>
@@ -2108,7 +2108,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- За сегодня -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-calendar-day"></i>
                             </div>
@@ -2119,7 +2119,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- За неделю -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-calendar-week"></i>
                             </div>
@@ -2130,7 +2130,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- За месяц -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                                 <i class="fas fa-calendar-alt"></i>
                             </div>
@@ -2153,7 +2153,7 @@ require 'admin_header.php';
                         </div>
                     <?php else: ?>
                         <!-- Всего тикетов -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-danger);">
                                 <i class="fas fa-ticket-alt"></i>
                             </div>
@@ -2164,7 +2164,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Открытых -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-exclamation-circle"></i>
                             </div>
@@ -2175,7 +2175,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Ответов -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-reply"></i>
                             </div>
@@ -2187,7 +2187,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Вложений -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                                 <i class="fas fa-paperclip"></i>
                             </div>
@@ -2198,7 +2198,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- В работе -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-cogs"></i>
                             </div>
@@ -2209,7 +2209,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Закрытых -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-check-circle"></i>
                             </div>
@@ -2220,7 +2220,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Отвеченных -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-reply"></i>
                             </div>
@@ -2244,7 +2244,7 @@ require 'admin_header.php';
                         </div>
                     <?php else: ?>
                         <!-- Всего кластеров -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: #2196f3;">
                                 <i class="fas fa-network-wired"></i>
                             </div>
@@ -2256,7 +2256,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Ноды -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: #4caf50;">
                                 <i class="fas fa-server"></i>
                             </div>
@@ -2268,7 +2268,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Доступных нод -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-success);">
                                 <i class="fas fa-check-circle"></i>
                             </div>
@@ -2280,7 +2280,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Главных нод -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-info);">
                                 <i class="fas fa-crown"></i>
                             </div>
@@ -2291,7 +2291,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Статистика нод -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                                 <i class="fas fa-chart-bar"></i>
                             </div>
@@ -2303,7 +2303,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Проверки -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                                 <i class="fas fa-search"></i>
                             </div>
@@ -2315,7 +2315,7 @@ require 'admin_header.php';
                         </div>
 
                         <!-- Логи кластера -->
-                        <div class="monitoring-stat-card">
+                        <div class="aw-card monitoring-stat-card">
                             <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                                 <i class="fas fa-history"></i>
                             </div>
@@ -2332,7 +2332,7 @@ require 'admin_header.php';
             <div class="tab-pane fade" id="other" role="tabpanel">
                 <div class="tab-stats-grid">
                     <!-- Тарифы -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: #9c27b0;">
                             <i class="fas fa-list-alt"></i>
                         </div>
@@ -2344,7 +2344,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Транзакции -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-accent);">
                             <i class="fas fa-exchange-alt"></i>
                         </div>
@@ -2356,7 +2356,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Промоакции -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-warning);">
                             <i class="fas fa-percentage"></i>
                         </div>
@@ -2368,7 +2368,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Уведомления -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-info);">
                             <i class="fas fa-bell"></i>
                         </div>
@@ -2380,7 +2380,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Функции -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-success);">
                             <i class="fas fa-cogs"></i>
                         </div>
@@ -2392,7 +2392,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Telegram -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: #0088cc;">
                             <i class="fab fa-telegram"></i>
                         </div>
@@ -2404,7 +2404,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Обновления -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-purple);">
                             <i class="fas fa-sync-alt"></i>
                         </div>
@@ -2416,7 +2416,7 @@ require 'admin_header.php';
                     </div>
 
                     <!-- Сбросы паролей -->
-                    <div class="monitoring-stat-card">
+                    <div class="aw-card monitoring-stat-card">
                         <div class="monitoring-stat-icon" style="background: var(--db-danger);">
                             <i class="fas fa-key"></i>
                         </div>

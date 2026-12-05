@@ -17,6 +17,16 @@ $user_id = $_SESSION['user']['id'];
 $action = $_GET['action'] ?? 'create';
 $doc_id = $_GET['id'] ?? 0;
 $category_id = $_GET['category'] ?? null;
+if ($action === 'list' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $articles = $pdo->query('SELECT d.id, d.title, d.slug, d.status, c.name AS category FROM docs d
+        LEFT JOIN doc_categories c ON c.id = d.category_id ORDER BY d.id DESC')->fetchAll(PDO::FETCH_ASSOC);
+    $title = 'Статьи документации | HomeVlad Cloud';
+    require __DIR__ . '/admin_header.php';
+    require __DIR__ . '/admin_sidebar.php';
+    require __DIR__ . '/views/docs-list.php';
+    require __DIR__ . '/admin_footer.php';
+    return;
+}
 
 // Функция для генерации slug
 function generateSlug($string) {
@@ -667,7 +677,7 @@ require 'admin_header.php';
 
 <?php require 'admin_sidebar.php'; ?>
 
-<div class="editor-wrapper">
+<div class="editor-wrapper aw-service-page">
     <div class="editor-header">
         <h1>
             <i class="fas fa-<?= $action === 'edit' ? 'edit' : 'plus-circle' ?>"></i>
@@ -686,7 +696,7 @@ require 'admin_header.php';
     <form method="POST" class="editor-form" id="docForm">
         <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
         <div class="form-grid">
-            <div class="form-main">
+            <section class="form-main aw-card"><header class="aw-card-head"><h2>Содержание</h2></header>
                 <div class="form-group">
                     <label class="form-label required">Заголовок статьи</label>
                     <input type="text" name="title" class="form-input"
@@ -711,7 +721,7 @@ require 'admin_header.php';
 
                 <div class="form-group">
                     <label class="form-label required">Содержание статьи</label>
-                    <div id="contentEditor" class="editor-content" contenteditable="true">
+                    <div id="contentEditor" class="editor-content" contenteditable="true" role="textbox" aria-label="Содержание статьи" aria-multiline="true">
                         <?= $doc['content'] ?>
                     </div>
                     <textarea name="content" id="contentInput" style="display: none;" required><?= htmlspecialchars($doc['content']) ?></textarea>
@@ -723,9 +733,9 @@ require 'admin_header.php';
                     <textarea name="excerpt" class="form-textarea" rows="3"><?= htmlspecialchars($doc['excerpt']) ?></textarea>
                     <div class="char-counter" id="excerptCounter"><?= strlen($doc['excerpt']) ?> символов</div>
                 </div>
-            </div>
+            </section>
 
-            <div class="form-sidebar">
+            <aside class="form-sidebar aw-card"><header class="aw-card-head"><h2>Параметры публикации</h2></header>
                 <div class="form-group">
                     <label class="form-label required">Категория</label>
                     <select name="category_id" class="form-select" required>
@@ -804,11 +814,11 @@ require 'admin_header.php';
                     <textarea name="meta_description" class="form-textarea" rows="3"><?= htmlspecialchars($doc['meta_description']) ?></textarea>
                     <div class="char-counter" id="metaCounter"><?= strlen($doc['meta_description']) ?> символов (рекомендуется 150-160)</div>
                 </div>
-            </div>
+            </aside>
         </div>
 
         <div class="form-actions">
-            <a href="/docs/docs.php" class="btn btn-secondary">
+            <a href="/admin/docs_editor.php?action=list" class="btn btn-secondary">
                 <i class="fas fa-times"></i> Отмена
             </a>
 

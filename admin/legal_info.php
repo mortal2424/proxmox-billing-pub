@@ -448,7 +448,7 @@ require 'admin_header.php';
 <?php require 'admin_sidebar.php'; ?>
 
 <!-- Дашборд -->
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper aw-service-page">
     <!-- Шапка страницы -->
     <div class="dashboard-header">
         <div class="header-left">
@@ -487,9 +487,9 @@ require 'admin_header.php';
 
     <!-- Форма -->
     <div class="legal-form-container">
-        <form method="POST" class="legal-form">
+        <form method="POST" class="legal-form aw-stack">
             <!-- Основная информация -->
-            <div class="form-section">
+            <div class="form-section aw-card">
                 <h3 class="section-title">
                     <i class="fas fa-info-circle"></i> Основная информация
                 </h3>
@@ -526,7 +526,7 @@ require 'admin_header.php';
             </div>
 
             <!-- Банковские реквизиты -->
-            <div class="form-section">
+            <div class="form-section aw-card">
                 <h3 class="section-title">
                     <i class="fas fa-university"></i> Банковские реквизиты
                 </h3>
@@ -556,7 +556,7 @@ require 'admin_header.php';
             </div>
 
             <!-- Руководитель -->
-            <div class="form-section">
+            <div class="form-section aw-card">
                 <h3 class="section-title">
                     <i class="fas fa-user-tie"></i> Руководитель
                 </h3>
@@ -579,7 +579,7 @@ require 'admin_header.php';
             </div>
 
             <!-- Контактная информация -->
-            <div class="form-section">
+            <div class="form-section aw-card">
                 <h3 class="section-title">
                     <i class="fas fa-phone"></i> Контактная информация
                 </h3>

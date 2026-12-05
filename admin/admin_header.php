@@ -3,6 +3,10 @@ $title ??= 'Админ панель | HomeVlad Cloud';
 require_once __DIR__ . '/../includes/functions.php';
 $sharedAdminShell = true;
 $adminWorkspacePage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$finishingPage = in_array($adminWorkspacePage, [
+    'vms.php', 'vm_add.php', 'vm_stats.php', 'docs_categories.php', 'docs_editor.php',
+    'legal_info.php', 'monitoring.php', 'node_placement_pools.php', 'backup_restore.php',
+], true);
 $servicePage = in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php'], true);
 $maintenancePage = in_array($adminWorkspacePage, ['settings.php', 'image.php', 'quotas.php', 'backup.php'], true);
 $recordListPage = in_array($adminWorkspacePage, [
@@ -35,14 +39,17 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <?php if ($maintenancePage): ?>
         <link rel="stylesheet" href="/admin/css/admin-maintenance.css?v=2">
     <?php endif; ?>
-    <?php if ($servicePage): ?>
+    <?php if ($servicePage || $finishingPage): ?>
         <link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
     <?php endif; ?>
-    <?php if ($recordListPage || $maintenancePage || $adminWorkspacePage === 'logs.php'): ?>
+    <?php if ($finishingPage): ?>
+        <link rel="stylesheet" href="/admin/css/admin-finish.css?v=1">
+    <?php endif; ?>
+    <?php if ($recordListPage || $maintenancePage || $finishingPage || $adminWorkspacePage === 'logs.php'): ?>
         <script src="/admin/js/admin-records.js?v=1" defer></script>
     <?php endif; ?>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=3" defer></script>
 </head>
-<body class="admin-workspace-shell guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?>">
+<body class="admin-workspace-shell guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">
 <?php require __DIR__ . '/views/workspace-top.php'; ?>

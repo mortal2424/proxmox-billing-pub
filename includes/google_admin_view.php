@@ -67,32 +67,31 @@ try {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Вход через Google</title>
-<style>
-body{margin:0;background:#f2f6fc;color:#172842;font:14px/1.5 system-ui}
-main{max-width:42rem;margin:1.5rem auto;padding:1rem 1.25rem;background:#fff;border:1px solid #cbd5e1;border-radius:12px}
-h1{font-size:1.4rem;margin:.6rem 0}label{display:block;margin:.65rem 0}
-input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:.25rem;padding:.45rem;border:1px solid #8799b2;border-radius:6px;font:inherit}
-.google-result{padding:.55rem .7rem;border-radius:6px;background:#e4f5eb;color:#174f35}
-.google-result.is-error{background:#fce9e9;color:#802c36}
-button{padding:.5rem .85rem;background:#2458ac;color:#fff;border:0;border-radius:6px;font:inherit}
-</style>
+<link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
+<link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
+<link rel="stylesheet" href="/admin/css/admin-finish.css?v=1">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
 </head>
-<body><main>
-<a target="_top" href="<?= $escape($backUrl) ?>">Настройки панели</a>
-<h1>Вход через Google</h1>
+<body class="aw-login-settings"><main class="aw-service-page">
+<header class="aw-titlebar"><h1>Вход через Google</h1><a class="aw-button" target="_top" href="<?= $escape($backUrl) ?>">Настройки панели</a></header>
+<section class="aw-card">
+<header class="aw-card-head"><h2>Подключение Google OAuth</h2></header>
+<div class="aw-service-form">
 <label>Разрешённый URI перенаправления в Google Cloud Console
 <input readonly value="<?= $escape($googleCallback) ?>">
 </label>
-<?php if ($message !== ''): ?><p class="google-result<?= $failed ? ' is-error' : '' ?>" role="<?= $failed ? 'alert' : 'status' ?>"><?= $escape($message) ?></p><?php endif; ?>
-<form method="post" action="/admin/google_settings.php">
+<?php if ($message !== ''): ?><p class="aw-service-notice" role="<?= $failed ? 'alert' : 'status' ?>"><?= $escape($message) ?></p><?php endif; ?>
+<form method="post" action="/admin/google_settings.php" class="aw-service-form">
 <input type="hidden" name="csrf" value="<?= $escape($csrf) ?>">
 <?php if (isset($nodeCsrf)): ?><input type="hidden" name="node_csrf" value="<?= $escape($nodeCsrf) ?>"><?php endif; ?>
 <label><input type="checkbox" name="enabled" <?= ($submittedEnabled ?? $config['enabled']) ? 'checked' : '' ?>> Включить вход через Google</label>
+<div class="aw-service-fields">
 <label>Client ID <input name="client_id" maxlength="255" autocomplete="off" value="<?= $escape($submittedClient ?? $config['client_id']) ?>"></label>
 <label>Client Secret <input type="password" name="client_secret" maxlength="255" autocomplete="new-password"></label>
+</div>
 <?php if ($failed && $submittedClient !== null): ?><p>Перед повторной отправкой снова введите Client Secret, если вы его меняете.</p><?php endif ?>
 <?php if ($config['secret_box'] !== ''): ?><p>Секрет сохранён. При том же Client ID поле можно оставить пустым.</p><?php endif; ?>
-<button type="submit">Сохранить</button>
+<button type="submit" class="aw-primary">Сохранить</button>
 </form>
-</main></body>
+</div></section></main></body>
 </html>

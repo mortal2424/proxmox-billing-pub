@@ -53,28 +53,28 @@ $title = 'Восстановление резервной копии';
 require __DIR__ . '/admin_header.php';
 require __DIR__ . '/admin_sidebar.php';
 ?>
-<main style="margin-left:var(--sidebar-width,260px);padding:24px;max-width:1100px" class="restore-content">
-<style>@media(max-width:900px){.restore-content{margin-left:0!important}}.restore-content input,.restore-content select{width:100%;min-height:44px;margin:8px 0 18px}.restore-content label{display:block}.restore-content section{padding:24px;border:1px solid var(--border-color,#334155);border-radius:16px;margin:20px 0}</style>
-<a href="/admin/backup.php">← Резервные копии</a>
-<h1>Восстановление резервной копии</h1>
+<main class="aw-main aw-service-page">
+<header class="aw-titlebar"><h1>Восстановление резервной копии</h1>
+<a class="aw-button" href="/admin/backup.php">Резервные копии</a></header>
 <?php if ($error): ?><p role="alert" class="alert alert-danger"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <?php if ($plan): ?>
-<section><h2><?= htmlspecialchars($filename) ?></h2>
+<div class="aw-service-split"><section class="aw-card"><header class="aw-card-head"><h2><?= htmlspecialchars($filename) ?></h2></header><div class="aw-service-inset aw-stack">
 <p>Создана: <?= htmlspecialchars((string)($plan['meta']['created_at'] ?? 'неизвестно')) ?> · Версия панели: <?= htmlspecialchars((string)($plan['meta']['system_version'] ?? 'не указана')) ?></p>
 <p>Файлов сайта: <?= count($plan['files']) ?> · База данных: <?= $plan['database'] ? 'есть' : 'нет' ?> · Защищённых файлов пропущено: <?= $plan['skipped'] ?></p>
 <p>Восстановление заменяет выбранные данные. Файлы, отсутствующие в архиве, сохраняются; таблицы базы заменяются полностью. Конфигурация, ключи, резервные копии и механизм восстановления сохраняются.</p>
 <p>Перед заменой автоматически сохраняется страховочная копия. При ошибке выполняется откат. На время операции панель будет недоступна. Перед восстановлением базы остановите фоновые задания и внешние записи в неё.</p>
 <details><summary>Какие файлы будут заменены</summary><ul><?php foreach ($plan['files'] as $file): ?><li><?= htmlspecialchars($file) ?></li><?php endforeach; ?></ul></details>
-</section>
-<form method="post" autocomplete="off">
+</div></section>
+<aside class="aw-card"><header class="aw-card-head"><h2>Параметры восстановления</h2></header>
+<form method="post" autocomplete="off" class="aw-service-form">
 <input type="hidden" name="backup_file" value="<?= htmlspecialchars($filename) ?>">
 <input type="hidden" name="backup_csrf" value="<?= htmlspecialchars($_SESSION['backup_csrf']) ?>">
 <input type="hidden" name="preview_token" value="<?= htmlspecialchars($previewToken) ?>">
 <label>Компоненты<select name="restore_type"><?php if ($plan['database'] && $plan['files']): ?><option value="full">Файлы и база данных</option><?php endif; ?><?php if ($plan['database']): ?><option value="db">Только база данных</option><?php endif; ?><?php if ($plan['files']): ?><option value="files">Только файлы</option><?php endif; ?></select></label>
 <label>Пароль администратора<input type="password" name="confirm_password" required autocomplete="current-password"></label>
 <label>Введите ВОССТАНОВИТЬ<input name="confirmation" required pattern="ВОССТАНОВИТЬ"></label>
-<button type="submit" class="btn btn-danger">Восстановить выбранные данные</button>
-</form>
+<button type="submit" class="aw-danger-button">Восстановить выбранные данные</button>
+</form></aside></div>
 <?php endif; ?>
 </main>
 <?php require __DIR__ . '/admin_footer.php'; ?>

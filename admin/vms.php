@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$title = "Управление административными ВМ | HomeVlad Cloud";
+$title = "Административные ВМ | HomeVlad Cloud";
 require 'admin_header.php';
 ?>
 
@@ -950,12 +950,11 @@ require 'admin_header.php';
 <?php require 'admin_sidebar.php'; ?>
 
 <!-- Дашборд -->
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper aw-service-page">
     <!-- Шапка страницы -->
     <div class="dashboard-header">
         <div class="header-left">
-            <h1><i class="fas fa-server"></i> Управление административными ВМ</h1>
-            <p>Общее количество ВМ: <?= $totalVms ?> (<?= $runningVms ?> запущено, <?= $stoppedVms ?> остановлено)</p>
+            <h1><i class="fas fa-server"></i> Административные ВМ</h1>
         </div>
         <div class="dashboard-quick-actions">
             <a href="vm_add.php" class="dashboard-action-btn dashboard-action-btn-primary">
@@ -967,64 +966,18 @@ require 'admin_header.php';
         </div>
     </div>
 
-    <!-- Статистика ВМ -->
-    <div class="vms-stats">
-        <div class="vm-stat-card">
-            <div class="vm-stat-icon total">
-                <i class="fas fa-server"></i>
-            </div>
-            <div class="vm-stat-content">
-                <h4>Всего ВМ</h4>
-                <div class="vm-stat-value"><?= $totalVms ?></div>
-                <p class="vm-stat-subtext">Административные виртуальные машины</p>
-            </div>
-        </div>
-
-        <div class="vm-stat-card">
-            <div class="vm-stat-icon running">
-                <i class="fas fa-play-circle"></i>
-            </div>
-            <div class="vm-stat-content">
-                <h4>Запущено</h4>
-                <div class="vm-stat-value"><?= $runningVms ?></div>
-                <p class="vm-stat-subtext"><?= $totalVms > 0 ? round(($runningVms / $totalVms) * 100) : '0' ?>% от общего числа</p>
-            </div>
-        </div>
-
-        <div class="vm-stat-card">
-            <div class="vm-stat-icon stopped">
-                <i class="fas fa-stop-circle"></i>
-            </div>
-            <div class="vm-stat-content">
-                <h4>Остановлено</h4>
-                <div class="vm-stat-value"><?= $stoppedVms ?></div>
-                <p class="vm-stat-subtext"><?= $totalVms > 0 ? round(($stoppedVms / $totalVms) * 100) : '0' ?>% от общего числа</p>
-            </div>
-        </div>
-
-        <div class="vm-stat-card">
-            <div class="vm-stat-icon nodes">
-                <i class="fas fa-network-wired"></i>
-            </div>
-            <div class="vm-stat-content">
-                <h4>Нод Proxmox</h4>
-                <div class="vm-stat-value"><?= $totalNodes ?></div>
-                <p class="vm-stat-subtext">Серверов виртуализации</p>
-            </div>
-        </div>
-        <div class="vm-stat-card">
-            <div class="vm-stat-icon total"><i class="fas fa-microchip"></i></div>
-            <div class="vm-stat-content">
-                <h4>Ресурсы</h4>
-                <?php if ($resources === null): ?>
-                    <p class="vm-stat-subtext">Данные недоступны</p>
-                <?php else: ?>
-                    <div class="vm-stat-value"><?= (int)$resources['cpu'] ?> vCPU</div>
-                    <p class="vm-stat-subtext"><?= number_format((int)$resources['ram'] / 1024, 1, ',', ' ') ?> ГиБ RAM · <?= (int)$resources['disk'] ?> ГиБ дисков</p>
-                <?php endif ?>
-            </div>
-        </div>
-    </div>
+    <?php
+    $recordMetrics = [
+        ['Всего ВМ', $totalVms, 'server', ''],
+        ['Запущено', $runningVms, 'play-circle', 'ok'],
+        ['Остановлено', $stoppedVms, 'stop-circle', 'warning'],
+        ['Ноды Proxmox', $totalNodes, 'network-wired', ''],
+        ['vCPU', $resources === null ? '—' : (int)$resources['cpu'], 'microchip', ''],
+        ['RAM, ГиБ', $resources === null ? '—' : number_format((int)$resources['ram'] / 1024, 1, ',', ' '), 'memory', ''],
+        ['Диски, ГиБ', $resources === null ? '—' : (int)$resources['disk'], 'hard-drive', ''],
+    ];
+    require __DIR__ . '/views/record-metrics.php';
+    ?>
 
     <!-- Уведомления -->
     <?php if (isset($_SESSION['success'])): ?>
@@ -1042,21 +995,17 @@ require 'admin_header.php';
     <?php endif; ?>
 
     <!-- Таблица ВМ -->
-    <div class="vms-table-container">
+    <section class="vms-table-container aw-card" data-record-list>
         <!-- Заголовок таблицы -->
-        <div class="vms-table-header">
-            <div class="table-header-left">
-                <h3><i class="fas fa-list"></i> Список административных ВМ</h3>
-            </div>
-            <div class="table-search">
-                <input type="text" id="vmSearch" placeholder="Поиск ВМ..." onkeyup="searchVMs()">
-                <i class="fas fa-search"></i>
-            </div>
+        <div class="aw-card-head">
+            <h2>Виртуальные машины</h2>
+            <input type="search" data-record-search placeholder="Имя, VMID или нода" aria-label="Поиск административных ВМ">
         </div>
 
         <!-- Таблица -->
         <?php if (!empty($adminVms)): ?>
-            <table class="vms-table">
+            <div class="aw-table-scroll" tabindex="0" role="region" aria-label="Таблица административных ВМ">
+            <table class="vms-table aw-table">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -1074,7 +1023,7 @@ require 'admin_header.php';
                     <?php foreach ($adminVms as $vm):
                         $nodeName = safeQuery($pdo, "SELECT node_name FROM proxmox_nodes WHERE id = ?", [$vm['node_id']])->fetchColumn();
                     ?>
-                    <tr>
+                    <tr data-record-row>
                         <td class="vm-id">#<?= $vm['id'] ?></td>
                         <td class="vm-name"><?= htmlspecialchars($vm['hostname']) ?></td>
                         <td class="vm-id"><?= htmlspecialchars($vm['vm_id']) ?></td>
@@ -1139,16 +1088,22 @@ require 'admin_header.php';
                                 </form>
 
                                 <button class="vm-action-btn vm-action-stats"
-                                        title="Статистика"
+                                        title="Быстрые метрики" aria-label="Быстрые метрики"
                                         onclick="showVmStats(<?= $vm['vm_id'] ?>, <?= $vm['node_id'] ?>, '<?= htmlspecialchars($vm['hostname']) ?>')">
                                     <i class="fas fa-chart-line"></i>
                                 </button>
+                                <a class="vm-action-btn vm-action-stats"
+                                   href="vm_stats.php?vm_id=<?= (int)$vm['vm_id'] ?>&amp;node_id=<?= (int)$vm['node_id'] ?>"
+                                   aria-label="Открыть страницу метрик" title="Страница метрик">
+                                    <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                                </a>
                             </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
+            <p class="aw-empty" data-record-empty hidden>Нет ВМ по этому запросу.</p>
         <?php else: ?>
             <div class="table-empty-state">
                 <i class="fas fa-server"></i>
@@ -1156,7 +1111,7 @@ require 'admin_header.php';
                 <p>Добавьте виртуальные машины для управления</p>
             </div>
         <?php endif; ?>
-    </div>
+    </section>
 </div>
 
 <!-- Модальное окно для графиков -->
@@ -1665,37 +1620,6 @@ window.onclick = function(event) {
     const modal = document.getElementById('statsModal');
     if (event.target == modal) {
         closeModal();
-    }
-}
-
-// Поиск ВМ
-function searchVMs() {
-    const input = document.getElementById('vmSearch');
-    const filter = input.value.toLowerCase();
-    const table = document.querySelector('.vms-table tbody');
-    const rows = table.getElementsByTagName('tr');
-
-    for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const cells = row.getElementsByTagName('td');
-        let show = false;
-
-        for (let j = 0; j < cells.length; j++) {
-            const cell = cells[j];
-            if (cell) {
-                const textValue = cell.textContent || cell.innerText;
-                if (textValue.toLowerCase().indexOf(filter) > -1) {
-                    show = true;
-                    break;
-                }
-            }
-        }
-
-        if (show) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
     }
 }
 
