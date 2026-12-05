@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.11",
+  "from": "3.0.0-Pre-release1.10",
+  "source_commit": "31a96ac2544a6424e207c735108084eb2407b7b1",
+  "changelog": "Устранён обрыв страницы Cloud-образов при долгом ответе ноды. Выровнены формы резервного копирования.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "78422c473398a729f809c1fd7091d2ddb85824afb918b1d988b7289b4a88f838",
+      "sha256": "a7f862d37bbca56efa9222e43cf46ba6171fcf9453e75999fbdd454846fc3f40"
+    },
+    "admin/css/admin-maintenance.css": {
+      "before": "36159e99a40a6321f44fe4123462153f3780feb268c2b42d60f46aef422c97a0",
+      "sha256": "238833998225f9248cbeefc6748904ae89dfbacd9ca985ac3687d98abdb13f32"
+    },
+    "admin/image.php": {
+      "before": "831854749580652829a4fa7782b1e02e9f1ca4dbb8f22906d16cf0cc01351c96",
+      "sha256": "dd1ae843642cd6a2211f09f1c731a1bb87828c8e8f6f2fe97435d509cbe0cb9a"
+    },
+    "includes/version.php": {
+      "before": "ba382b48572352fc740ed8c86f3b3557e7c25c141ed78ba4048ea2603eca6601",
+      "sha256": "6471a85446d3e7978d3dc905e1821e17bdf862fca12164167301b41cdd6130dc"
+    }
+  }
+}
