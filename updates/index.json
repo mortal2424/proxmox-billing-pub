@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.8",
+      "display_version": "3.0.0-Pre-release1.8",
+      "commit": "2d37031aa2ddf8050cec2e7ed830884245044cef",
+      "sha256": "5ef8196ee7d1ba3f1abd5816b9717544d8ff56928732ad18bb7efa2a7b744854",
+      "summary": "Компактные таблицы, фильтры и формы пользователей, нод, платежей и тикетов."
+    },
+    {
       "version": "3.0.0-rc1.7",
       "display_version": "3.0.0-Pre-release1.7",
       "commit": "2c877df7c43adf743c03388e75d51a27a1cc5128",
