@@ -5,6 +5,7 @@
 //session_start();
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/backup_database.php';
+require_once __DIR__ . '/backup_paths.php';
 require_once __DIR__ . '/backup_activity.php';
 require_once __DIR__ . '/version.php';
 //require_once __DIR__ . '/auth.php';
@@ -226,7 +227,7 @@ function addRootFilesToZip($zip, $project_root, $exclude_patterns) {
     $root_files = scandir($project_root);
 
     foreach ($root_files as $file) {
-        if ($file === '.' || $file === '..') continue;
+        if ($file === '.' || $file === '..' || backupIsReleaseArtifact($file)) continue;
 
         $filepath = $project_root . '/' . $file;
         $relative_filepath = $file;

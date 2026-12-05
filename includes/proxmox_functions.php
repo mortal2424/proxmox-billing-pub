@@ -1333,7 +1333,7 @@ public function suspendVM($vmid, $reason = 'Недостаточно средс�
         }
     }
 
-    public function getSDNNetworks() {
+    public function getSDNNetworks(bool $strict = false) {
         try {
             // Получаем зоны SDN
             $command = "pvesh get /cluster/sdn/zones --output-format json";
@@ -1367,6 +1367,7 @@ public function suspendVM($vmid, $reason = 'Недостаточно средс�
 
             return $result;
         } catch (Exception $e) {
+            if ($strict) throw $e;
             // SDN может быть не настроен
             error_log("SDN not configured or error: " . $e->getMessage());
             return [];

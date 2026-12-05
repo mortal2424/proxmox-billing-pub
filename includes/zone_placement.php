@@ -28,13 +28,13 @@ function placementClient(array $node, PDO $pdo): ProxmoxAPI
         $node['node_name'], $node['id'], $pdo);
 }
 
-function appliedPlacementSdn(ProxmoxAPI $api, array $interfaces): array
+function appliedPlacementSdn(ProxmoxAPI $api, array $interfaces, bool $strict = false): array
 {
     $live = [];
     foreach ($interfaces as $interface) {
         if ((!empty($interface['active']) || ($interface['type'] ?? '') === 'vnet') && !empty($interface['iface'])) $live[$interface['iface']] = true;
     }
-    return array_values(array_filter($api->getSDNNetworks(), static fn(array $entry): bool =>
+    return array_values(array_filter($api->getSDNNetworks($strict), static fn(array $entry): bool =>
         isset($live[$entry['vnet'] ?? ''])
     ));
 }

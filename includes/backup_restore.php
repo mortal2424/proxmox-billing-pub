@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/backup_database.php';
+require_once __DIR__ . '/backup_paths.php';
 
 function backupRestorePath(string $path): bool
 {
@@ -11,13 +12,15 @@ function backupRestorePath(string $path): bool
 
 function backupRestoreProtected(string $path): bool
 {
+    if (backupIsReleaseArtifact($path)) return true;
     $parts = explode('/', strtolower($path));
     foreach ($parts as $part) {
         if (in_array($part, ['.git', '.docker-private', 'backups', 'logs', 'node_modules', 'vendor', 'cache', 'tmp'], true) ||
             str_starts_with($part, '.env') || preg_match('/(?:^config\.php$|\.(?:pem|key|cnf)$)/', $part)) return true;
     }
     return in_array(strtolower($path), ['includes/db.php', 'includes/maintenance.php', 'includes/backup_database.php',
-        'includes/backup_restore.php', 'admin/backup_restore.php', 'cronjobs/restore_recovery.php'], true);
+        'includes/backup_restore.php', 'includes/backup_paths.php', 'admin/backup_restore.php',
+        'cronjobs/restore_backup.php', 'cronjobs/restore_recovery.php'], true);
 }
 
 /** Inspect names before ever extracting data. No extractTo(): every destination is checked individually. */
@@ -35,7 +38,7 @@ function inspectBackupArchive(string $filename): array
         foreach (['comment', 'created_at', 'system_version'] as $field) {
             if (isset($meta[$field]) && !is_string($meta[$field])) throw new RuntimeException('Некорректные метаданные архива');
         }
-        $files = []; $seen = []; $total = 0; $skipped = 0; $database = false;
+        $files = []; $sizes = []; $seen = []; $total = 0; $skipped = 0; $database = false;
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $stat = $zip->statIndex($i); $name = $stat['name'];
             if (!backupRestorePath($name) || isset($seen[$name])) throw new RuntimeException('Недопустимые или повторяющиеся пути в архиве');
@@ -44,22 +47,34 @@ function inspectBackupArchive(string $filename): array
             if (!$zip->getExternalAttributesIndex($i, $opsys, $attributes)) throw new RuntimeException('Не удалось проверить атрибуты ZIP');
             $kind = ($attributes >> 16) & 0170000;
             if ($opsys === 3 && !in_array($kind, [0, 0100000, 0040000], true)) throw new RuntimeException('Ссылки и специальные файлы в архиве запрещены');
-            $total += $stat['size'];
-            if ($stat['size'] > 536870912 || $total > 2147483648 || !empty($stat['encryption_method'])) throw new RuntimeException('Превышен лимит размера архива или архив зашифрован');
+            if (!empty($stat['encryption_method'])) throw new RuntimeException('Зашифрованные ZIP-архивы не поддерживаются');
             if (str_ends_with($name, '/') || $name === 'backup_meta.json') continue;
             if ($name === 'database/database_dump.sql') {
                 if ($stat['size'] < 100) throw new RuntimeException('Дамп БД пуст или повреждён');
-                $database = true; continue;
+                $database = true;
+                $sizes[$name] = $stat['size'];
+                continue;
             }
             if (str_starts_with($name, 'database/')) throw new RuntimeException('Неизвестный файл в разделе базы данных');
             if (backupRestoreProtected($name) || (getenv('HOMEVLAD_IMMUTABLE_IMAGE') === '1' && !str_starts_with($name, 'uploads/'))) { $skipped++; continue; }
             // Uploaded data must never add a PHP executable to the uploads directory.
             if (str_starts_with(strtolower($name), 'uploads/') && preg_match('/\.(?:php\d*|phtml|phar|htaccess)$/i', $name)) throw new RuntimeException('Исполняемый файл в uploads запрещён');
             $files[] = $name;
+            $sizes[$name] = $stat['size'];
         }
         if (in_array($meta['type'], ['db', 'full'], true) && !$database) throw new RuntimeException('В архиве отсутствует дамп БД');
         if (in_array($meta['type'], ['files', 'full'], true) && !$files) throw new RuntimeException('В архиве отсутствуют файлы сайта');
-        return ['meta' => $meta, 'files' => $files, 'database' => $database, 'bytes' => $total, 'skipped' => $skipped];
+        foreach ($sizes as $size) {
+            if ($size < 0 || $size > 34359738368 - $total) {
+                throw new RuntimeException('Объём данных для восстановления превышает 32 ГиБ');
+            }
+            $total += $size;
+        }
+        $archiveBytes = filesize($filename);
+        if ($archiveBytes === false) throw new RuntimeException('Не удалось определить размер ZIP');
+        return ['meta' => $meta, 'files' => $files, 'database' => $database, 'bytes' => $total,
+            'archive_bytes' => $archiveBytes, 'sizes' => $sizes, 'skipped' => $skipped,
+            'requires_cli' => $archiveBytes > 536870912 || $total > 536870912];
     } finally { $zip->close(); }
 }
 
@@ -113,7 +128,23 @@ function rollbackBackupRestore(string $root, array $journal): void
     }
 }
 
-/** Restore only after explicit administrator confirmation. Never invoked by an updater or cron. */
+function backupRestoreRequiredSpace(string $root, array $plan, string $mode): int
+{
+    $needed = $plan['archive_bytes'] + 104857600;
+    $largestReplacement = 0;
+    if ($mode !== 'db') {
+        foreach ($plan['files'] as $path) {
+            $target = $root . '/' . $path;
+            $size = $plan['sizes'][$path];
+            $needed += $size + (is_file($target) && !is_link($target) ? (int)filesize($target) : 0);
+            $largestReplacement = max($largestReplacement, $size);
+        }
+    }
+    if ($mode !== 'files') $needed += 2 * ($plan['sizes']['database/database_dump.sql'] ?? 0);
+    return $needed + $largestReplacement;
+}
+
+/** Restore only after explicit confirmation. Never invoked by an updater or cron. */
 function performBackupRestore(string $root, string $archive, string $mode, string $expectedHash): array
 {
     if (!in_array($mode, ['db', 'files', 'full'], true)) throw new RuntimeException('Неизвестный режим восстановления');
@@ -125,17 +156,18 @@ function performBackupRestore(string $root, string $archive, string $mode, strin
     foreach ([$updates . '/installer.lock', $storage . '/recovery.json'] as $path) if (is_link($path)) throw new RuntimeException('Недопустимая ссылка в хранилище');
     $lock = fopen($updates . '/installer.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('Обновление или восстановление уже выполняется');
-    $journalPath = $storage . '/recovery.json'; $journal = null; $started = false;
+    $journalPath = $storage . '/recovery.json'; $journal = null; $started = false; $work = null;
     try {
         if (is_file($journalPath) || is_file($updates . '/recovery.json')) throw new RuntimeException('Есть незавершённая операция. Сначала выполните восстановление по журналу');
         $plan = inspectBackupArchive($archive);
-        if (!hash_equals($expectedHash, hash_file('sha256', $archive))) throw new RuntimeException('Архив изменился после предпросмотра');
+        if ($plan['requires_cli'] && PHP_SAPI !== 'cli') throw new RuntimeException('Большой архив восстанавливается через SSH');
+        if (!hash_equals($expectedHash, (string)hash_file('sha256', $archive))) throw new RuntimeException('Архив изменился после предпросмотра');
         $db = $mode !== 'files'; $files = $mode !== 'db' ? $plan['files'] : [];
         if (($db && !$plan['database']) || ($mode !== 'db' && !$files)) throw new RuntimeException('В архиве нет выбранного компонента');
-        if (disk_free_space($storage) < $plan['bytes'] * 3 + 104857600) throw new RuntimeException('Недостаточно свободного места для распаковки и страховочной копии');
+        if (disk_free_space($storage) < backupRestoreRequiredSpace($root, $plan, $mode)) throw new RuntimeException('Недостаточно свободного места для распаковки и страховочной копии');
         $work = $storage . '/' . bin2hex(random_bytes(16));
         if (!mkdir($work, 0700)) throw new RuntimeException('Не удалось подготовить восстановление');
-        if (!copy($archive, $work . '/source.zip') || !hash_equals($expectedHash, hash_file('sha256', $work . '/source.zip'))) throw new RuntimeException('Не удалось сохранить проверенную копию архива');
+        if (!copy($archive, $work . '/source.zip') || !hash_equals($expectedHash, (string)hash_file('sha256', $work . '/source.zip'))) throw new RuntimeException('Не удалось сохранить проверенную копию архива');
         chmod($work . '/source.zip', 0600);
         $zip = new ZipArchive();
         if ($zip->open($work . '/source.zip', ZipArchive::CHECKCONS) !== true) throw new RuntimeException('Архив недоступен');
@@ -150,10 +182,16 @@ function performBackupRestore(string $root, string $archive, string $mode, strin
                 $stage = $work . '/stage/' . $path;
                 if (!is_dir(dirname($stage)) && !mkdir(dirname($stage), 0700, true)) throw new RuntimeException('Не удалось создать каталог распаковки');
                 $input = $zip->getStream($path); $output = fopen($stage, 'xb');
-                if (!$input || !$output) throw new RuntimeException('Не удалось распаковать файл');
-                try { $copied = stream_copy_to_stream($input, $output); }
-                finally { fclose($input); fclose($output); }
                 $stat = $zip->statName($path);
+                try {
+                    if (!$input || !$output || !$stat || $stat['size'] !== $plan['sizes'][$path]) {
+                        throw new RuntimeException('Не удалось распаковать файл');
+                    }
+                    $copied = stream_copy_to_stream($input, $output, $stat['size'] + 1);
+                } finally {
+                    if ($input) fclose($input);
+                    if ($output) fclose($output);
+                }
                 if ($copied !== $stat['size'] || strtolower(hash_file('crc32b', $stage)) !== sprintf('%08x', $stat['crc'])) throw new RuntimeException('Нарушена целостность файла в архиве');
                 chmod($stage, 0600);
                 if ($path === 'database/database_dump.sql') continue;
@@ -173,7 +211,13 @@ function performBackupRestore(string $root, string $archive, string $mode, strin
                 }
             }
         } finally { $zip->close(); }
+        if (!unlink($work . '/source.zip')) throw new RuntimeException('Не удалось удалить временную копию ZIP');
         if ($db) backupDatabaseCommand('export', $work . '/database-before.sql');
+        $largestReplacement = 0;
+        foreach ($files as $path) $largestReplacement = max($largestReplacement, $plan['sizes'][$path]);
+        if (disk_free_space($storage) < $largestReplacement + 104857600) {
+            throw new RuntimeException('Недостаточно места для безопасной замены файлов');
+        }
         restoreWriteJson($work . '/plan.json', $journal);
         restoreWriteJson($journalPath, $journal); $started = true;
         if ($db) backupDatabaseCommand('import', $work . '/stage/database/database_dump.sql');
@@ -190,6 +234,15 @@ function performBackupRestore(string $root, string $archive, string $mode, strin
             } catch (Throwable $rollbackError) {
                 throw new RuntimeException('Восстановление прервано, автоматический откат не завершён. Сайт закрыт; используйте cronjobs/restore_recovery.php через SSH.', 0, $error);
             }
+        }
+        if (!$started && $work !== null && is_dir($work)) {
+            $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($work, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($entries as $entry) {
+                if ($entry->isDir() && !$entry->isLink()) @rmdir($entry->getPathname());
+                else @unlink($entry->getPathname());
+            }
+            @rmdir($work);
         }
         throw $error;
     } finally { flock($lock, LOCK_UN); fclose($lock); }

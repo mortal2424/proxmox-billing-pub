@@ -19,6 +19,7 @@ try {
     $plan = inspectBackupArchive($archive);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_string($_POST['backup_csrf'] ?? null) || !hash_equals($_SESSION['backup_csrf'], $_POST['backup_csrf'])) throw new RuntimeException('Сессия формы истекла');
+        if ($plan['requires_cli']) throw new RuntimeException('Большой архив восстанавливается через SSH');
         $preview = $_SESSION['restore_preview'] ?? [];
         if (!is_string($_POST['preview_token'] ?? null) || !hash_equals($preview['token'] ?? '', $_POST['preview_token']) ||
             ($preview['file'] ?? '') !== $filename || ($preview['expires'] ?? 0) < time()) throw new RuntimeException('Предпросмотр истёк. Откройте архив снова');
@@ -45,9 +46,15 @@ try {
     }
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 }
-if ($plan) {
-    $previewToken = bin2hex(random_bytes(24));
-    $_SESSION['restore_preview'] = ['token' => $previewToken, 'file' => $filename, 'sha256' => hash_file('sha256', $archive), 'expires' => time() + 900];
+if ($plan && !$plan['requires_cli']) {
+    $hash = hash_file('sha256', $archive);
+    if ($hash === false) {
+        $plan = null;
+        $error = 'Не удалось вычислить контрольную сумму ZIP';
+    } else {
+        $previewToken = bin2hex(random_bytes(24));
+        $_SESSION['restore_preview'] = ['token' => $previewToken, 'file' => $filename, 'sha256' => $hash, 'expires' => time() + 900];
+    }
 }
 $title = 'Восстановление резервной копии';
 require __DIR__ . '/admin_header.php';
@@ -61,6 +68,7 @@ require __DIR__ . '/admin_sidebar.php';
 <div class="aw-service-split"><section class="aw-card"><header class="aw-card-head"><h2><?= htmlspecialchars($filename) ?></h2></header><div class="aw-service-inset aw-stack">
 <p>Создана: <?= htmlspecialchars((string)($plan['meta']['created_at'] ?? 'неизвестно')) ?> · Версия панели: <?= htmlspecialchars((string)($plan['meta']['system_version'] ?? 'не указана')) ?></p>
 <p>Файлов сайта: <?= count($plan['files']) ?> · База данных: <?= $plan['database'] ? 'есть' : 'нет' ?> · Защищённых файлов пропущено: <?= $plan['skipped'] ?></p>
+<p>Размер ZIP: <?= number_format($plan['archive_bytes'] / 1048576, 1, ',', ' ') ?> МиБ · Данные к распаковке: <?= number_format($plan['bytes'] / 1048576, 1, ',', ' ') ?> МиБ</p>
 <p>Восстановление заменяет выбранные данные. Файлы, отсутствующие в архиве, сохраняются; таблицы базы заменяются полностью. Конфигурация, ключи, резервные копии и механизм восстановления сохраняются.</p>
 <p>Перед заменой автоматически сохраняется страховочная копия. При ошибке выполняется откат. На время операции панель будет недоступна. Перед восстановлением базы остановите фоновые задания и внешние записи в неё.</p>
 <details class="aw-service-disclosure">
@@ -76,6 +84,13 @@ require __DIR__ . '/admin_sidebar.php';
 </details>
 </div></section>
 <aside class="aw-card"><header class="aw-card-head"><h2>Параметры восстановления</h2></header>
+<?php if ($plan['requires_cli']): ?>
+<div class="aw-service-inset aw-stack">
+<p>Для большого архива используйте SSH. Команда проверки покажет доступные компоненты и необходимое место без восстановления.</p>
+<p><code>php cronjobs/restore_backup.php check <?= htmlspecialchars($filename) ?></code></p>
+<p>Для восстановления запустите <code>php cronjobs/restore_backup.php restore <?= htmlspecialchars($filename) ?> РЕЖИМ</code> и подтвердите операцию в терминале. Режимы: <code>db</code>, <code>files</code>, <code>full</code>.</p>
+</div>
+<?php else: ?>
 <form method="post" autocomplete="off" class="aw-service-form">
 <input type="hidden" name="backup_file" value="<?= htmlspecialchars($filename) ?>">
 <input type="hidden" name="backup_csrf" value="<?= htmlspecialchars($_SESSION['backup_csrf']) ?>">
@@ -84,7 +99,9 @@ require __DIR__ . '/admin_sidebar.php';
 <label>Пароль администратора<input type="password" name="confirm_password" required autocomplete="current-password"></label>
 <label>Введите ВОССТАНОВИТЬ<input name="confirmation" required pattern="ВОССТАНОВИТЬ"></label>
 <button type="submit" class="aw-danger-button">Восстановить выбранные данные</button>
-</form></aside></div>
+</form>
+<?php endif; ?>
+</aside></div>
 <?php endif; ?>
 </main>
 <?php require __DIR__ . '/admin_footer.php'; ?>

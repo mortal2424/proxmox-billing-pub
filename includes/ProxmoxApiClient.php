@@ -2,6 +2,8 @@
 require_once __DIR__ . '/node_credentials.php';
 require_once __DIR__ . '/proxmox_tls.php';
 
+final class ProxmoxConnectionException extends RuntimeException {}
+
 final class ProxmoxApiClient
 {
     private string $baseUrl;
@@ -164,7 +166,7 @@ final class ProxmoxApiClient
             'http' => $options, 'ssl' => $this->tls,
         ]), 0, 8388609);
         if ($body === false) {
-            throw new RuntimeException('Не удалось установить проверенное HTTPS-соединение с Proxmox');
+            throw new ProxmoxConnectionException('Не удалось установить проверенное HTTPS-соединение с Proxmox');
         }
         $status = 0;
         foreach ($http_response_header as $header) {

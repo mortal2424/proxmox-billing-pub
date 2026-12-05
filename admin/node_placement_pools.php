@@ -13,28 +13,49 @@ $node = $query->fetch();
 if (!$node) { http_response_code(404); exit('Нода не найдена'); }
 $escape = static fn($value) => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 $error = '';
-$inventoryError = '';
+$inventoryErrors = [];
 $submitted = null;
 $notice = $_SESSION['placement_pool_notice'][$id] ?? '';
 unset($_SESSION['placement_pool_notice'][$id]);
 $inventory = ['network'=>[], 'storage'=>[]];
+$api = null;
+$path = '/nodes/' . rawurlencode($node['node_name']);
+$interfaces = null;
 try {
     $api = placementClient($node, $pdo);
-    $path = '/nodes/' . rawurlencode($node['node_name']);
     $interfaces = $api->request('GET', $path . '/network', ['type'=>'any_bridge']);
+    if (!is_array($interfaces)) throw new RuntimeException('Некорректный список сетей');
     foreach ($interfaces as $entry) {
         if (in_array($entry['type'] ?? '', ['bridge','OVSBridge'], true)) $inventory['network'][] = $entry['iface'];
     }
-    foreach (appliedPlacementSdn($api, $interfaces) as $entry) {
-        if (strlen($entry['name']) <= 64) $inventory['network'][] = $entry['name'];
+} catch (Throwable $error) {
+    $inventoryErrors[] = 'Сетевые мосты: ' . $error->getMessage();
+    if ($api === null || $error instanceof ProxmoxConnectionException) {
+        $api = null;
+        $inventoryErrors[] = 'Хранилища и SDN недоступны без соединения с API.';
     }
-    foreach ($api->request('GET', $path . '/storage') as $entry) {
-        if (array_intersect(['images','rootdir'], explode(',', $entry['content'] ?? ''))) {
-            $inventory['storage'][] = $entry['storage'];
+}
+if ($api !== null && is_array($interfaces)) {
+    try {
+        foreach (appliedPlacementSdn($api, $interfaces, true) as $entry) {
+            if (strlen($entry['name']) <= 64) $inventory['network'][] = $entry['name'];
         }
+    } catch (Throwable $error) {
+        $inventoryErrors[] = 'SDN: ' . $error->getMessage();
     }
-} catch (Throwable $e) {
-    $inventoryError = 'Инвентарь ноды загружен не полностью. Пулы можно редактировать и удалять.';
+}
+if ($api !== null) {
+    try {
+        $stores = $api->request('GET', $path . '/storage');
+        if (!is_array($stores)) throw new RuntimeException('Некорректный список хранилищ');
+        foreach ($stores as $entry) {
+            if (array_intersect(['images','rootdir'], explode(',', $entry['content'] ?? ''))) {
+                $inventory['storage'][] = $entry['storage'];
+            }
+        }
+    } catch (Throwable $error) {
+        $inventoryErrors[] = 'Хранилища: ' . $error->getMessage();
+    }
 }
 
 // A slow Proxmox response can outlive the database session used to load the node.
@@ -114,7 +135,13 @@ require __DIR__ . '/admin_header.php';
 <header class="aw-titlebar"><h1>Пулы размещения · <?= $escape($node['node_name']) ?></h1>
 <a class="aw-button" href="nodes.php">К списку нод</a></header>
 <p>Одинаковые коды пулов объединяют ресурсы нескольких нод в одной зоне.</p>
-<?php if ($inventoryError !== ''): ?><p class="aw-service-notice" role="status"><?= $escape($inventoryError) ?></p><?php endif ?>
+<?php if ($inventoryErrors): ?>
+<div class="aw-service-notice" role="status">
+<strong>Инвентарь ноды загружен не полностью</strong>
+<ul><?php foreach ($inventoryErrors as $message): ?><li><?= $escape($message) ?></li><?php endforeach ?></ul>
+<p>Сохранённые пулы доступны для редактирования.</p>
+</div>
+<?php endif ?>
 <?php if ($notice !== ''): ?><p class="aw-service-notice" role="status"><?= $escape($notice) ?></p><?php endif ?>
 <?php if ($error !== ''): ?><p class="aw-service-notice" role="alert"><?= $escape($error) ?></p><?php endif ?>
 <div class="aw-pool-grid">
