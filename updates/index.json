@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.16",
+      "display_version": "3.0.0-Pre-release1.16",
+      "commit": "a73d792905f483c69758c66ac748ed408c21ea23",
+      "sha256": "42b028c2ba3e203dcd223dc2d43931a219c913f7c3bcbfdede72bbfd27ded1da",
+      "summary": "Предпросмотр больших копий, восстановление через SSH и диагностика инвентаря нод."
+    },
+    {
       "version": "3.0.0-rc1.15",
       "display_version": "3.0.0-Pre-release1.15",
       "commit": "d015262570a365c02cfe90196023a9e6bc50f790",
