@@ -46,6 +46,8 @@ if ! manual=$(manual_archive db); then
     exit 1
 fi
 manual_hash=$(hex_of_file "$manual")
+"${app[@]}" php cronjobs/restore_backup.php check "$manual" | grep -F 'db: требуется'
+test "$manual_hash" = "$(hex_of_file "$manual")"
 schedule 0 'Smoke A' 5
 schedule 0 'Smoke B' 5
 a=$("${fixture[@]}" schedule 'Smoke A')

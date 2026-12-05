@@ -178,6 +178,10 @@ check_zone_count 2
     $db = (new Database())->getConnection();
     $db->prepare("INSERT INTO system_versions (version) VALUES (?) ON DUPLICATE KEY UPDATE version = VALUES(version)")->execute([$argv[1]]);
 ' "${base_ref#v}"
+# The private distribution mirror carries a source snapshot and may lack public release tags.
+if ! git -C "$checkout" cat-file -e "$base_ref^{commit}" 2>/dev/null; then
+    git -C "$checkout" fetch --depth=1 --no-tags https://github.com/mortal2424/proxmox-billing-pub.git "refs/tags/$base_ref:refs/tags/$base_ref"
+fi
 manifest="updates/$test_version/manifest.json"
 jq -r '.files | keys[]' "$manifest" | while IFS= read -r file; do
     git -C "$checkout" show "$base_ref:$file" | "${compose[@]}" exec -T apache tee "$file" >/dev/null
