@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.7",
+  "from": "3.0.0-Pre-release1.6",
+  "source_commit": "3435d8b2a06a7269f7c3ef668c23808c0a3ab42b",
+  "changelog": "Все основные разделы админки используют общую шапку и навигацию «Рабочей консоли». Добавлен поиск по разделам. Сохранены формы и действия страниц.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "f883a1652f33626c528ef838223eafe0074138913285fc1408339f7ff543cc60",
+      "sha256": "aa0298e7b597940d5fbfa79b16e97db61da9b28974d749d171e9f33faa7f1d87"
+    },
+    "admin/admin_sidebar.php": {
+      "before": "8088c79cd01a49fb36bd5cf5f1eb80ab43011ed044c35ccf3b8666b35ddc9784",
+      "sha256": "4b6d0d55a123c5a36d70530e33c94d1006fba698d5744bac862a9112017b63e5"
+    },
+    "admin/css/admin-shared.css": {
+      "before": "c165143d4cd723d158beee5d956edce4f2df32f8ab05f69d14efa67c239d4155",
+      "sha256": "f0f3fccfee26484e35ae4bb2ff4a5c108291851ac3908ed9e99876af24dc87b6"
+    },
+    "admin/js/admin-workspace.js": {
+      "before": "2d64be5c426025fdabaea03ee8b79580fdd167187961748b17620df54ef5c88b",
+      "sha256": "1e214ca20c6104ff41c7a9279ecb49be143af9543ea598918bf151000ce9911f"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "718388fe8f581a43e8a5399ba7683fed8b917ca4eddad14fd427d583c8106128",
+      "sha256": "369f70fd223769bbdc534e7eab3a2671d45a85391c97119d7fd24cea4b05e2e5"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": null,
+      "sha256": "fc981010058b27697e22257fe72a4a03699a0573e15afb5c1602de1985906da5"
+    },
+    "admin/views/workspace-top.php": {
+      "before": null,
+      "sha256": "6d953cd9309e9ea8419b5e4cb107e8ee32762717d3a368bb53953e5d56f8b1da"
+    },
+    "includes/version.php": {
+      "before": "7396a1dd146dcfcba78edc3558679d2ec9f203b21f6591c2f9b9387cd15bd898",
+      "sha256": "3e46cb64a382248042749ca2a6e90846c847302c3429f6fe8e3f8228cbd39de4"
+    }
+  }
+}
