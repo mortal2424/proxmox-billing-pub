@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.18",
+      "display_version": "3.0.0-Pre-release1.18",
+      "commit": "8927c670334d0b5f653b6fb9a4e6ec235ccc4d84",
+      "sha256": "8c86a7b4fda417dbbede3c0742bf8b096969efc83a9ac72b9213a1261e511944",
+      "summary": "Виджет Telegram скрыт до нажатия на компактную кнопку."
+    },
+    {
       "version": "3.0.0-rc1.17",
       "display_version": "3.0.0-Pre-release1.17",
       "commit": "97461091b197c1352f3ef04f7eb3db1376c7f6fc",
