@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.21",
+      "display_version": "3.0.0-Pre-release1.21",
+      "commit": "418ae8875a2a5def8f7b1b93eb56498d396e8192",
+      "sha256": "daf5300b610794ca7339a5d9a21564bad0288e9f94ab89776043fad55161e02f",
+      "summary": "Проверка доступности и статус нод Proxmox."
+    },
+    {
       "version": "3.0.0-rc1.20",
       "display_version": "3.0.0-Pre-release1.20",
       "commit": "68a471c3f42bcac0890f8e16b60ee833114d56ba",
