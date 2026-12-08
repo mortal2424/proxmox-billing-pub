@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.17",
+      "display_version": "3.0.0-Pre-release1.17",
+      "commit": "97461091b197c1352f3ef04f7eb3db1376c7f6fc",
+      "sha256": "3495841de2fc84b035bb91399ae8ed9b732b88f05e343dbb6c2d91bfb59326d2",
+      "summary": "Сворачиваемое боковое меню нового кабинета и исправление ширины «Моих ВМ»."
+    },
+    {
       "version": "3.0.0-rc1.16",
       "display_version": "3.0.0-Pre-release1.16",
       "commit": "a73d792905f483c69758c66ac748ed408c21ea23",
