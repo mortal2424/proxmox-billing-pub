@@ -632,6 +632,7 @@ body.workspace.dark-theme {
     .workspace .order-workspace { grid-template-columns: minmax(0,1fr); }
 }
 
+.workspace-guests .main-content { container-type: inline-size; }
 .workspace-guests .guest-finances { grid-template-areas: "balance expenses"; margin-bottom: 16px; }
 .workspace-guests .guest-resources-summary { margin-bottom: 16px; padding: 12px 14px; background: var(--workspace-surface); border: 1px solid var(--workspace-border); border-radius: 10px; }
 .workspace-guests .guest-resources-summary summary { cursor: pointer; }
@@ -642,12 +643,21 @@ body.workspace.dark-theme {
 .workspace-guests .vm-card.compact .vm-row-image { color: var(--workspace-muted); }
 .workspace-guests .vm-card.compact .vm-row-details .vm-row-meta { font-size: .75rem; gap: 4px 8px; }
 .workspace-guests .guest-column-head { display: none; }
-@media (min-width: 1041px) {
+@container (max-width: 999px) {
+    .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); }
+    .workspace-guests .vm-row-controls { grid-column: 1 / -1; justify-self: end; max-width: 100%; }
+}
+@container (max-width: 500px) {
+    .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (min-width: 1000px) {
     .workspace-guests .vm-section:has(.vm-card.compact) .guest-column-head {
         display: grid; grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px;
         gap: 14px; padding: 8px 10px; background: var(--workspace-table); border-radius: 6px; color: var(--workspace-muted); font-size: .83rem;
     }
     .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px; }
+    .workspace-guests .vm-row-controls { grid-column: auto; }
 }
 @media (max-width: 740px) { .workspace-guests .guest-finances { grid-template-areas: "balance" "expenses"; } }
 
@@ -677,3 +687,79 @@ body.workspace-billing .workspace-layout .main-content { width: 100%; max-width:
 .billing-ledger-state.status-completed { background: var(--workspace-positive-bg); color: var(--workspace-positive); }
 .billing-ledger-state.status-pending { background: var(--workspace-warning-bg); color: var(--workspace-warning); }
 @media (max-width: 760px) { .workspace-billing .billing-layout { grid-template-columns: minmax(0,1fr); } }
+
+/* The new cabinet uses one navigation column and a shrinkable content column. */
+.workspace .workspace-layout {
+    --portal-sidebar-width: 208px;
+    display: grid;
+    grid-template-columns: var(--portal-sidebar-width) minmax(0, 1fr);
+    gap: clamp(14px, 1.6vw, 24px);
+    align-items: start;
+    width: 100%;
+}
+.workspace .workspace-layout > :not(.workspace-sidebar) { min-width: 0; }
+.workspace[data-portal-sidebar="compact"] .workspace-layout { --portal-sidebar-width: 60px; }
+.portal-sidebar-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--workspace-ink);
+    font-size: 1rem;
+    cursor: pointer;
+}
+.workspace[data-portal-sidebar] .portal-sidebar-toggle { display: inline-flex; }
+.portal-sidebar-toggle:hover { background: var(--workspace-tint); }
+.portal-sidebar-toggle:focus-visible,
+.workspace-sidebar .workspace-nav > :focus-visible { outline: 2px solid var(--mint-text); outline-offset: 2px; }
+.portal-top .portal-account { margin-inline-start: auto; }
+.workspace .workspace-sidebar { padding: 8px; top: 16px; }
+.workspace .workspace-sidebar .workspace-nav { display: grid; gap: 3px; padding: 0; }
+.workspace .workspace-sidebar .workspace-nav > :is(a, span) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 39px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    color: var(--workspace-ink);
+    text-decoration: none;
+    font-size: .92rem;
+}
+.workspace .workspace-sidebar .workspace-nav > :nth-child(4),
+.workspace .workspace-sidebar .workspace-nav > :nth-child(7) { margin-block-start: 8px; }
+.workspace .workspace-sidebar .workspace-nav > :is(a, span) i { flex: 0 0 20px; text-align: center; }
+.workspace .workspace-sidebar .workspace-nav a:is(:hover, [aria-current]) {
+    color: var(--mint-text);
+    background: var(--workspace-tint);
+    box-shadow: none;
+}
+.workspace[data-portal-sidebar="compact"] .workspace-sidebar .workspace-nav > :is(a, span) {
+    justify-content: center;
+    padding-inline: 4px;
+}
+.workspace[data-portal-sidebar="compact"] .workspace-sidebar .workspace-nav > :is(a, span) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+    .workspace .workspace-layout { grid-template-columns: minmax(0, 1fr); }
+    .workspace[data-portal-sidebar="closed"] .workspace-sidebar { display: none; }
+    .workspace .workspace-sidebar { position: static; }
+}
+@media (max-width: 400px) {
+    .workspace .portal-header { padding-inline: 9px; }
+    .workspace .portal-top .portal-brand { gap: 6px; font-size: 1.05rem; }
+    .workspace .portal-top .portal-mark { font-size: 1.17rem; }
+}

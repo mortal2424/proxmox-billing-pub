@@ -200,7 +200,7 @@ try {
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/workspace.css?v=11">
     <?php endif; ?>
     <title>Настройки <?= $vm['vm_type'] === 'qemu' ? 'ВМ' : 'Контейнера' ?> | <?= htmlspecialchars($_ENV['APP_NAME']) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -746,6 +746,7 @@ try {
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
+    <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>

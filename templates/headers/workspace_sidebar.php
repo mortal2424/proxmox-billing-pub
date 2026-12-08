@@ -1,4 +1,3 @@
-<aside class="workspace-sidebar">
-    <p class="workspace-sidebar-label">Личный кабинет</p>
+<aside class="workspace-sidebar" id="portal-sidebar">
     <?php require __DIR__ . '/workspace_links.php'; ?>
 </aside>

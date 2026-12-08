@@ -648,7 +648,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/workspace.css?v=11">
         <link rel="stylesheet" href="/css/cabinet-library.css?v=1">
     <?php endif; ?>
     <title><?= $title ?></title>
@@ -1848,6 +1848,7 @@ $title = "Биллинг | HomeVlad Cloud";
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
+    <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>

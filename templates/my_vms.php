@@ -45,7 +45,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=9">
+        <link rel="stylesheet" href="/css/workspace.css?v=11">
         <link rel="stylesheet" href="/css/cloud-overview.css?v=6">
         <script src="/js/cloud-overview.js?v=3" defer></script>
     <?php endif; ?>
@@ -1325,6 +1325,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
 
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
+    <?php require __DIR__ . '/headers/workspace_sidebar.php'; ?>
     <?php endif; ?>
     <div class="main-container">
         <?php if (!$workspaceLite) { include '../templates/headers/user_sidebar.php'; } ?>
