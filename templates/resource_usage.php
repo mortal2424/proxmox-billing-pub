@@ -47,7 +47,7 @@ if ($embedded) {
 <?php require __DIR__.'/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css"><link rel="stylesheet" href="/css/themes.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=11"><?php endif ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=12"><?php endif ?>
 <link rel="stylesheet" href="/css/resource-usage.css?v=<?= (int)filemtime(__DIR__.'/../css/resource-usage.css') ?>">
 </head><body<?= $embedded ? ' class="cabinet-embedded workspace"' : ($workspaceLite ? ' class="workspace"' : '') ?>>
 <?php if ($embedded): ?>

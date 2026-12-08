@@ -718,14 +718,22 @@ body.workspace-billing .workspace-layout .main-content { width: 100%; max-width:
 .portal-sidebar-toggle:focus-visible,
 .workspace-sidebar .workspace-nav > :focus-visible { outline: 2px solid var(--mint-text); outline-offset: 2px; }
 .portal-top .portal-account { margin-inline-start: auto; }
-.workspace .workspace-sidebar { padding: 8px; top: 16px; }
+.workspace .workspace-sidebar {
+    box-sizing: border-box;
+    padding: 8px;
+    top: 16px;
+    block-size: min(461px, calc(100dvh - 32px));
+    overflow-y: auto;
+}
 .workspace .workspace-sidebar .workspace-nav { display: grid; gap: 3px; padding: 0; }
 .workspace .workspace-sidebar .workspace-nav > :is(a, span) {
     position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 39px;
+    box-sizing: border-box;
+    min-block-size: 40px;
+    line-height: 1.25;
     padding: 8px 10px;
     border-radius: 7px;
     color: var(--workspace-ink);

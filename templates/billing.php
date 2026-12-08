@@ -648,8 +648,8 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=11">
-        <link rel="stylesheet" href="/css/cabinet-library.css?v=1">
+        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

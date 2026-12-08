@@ -338,8 +338,8 @@ $title = "Документация | HomeVlad Cloud";
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=11">
-        <link rel="stylesheet" href="/css/cabinet-library.css?v=1">
+        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
     <?php endif; ?>
     <style>
         :root {
@@ -1727,6 +1727,7 @@ $title = "Документация | HomeVlad Cloud";
     <?php if ($workspaceLite): ?>
     <div class="workspace-layout">
     <?php require __DIR__ . '/../templates/headers/workspace_sidebar.php'; ?>
+        <div class="docs-workspace-content">
         <header class="docs-workspace-title">
             <div><h1>Документация</h1><p>Руководства и ответы на вопросы по HomeVlad Cloud.</p></div>
             <form action="/docs/docs.php" method="get" role="search">
@@ -1743,7 +1744,7 @@ $title = "Документация | HomeVlad Cloud";
 
         <div class="main-content">
             <!-- Кнопка для показа правого сайдбара на мобильных -->
-            <button class="btn btn-outline" id="toggleDocsSidebarBtn" style="margin-bottom: 20px; display: none;">
+            <button class="btn btn-outline" id="toggleDocsSidebarBtn" aria-controls="docsSidebarRight" aria-expanded="false" style="margin-bottom: 20px; display: none;">
                 <i class="fas fa-book"></i> Навигация по документации
             </button>
 
@@ -2288,7 +2289,7 @@ $title = "Документация | HomeVlad Cloud";
             </div>
         </div>
     </div>
-    <?php if ($workspaceLite): ?></div><?php endif; ?>
+    <?php if ($workspaceLite): ?></div></div><?php endif; ?>
 
     <?php
     // Подключаем общий футер из файла - ТОЛЬКО если файл существует
@@ -2431,13 +2432,17 @@ $title = "Документация | HomeVlad Cloud";
                 // На мобильных - скрываем правый сайдбар, показываем кнопку
                 if (sidebar) sidebar.classList.remove('active');
                 if (overlay) overlay.classList.remove('active');
-                if (toggleBtn) toggleBtn.style.display = 'inline-flex';
+                if (toggleBtn) {
+                    toggleBtn.style.display = 'inline-flex';
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
 
                 // Добавляем обработчик для кнопки
                 if (toggleBtn) {
                     toggleBtn.onclick = function() {
                         if (sidebar) sidebar.classList.toggle('active');
                         if (overlay) overlay.classList.toggle('active');
+                        toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('active')));
                     };
                 }
 
@@ -2446,6 +2451,8 @@ $title = "Документация | HomeVlad Cloud";
                     overlay.onclick = function() {
                         sidebar.classList.remove('active');
                         overlay.classList.remove('active');
+                        toggleBtn?.setAttribute('aria-expanded', 'false');
+                        toggleBtn?.focus();
                     };
                 }
             } else {

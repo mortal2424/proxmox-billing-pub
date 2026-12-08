@@ -94,6 +94,21 @@ body.cloud-overview {
     border: 1px solid var(--workspace-border); border-radius: 8px; padding: 8px 14px;
 }
 .cloud-main .cloud-primary { background: var(--workspace-accent); }
+.cloud-finances .cloud-balance > .cloud-primary {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 8px;
+    background: #00796d;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+.cloud-finances .cloud-balance > .cloud-primary:hover { background: #00685e; }
+.cloud-finances .cloud-balance > .cloud-primary:focus-visible {
+    outline: 2px solid var(--mint-text);
+    outline-offset: 3px;
+}
 .cloud-finances .cloud-balance { min-height: 130px; align-items: center; }
 .cloud-balance strong, .cloud-expenses strong { letter-spacing: -.04em; }
 .cloud-expenses .cloud-section-head, .cloud-limits .cloud-section-head, .cloud-inventory .cloud-section-head { border-bottom: 0; }
