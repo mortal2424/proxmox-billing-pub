@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.20",
+  "from": "3.0.0-Pre-release1.19",
+  "source_commit": "8ced3a17f44e512a308b8af95c509e291052906b",
+  "changelog": "Исправлена кнопка пополнения баланса, высота бокового меню и компоновка документации.\n",
+  "files": {
+    "css/cabinet-library.css": {
+      "before": "549d881f7bee3922039060a371b3a40076ed5dd7d741ce261d44307bc8c908db",
+      "sha256": "ecde198536d1248fd9bbbfd83a0625f467aa7aa1ea450f2ad7b2141d4d11b090"
+    },
+    "css/cloud-overview.css": {
+      "before": "fee643dc6372959f426d391264f72ff0c3534f20e66cbcd6324e237f0f402459",
+      "sha256": "975d3d4419bd9f23b1f978242b48e297e4deeb924d74291fd6400c5f3da035a6"
+    },
+    "css/workspace.css": {
+      "before": "3e1af0cfe88e7fa363c3844a1923deaf3a3a1f20704830d96e4b3bc9a6156118",
+      "sha256": "eff74a636271c8ed94e6059f67e7dbacd084620364c928d9f4eea103e420c775"
+    },
+    "docs/docs.php": {
+      "before": "9ff38c38bfd991511289e8ba65b4940cb71631bdac53f63d496ecc92c504fa2d",
+      "sha256": "f660b1a22fe136e5f85649f9886e386c6e1a0c7705bb3a5f9799383d5a1db4fd"
+    },
+    "includes/version.php": {
+      "before": "147f3f38047ca33fee66b3550b81a19f5e0cbea948e3e5b7793784838278db05",
+      "sha256": "46a70a88252a7d7c8d1fbdd53dcc5925292d77efe0b6b5aab7796b294bd4710e"
+    },
+    "templates/billing.php": {
+      "before": "40e99d761c7eaddb8a4849e776fd03d045ab8c8296049982fc2fbea14190704b",
+      "sha256": "cab41cf7200f4068c8e018b73f2f564b5c82d5cd907718159c32879762fc25b5"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "e6919ab5b0dd673bdd17a54dabebb988e9cf819edfa3055d4366a208b4a4b377",
+      "sha256": "3e9620a2d801ee1ca9a4d71e3ed2519bca432e3069c6667bf6b3217e6d9713e0"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": "55c68fb147b92fcedced4ca8948721f315c122305b1c68b733663821a80e1ff2",
+      "sha256": "63c7024ba087a96c0bcff40bd5fd381af358037df847eafc9869bfc38509f3ca"
+    },
+    "templates/monitoring.php": {
+      "before": "dde2abd6f2dc94f2002068510107963ec08f12116cb6af3546f3eaa59cd8dc27",
+      "sha256": "55693340615537022bcda04655b7985faf6a168363bb47993deeac1631b2001f"
+    },
+    "templates/my_vms.php": {
+      "before": "753a789c501af890e75cc2856eee6667d3d7ae57ad43f6229df03500f0ee194a",
+      "sha256": "d734f12c8c2f5bafe1a91f558e7fcab0f66de5acab6978aac5281d8e0c431512"
+    },
+    "templates/order_vm.php": {
+      "before": "f25593e1a080753ec731ca4b0cef75a0e150f8f96cc145bf2e66ffe853b77fca",
+      "sha256": "72f2bd61053e615fba9d7495870a93d651e97a1f8f55c048a299036ceeaa9d69"
+    },
+    "templates/resource_usage.php": {
+      "before": "3f37e0f4fedbae262f3390cb3d3e44f69b85eae9b1b085e4a6968f017cfacc12",
+      "sha256": "0f54da2eedccde7fe96ddc8491a2190d3efe35ba5065af9ab3b5f703f492df9d"
+    },
+    "templates/settings.php": {
+      "before": "61a35686073c4dfafe7bde43628adaaf4cbc46e0d3ffea7aa25440e3b1982c04",
+      "sha256": "7805a2d335cf26b980f48f2f3708f5590549da1e1cb601b6c528a9760c96f358"
+    },
+    "templates/support.php": {
+      "before": "27939cb47c9410d55b04ac19c60c59c09f720d11aec04c400a3e3a9cf1c4890d",
+      "sha256": "5c7e83d74d5ad3701bedffe1e29fc047bfd585f4305def75eacd5a35e2c5bacd"
+    },
+    "templates/telegram.php": {
+      "before": "e6658acaf7b173b67cc03898b3dd4771f8397687b01475d749b7ec9030383560",
+      "sha256": "c3efd0da54f9832c3e645f11103d56f3f60fea523644c0664d71812ca0ead6c4"
+    },
+    "templates/vm_settings.php": {
+      "before": "91f34aec5e67115cd20a39b2530061ac53ce51b933fdda4d2ec65c5479ea999f",
+      "sha256": "1d5194c3dda79e3cef861b4ddf687d4ea2af4e8512157732233c751ffa271824"
+    }
+  }
+}
