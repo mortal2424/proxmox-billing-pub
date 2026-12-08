@@ -1,0 +1,94 @@
+body.workspace.auth-workspace {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--workspace-bg);
+    color: var(--workspace-ink);
+    color-scheme: light;
+    font: 15px/1.5 system-ui, -apple-system, sans-serif;
+}
+body.workspace.auth-workspace.dark-theme { color-scheme: dark; }
+.auth-workspace *, .auth-workspace *::before, .auth-workspace *::after { box-sizing: border-box; }
+.auth-workspace .portal-top { flex-wrap: nowrap; min-height: 64px; }
+.auth-home { color: var(--workspace-ink); text-decoration: none; font-weight: 650; font-size: .9rem; }
+.auth-main { display: grid; align-items: center; justify-items: center; flex: 1; padding: clamp(20px, 5vw, 64px) 16px; }
+.auth-card {
+    width: min(100%, 440px);
+    min-width: 0;
+    padding: clamp(20px, 5vw, 32px);
+    border: 1px solid var(--workspace-border);
+    border-radius: 16px;
+    background: var(--workspace-surface);
+    box-shadow: 0 8px 28px #0e26310b;
+}
+.auth-header { margin-bottom: 22px; }
+.auth-header h1 { margin: 10px 0 4px; font-size: clamp(1.45rem, 5vw, 1.85rem); line-height: 1.15; letter-spacing: -.025em; }
+.auth-header p { margin: 0; color: var(--workspace-muted); }
+.auth-mark { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--workspace-tint); color: var(--mint-text); }
+.auth-form { display: grid; gap: 14px; }
+.auth-field { display: grid; gap: 5px; }
+.auth-field label { font-weight: 650; font-size: .9rem; }
+.auth-field small { color: var(--workspace-muted); font-weight: 400; }
+.auth-field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--workspace-border);
+    border-radius: 8px;
+    background: var(--workspace-bg);
+    color: var(--workspace-ink);
+    font: inherit;
+    font-size: 1rem;
+}
+.auth-field input::placeholder { color: var(--workspace-muted); }
+.auth-password { position: relative; }
+.auth-password:has(button:not([hidden])) input { padding-inline-end: 46px; }
+.auth-password button {
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-end: 3px;
+    width: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--workspace-muted);
+    cursor: pointer;
+}
+.auth-password button:hover { background: var(--workspace-tint); }
+.auth-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--workspace-border);
+    border-radius: 8px;
+    background: var(--workspace-surface);
+    color: var(--workspace-ink);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.auth-action-primary { border-color: transparent; background: #00796d; color: #fff; }
+.auth-action-primary:hover { background: #00685e; }
+.auth-action:disabled { opacity: .7; cursor: wait; }
+.auth-link { width: fit-content; color: var(--mint-text); text-underline-offset: 3px; font-weight: 650; font-size: .9rem; }
+.auth-workspace :is(button, a, input):focus-visible { outline: 2px solid var(--mint-text); outline-offset: 2px; }
+.auth-workspace .notification { margin: 0 0 14px; padding: 9px 12px; border: 1px solid var(--workspace-border); border-radius: 8px; overflow-wrap: anywhere; }
+.auth-workspace .notification.error { background: #fff0ef; color: #9b2626; }
+.auth-workspace.dark-theme .notification.error { background: #41252a; color: #fecaca; }
+.auth-workspace .notification.success { background: var(--workspace-positive-bg); color: var(--workspace-positive); }
+.auth-social { margin-top: 16px; padding-top: 10px; text-align: center; border-top: 1px solid var(--workspace-border); }
+.auth-workspace .auth-social .panel-social-icon { border-color: var(--workspace-border); }
+.auth-workspace #panelTelegramWidget:not([hidden]) { margin-block: 4px 6px; }
+.auth-register { margin: 12px 0 0; text-align: center; color: var(--workspace-muted); font-size: .9rem; }
+.auth-logout { text-align: center; }
+.auth-logout-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.auth-countdown { margin: 16px 0 0; color: var(--workspace-muted); font-size: .85rem; }
+.auth-countdown button { padding: 4px 0; border: 0; background: transparent; cursor: pointer; }
