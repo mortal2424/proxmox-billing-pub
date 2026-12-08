@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.21",
+  "from": "3.0.0-Pre-release1.20",
+  "source_commit": "c0dbcc62d06fe7ebc8afd11c3f846a622477366b",
+  "changelog": "Исправлены проверки доступности нод Proxmox и отображение статуса в админке.\n",
+  "files": {
+    "admin/edit_cluster.php": {
+      "before": "397fedf5bc93eeb5e175109893895a3066c83f33c7aa41a6100f907a4e04cf5c",
+      "sha256": "f1d2ee3bf64eaa5be8027db5e745258e32f93aea9e666217619e3d2ff8a99e04"
+    },
+    "admin/edit_node.php": {
+      "before": "2a74683f2ed33a60036bc0feab00f54fb25d089f8a75f1a5b4c1b572ad855fcb",
+      "sha256": "d0cae96abdc7d6da233bae64bfad166d4c2c75165c64e20489b0ed9d813125af"
+    },
+    "admin/nodes.php": {
+      "before": "2bba09203717d585850ca48621b82ea58240516b765693d581eeab5c962b17d7",
+      "sha256": "7c432a42f807f20cf65611ec7acfaf82f6949f15bfdd4e2618b1fd8098e161d7"
+    },
+    "cronjobs/check_node_health.php": {
+      "before": "4e08ae7bd5dcbd0086d80bd54b060fc857a61a601aeb5debb89af2eaf21cf6e5",
+      "sha256": "60baab5685afa8ab0afb77770deaf7a2c536506d002ecbec059cae8757cc4211"
+    },
+    "includes/ProxmoxApiClient.php": {
+      "before": "da3c4ab76a9a266fcb6a99679457e1998242ec09a825292ed280354e36efee82",
+      "sha256": "47ea0397243dd36001c297060bbdff6552a9c405cbdc86c362737483dbb8b62f"
+    },
+    "includes/mobile_infrastructure.php": {
+      "before": "3dbf19d58a1bc725e2e0c0afa0768d70d72e0b06060ebf9ca686eb35fc88f6dd",
+      "sha256": "ea5ba7094c4227d4c4de22533048717b2969c05ab5c5fe00075a82eae45591a7"
+    },
+    "includes/node_health.php": {
+      "before": "941ce88fd1092d17ea58198b0191c7cfd841293c6c5470c83d3ee888d4669b4d",
+      "sha256": "08142c3217e0b2997448d2d9d3d9713fdbcfcecacb440009c2967d9be3121447"
+    },
+    "includes/version.php": {
+      "before": "46a70a88252a7d7c8d1fbdd53dcc5925292d77efe0b6b5aab7796b294bd4710e",
+      "sha256": "93b25c856260a6fab313a4683b4923191c29bcfa99730c4dd777196cb4be2e0b"
+    }
+  }
+}
