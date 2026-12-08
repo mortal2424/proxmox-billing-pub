@@ -15,7 +15,7 @@ final class ProxmoxApiClient
     private int $ticketExpires = 0;
     private array $taskWarnings = [];
 
-    public function __construct(array $node)
+    public function __construct(array $node, private int $timeout = 20)
     {
         $host = (string) ($node['hostname'] ?? '');
         $port = (int) ($node['api_port'] ?? 8006);
@@ -154,7 +154,7 @@ final class ProxmoxApiClient
         $headers[] = 'Accept: application/json';
         $headers[] = 'Connection: close';
         $options = [
-            'method' => $method, 'header' => $headers, 'timeout' => 20,
+            'method' => $method, 'header' => $headers, 'timeout' => $this->timeout,
             'follow_location' => 0, 'max_redirects' => 0, 'ignore_errors' => true,
         ];
         if ($method !== 'GET') {

@@ -915,7 +915,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                 <th>Нода</th>
                                 <th>Адрес</th>
                                 <th>Порт</th>
-                                <th>Статус</th>
+                                <th>Доступность</th>
                                 <th>Действия</th>
                             </tr>
                         </thead>
@@ -937,9 +937,16 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                 <td><?= htmlspecialchars($node['hostname']) ?></td>
                                 <td><?= $node['api_port'] ?></td>
                                 <td>
-                                    <span class="status-badge <?= $node['is_active'] ? 'status-active' : 'status-inactive' ?>">
-                                        <?= $node['is_active'] ? 'Активна' : 'Неактивна' ?>
-                                    </span>
+                                    <?php
+                                    [$nodeStateClass, $nodeStateLabel] = !$node['is_active']
+                                        ? ['status-inactive', 'Отключена']
+                                        : match ($node['status'] ?? 'unknown') {
+                                            'online' => ['status-active', 'Доступна'],
+                                            'offline' => ['status-error', 'Недоступна'],
+                                            default => ['status-warning', 'Нет данных'],
+                                        };
+                                    ?>
+                                    <span class="status-badge <?= $nodeStateClass ?>"><?= $nodeStateLabel ?></span>
                                 </td>
                                 <td>
                                     <div class="btn-group">

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/proxmox_node_import.php';
+require_once __DIR__ . '/../includes/node_health.php';
 session_start();
 require_once '../includes/db.php';
 require_once '../includes/auth.php';
@@ -211,30 +212,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['check_availability'])) {
         try {
             $started = microtime(true);
-            $new_status = 'offline';
-            try {
-                $client = new ProxmoxApiClient($node);
-                if (!$client->usesToken()) throw new RuntimeException('Требуется API-токен');
-                $client->request('GET', '/nodes/' . rawurlencode($node['node_name']) . '/status');
-                $new_status = 'online';
-            } catch (Throwable $error) {
-                error_log('Node API check failed for node ' . (int)$node['id']);
-            }
+            $new_status = probeNodeHealth($node);
             $verification_result = ['response_time'=>(int)round((microtime(true)-$started)*1000), 'status'=>$new_status];
-            $stmt = $pdo->prepare('UPDATE proxmox_nodes SET status=?, last_check=NOW() WHERE id=?');
-            $stmt->execute([$new_status, $node['id']]);
+            $pdo = (new Database())->getConnection();
+            saveNodeHealthCheck($pdo, $node, $new_status);
 
             // Записываем результат проверки
             try {
                 $stmt = $pdo->prepare("INSERT INTO node_checks (node_id, check_type, status, response_time, details, created_at)
                                       VALUES (?, 'manual', ?, ?, ?, NOW())");
-                $stmt->execute([$node['id'], $new_status, $verification_result['response_time'], json_encode($verification_result)]);
+                $stmt->execute([$node['id'], $new_status === 'unknown' ? 'warning' : $new_status,
+                    $verification_result['response_time'], json_encode($verification_result)]);
             } catch (Exception $e) {
                 // Игнорируем ошибку записи лога
                 error_log("Не удалось записать лог проверки: " . $e->getMessage());
             }
 
-            $_SESSION['success'] = "Проверка завершена. Статус: " . ($new_status === 'online' ? 'доступна' : 'недоступна');
+            $_SESSION['success'] = "Проверка завершена. Статус: " . match ($new_status) {
+                'online' => 'доступна', 'offline' => 'недоступна', default => 'доступность не подтверждена',
+            };
             header("Location: edit_node.php?id=" . $node['id']);
             exit;
         } catch (Exception $e) {

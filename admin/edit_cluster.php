@@ -154,14 +154,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Обработка принудительной проверки всех нод зоны доступности
     if (isset($_POST['check_all_nodes'])) {
         try {
-            $update = $pdo->prepare('UPDATE proxmox_nodes SET status=?, last_check=NOW() WHERE id=? AND cluster_id=?');
-            $online = 0;
+            $counts = ['online'=>0, 'offline'=>0, 'unknown'=>0];
             foreach ($cluster_nodes as $node) {
                 $state = probeNodeHealth($node);
-                $update->execute([$state, $node['id'], $cluster['id']]);
-                $online += (int)($state === 'online');
+                saveNodeHealthCheck((new Database())->getConnection(), $node, $state);
+                $counts[$state]++;
             }
-            $_SESSION['success'] = sprintf('Проверено нод: %d. Доступно: %d.', count($cluster_nodes), $online);
+            $_SESSION['success'] = sprintf('Доступно: %d. Недоступно: %d. Доступность не подтверждена: %d.',
+                $counts['online'], $counts['offline'], $counts['unknown']);
             header("Location: edit_cluster.php?id=" . $cluster['id']);
             exit;
 

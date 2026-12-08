@@ -109,10 +109,7 @@ function mobileAdminNodeAction(PDO $pdo, array $input): string
         return mobileAdminImport($node,$members);
     }
     $status = probeNodeHealth($node);
-    $pdo = (new Database())->getConnection();
-    $query = $pdo->prepare("UPDATE proxmox_nodes SET status=?,last_check=NOW() WHERE id=? AND hostname=? AND api_port <=> ?
-        AND node_name=? AND username <=> ? AND password <=> ?");
-    $query->execute([$status,$node['id'],$node['hostname'],$node['api_port'],$node['node_name'],$node['username'],$node['password']]);
+    saveNodeHealthCheck((new Database())->getConnection(), $node, $status);
     return match ($status) {
         'online'=>'Нода доступна','offline'=>'Нода недоступна',default=>'Не удалось подтвердить доступность ноды',
     };
