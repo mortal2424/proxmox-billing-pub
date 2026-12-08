@@ -6,6 +6,7 @@ if (!isset($googleLoginAvailable, $telegramLoginAvailable)) return;
 .panel-social-login>.panel-social-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1688bd;cursor:pointer}
 .panel-social-login>.panel-social-icon:focus-visible{outline:2px solid #1675bd;outline-offset:2px}
 .panel-social-icon svg{width:22px;height:22px}
+#panelTelegramWidget[hidden]{display:none}
 </style>
 <div class="panel-social-login" aria-label="Вход через другие сервисы">
 <?php if ($telegramLoginAvailable): ?>
