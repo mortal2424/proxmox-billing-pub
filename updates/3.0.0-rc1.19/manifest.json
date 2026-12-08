@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.19",
+  "from": "3.0.0-Pre-release1.18",
+  "source_commit": "87537e3c2ca902a2f045b8469233514a8ee904f6",
+  "changelog": "Вход и выход в стиле нового кабинета, с поддержкой светлой и тёмной темы.\n",
+  "files": {
+    "css/auth-workspace.css": {
+      "before": null,
+      "sha256": "6d23655e0f2ae97021c7fccf8afe96f402a96080664355346585dce12725cd52"
+    },
+    "includes/version.php": {
+      "before": "53944d3345007ca35f91be176ecbc01ca4451746fcdcdebdd7df7f0dadd23e59",
+      "sha256": "147f3f38047ca33fee66b3550b81a19f5e0cbea948e3e5b7793784838278db05"
+    },
+    "login/login.php": {
+      "before": "e4eed36e6635b23f62987376ccca203f9a40d6340788f4bad4855b5cec08c09a",
+      "sha256": "cc6d9f2d45ea02b4a4cadd80e694c574aab06ad041c850c29bc9243b33414d67"
+    },
+    "login/logout.php": {
+      "before": "42c93d58c5c96cb41308eab55c42e93cb5fce24ea65506cf2789c59f3694e7fb",
+      "sha256": "51066f18e09bfdcf0e7c5f79b51e39ed1f4b4599b409feaac38636d2f9dcbd6e"
+    },
+    "templates/headers/auth_workspace_footer.php": {
+      "before": null,
+      "sha256": "e3f64b61cd85586e75b04b435dde9fbe5d31e62fa1fc80852af6ed233aac82bf"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": null,
+      "sha256": "55c68fb147b92fcedced4ca8948721f315c122305b1c68b733663821a80e1ff2"
+    }
+  }
+}
