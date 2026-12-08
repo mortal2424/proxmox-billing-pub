@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.20",
+      "display_version": "3.0.0-Pre-release1.20",
+      "commit": "68a471c3f42bcac0890f8e16b60ee833114d56ba",
+      "sha256": "226904d63205d59de5239f2d8a6bb4b245f308f79a7ca5d775ff088c58d08918",
+      "summary": "Оформление пополнения, одинаковая высота меню и исправленная документация."
+    },
+    {
       "version": "3.0.0-rc1.19",
       "display_version": "3.0.0-Pre-release1.19",
       "commit": "cbbc4d9e062821b3d2d1aa793de7b25aa8a1a55c",
