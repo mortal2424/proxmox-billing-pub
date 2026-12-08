@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.19",
+      "display_version": "3.0.0-Pre-release1.19",
+      "commit": "cbbc4d9e062821b3d2d1aa793de7b25aa8a1a55c",
+      "sha256": "0d259842776de7391ac6c33199219e792d21e1143b0485bfe0311309ca107bdf",
+      "summary": "Экраны входа и выхода в стиле нового кабинета."
+    },
+    {
       "version": "3.0.0-rc1.18",
       "display_version": "3.0.0-Pre-release1.18",
       "commit": "8927c670334d0b5f653b6fb9a4e6ec235ccc4d84",
