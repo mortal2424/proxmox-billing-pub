@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.18",
+  "from": "3.0.0-Pre-release1.17",
+  "source_commit": "980f2c124a97abd420e8176b08a0225dab8fa8e8",
+  "changelog": "Убрана дублирующая кнопка Telegram. Виджет открывается по компактной кнопке входа.\n",
+  "files": {
+    "includes/social_login_icons.php": {
+      "before": "f1fa8761aa34c35a1559fcd0012512e8b09fb5d16f69a8076a09c3b09f2d8057",
+      "sha256": "8a6d6fb1197e73a0ea871860043436a3b5fa3f5e1cc838e0159c2754ef105eaa"
+    },
+    "includes/version.php": {
+      "before": "be66670f6ae2815eb3147fd2f430aa77ccbdfd46316c433066964a889417afe1",
+      "sha256": "53944d3345007ca35f91be176ecbc01ca4451746fcdcdebdd7df7f0dadd23e59"
+    }
+  }
+}
