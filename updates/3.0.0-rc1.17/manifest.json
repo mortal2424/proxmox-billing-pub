@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.17",
+  "from": "3.0.0-Pre-release1.16",
+  "source_commit": "d487a151d3d744a6a448978a080eb986d2a76f7b",
+  "changelog": "Боковое меню нового кабинета со сворачиванием до иконок. Исправлена ширина страницы «Мои ВМ».\n",
+  "files": {
+    "css/workspace.css": {
+      "before": "bb44e03ee0debc5d15455e37f46e28bab05f11168db27876fbbaec269c620825",
+      "sha256": "3e1af0cfe88e7fa363c3844a1923deaf3a3a1f20704830d96e4b3bc9a6156118"
+    },
+    "docs/docs.php": {
+      "before": "854dab5f605e7917f2764f608e2441dbf89721144150efbdaec60e95a6e61eeb",
+      "sha256": "9ff38c38bfd991511289e8ba65b4940cb71631bdac53f63d496ecc92c504fa2d"
+    },
+    "includes/version.php": {
+      "before": "4fe501656dc402d3a439693a80447cf5387e55adf8a42b710fc674bba62a63c6",
+      "sha256": "be66670f6ae2815eb3147fd2f430aa77ccbdfd46316c433066964a889417afe1"
+    },
+    "templates/billing.php": {
+      "before": "59043a328e0bdbb8ede4b8b69a77a190b6337dbbd4dce3a6cf6bf7e2df2ef759",
+      "sha256": "40e99d761c7eaddb8a4849e776fd03d045ab8c8296049982fc2fbea14190704b"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "f364509d976c5d181a7ffd0db518ba9e921e5176eb0552185c8c61ef9f4ffcca",
+      "sha256": "e6919ab5b0dd673bdd17a54dabebb988e9cf819edfa3055d4366a208b4a4b377"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "8f0944309f59098aa0e848816f3e9cb9955e0d79bb08859e0f58d8b6a96d3e3a",
+      "sha256": "72ce6025681a20d21323908150838733559537391f7194d0937dfcec63d5ee09"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "265c2695c6882e99a4f807515c64ea248648d8a345ae4977c6bcba718dc8e2f2",
+      "sha256": "0a154e5828d844ba917fda0ce5f42d3dcf5767e07dd8f0b73f1090aa6de80eb2"
+    },
+    "templates/headers/workspace_sidebar.php": {
+      "before": "5c1d36098e5d63b6d84b782334225b3220de5f5dc4cb7a73c72ec2a81910c702",
+      "sha256": "6336bd12020a3bcc0ab417ead6410bcf07a13a48f109e5eaefbada6fae65d1e3"
+    },
+    "templates/monitoring.php": {
+      "before": "2a30714f1ea5c6a36fd2a82ee32034c07f839ada5ddfaf12f176d6c21f093cb1",
+      "sha256": "dde2abd6f2dc94f2002068510107963ec08f12116cb6af3546f3eaa59cd8dc27"
+    },
+    "templates/my_vms.php": {
+      "before": "f8a7917ba76bc4a25f717e833020779d63887bd8ad58724ba29496662af3685c",
+      "sha256": "753a789c501af890e75cc2856eee6667d3d7ae57ad43f6229df03500f0ee194a"
+    },
+    "templates/order_vm.php": {
+      "before": "8495cf4fd7b33533da152eaf6317fc9664ed1c38d37f158cc77980cf077dea79",
+      "sha256": "f25593e1a080753ec731ca4b0cef75a0e150f8f96cc145bf2e66ffe853b77fca"
+    },
+    "templates/resource_usage.php": {
+      "before": "92b2be625a48cb2545958bff86c22cedf3b4048176591b02a4c799fd99f94eee",
+      "sha256": "3f37e0f4fedbae262f3390cb3d3e44f69b85eae9b1b085e4a6968f017cfacc12"
+    },
+    "templates/settings.php": {
+      "before": "f3ca4ee98650c3fa9fd5fe412a7162844647a1418f129e3829bfb4d8405803a2",
+      "sha256": "61a35686073c4dfafe7bde43628adaaf4cbc46e0d3ffea7aa25440e3b1982c04"
+    },
+    "templates/support.php": {
+      "before": "0699f8b8545fd25303f152598cc210bd22df0c61ac5a78357ce004763cd63f2c",
+      "sha256": "27939cb47c9410d55b04ac19c60c59c09f720d11aec04c400a3e3a9cf1c4890d"
+    },
+    "templates/telegram.php": {
+      "before": "8d73fa78c07d1cb43b630320aa85282317d3ad9b77a2e5528bcff615ecf24f52",
+      "sha256": "e6658acaf7b173b67cc03898b3dd4771f8397687b01475d749b7ec9030383560"
+    },
+    "templates/vm_settings.php": {
+      "before": "0a62cd326e93c014a60e05b8d345b29e6423f825f15c2e68dc6cb70b6c0611ec",
+      "sha256": "91f34aec5e67115cd20a39b2530061ac53ce51b933fdda4d2ec65c5479ea999f"
+    }
+  }
+}
