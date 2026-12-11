@@ -13,6 +13,8 @@ $db = new Database();
 $pdo = $db->getConnection();
 $user_id = (int) $_SESSION['user']['id'];
 $_SESSION['order_csrf'] ??= bin2hex(random_bytes(32));
+$orderRequest = is_string($_POST['order_request'] ?? null) && preg_match('/^[a-f0-9]{32}$/D', $_POST['order_request'])
+    ? $_POST['order_request'] : bin2hex(random_bytes(16));
 $user = $pdo->query("SELECT * FROM users WHERE id = $user_id")->fetch();
 
 [$resourcePrices, $quota, $usage] = guestOrderContext($pdo, $user_id);
@@ -109,9 +111,9 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/workspace.css?v=13">
     <?php endif; ?>
-    <title><?= $title ?></title>
+    <title><?= $workspaceLite ? 'Создать ресурсы | HomeVlad Cloud' : $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../img/cloud.png" type="image/png">
@@ -1159,7 +1161,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-plus-circle"></i> Создать <?= $vmType === 'lxc' ? 'контейнер' : 'ВМ' ?>
+                    <i class="fas fa-plus-circle"></i> <?= $workspaceLite ? 'Создать ресурсы' : ('Создать ' . ($vmType === 'lxc' ? 'контейнер' : 'ВМ')) ?>
                 </h1>
                     <p>Выберите тип сервера, тариф, образ и параметры сети.</p>
                 </div>
@@ -1242,6 +1244,7 @@ $title = "Заказ виртуальной машины | HomeVlad Cloud";
 
             <!-- Основная форма -->
             <form method="POST" class="order-form<?= $workspaceLite ? ' order-workspace' : '' ?>" id="vm-order-form">
+                <input type="hidden" name="order_request" value="<?= htmlspecialchars($orderRequest, ENT_QUOTES) ?>">
                 <div class="order-type-bar"><div class="vm-type-selector">
                         <a href="?vm_type=qemu" class="vm-type-btn <?= $vmType === 'qemu' ? 'active' : '' ?>">
                             <i class="fas fa-desktop"></i> Виртуальная машина (KVM)

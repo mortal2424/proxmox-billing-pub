@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../includes/version.php';
 $workspaceCurrent = basename($_SERVER['SCRIPT_NAME'] ?? '');
 if ($workspaceCurrent === 'resource_usage.php' || ($workspaceCurrent === 'billing.php' && ($_GET['view'] ?? '') === 'usage')) {
     $workspaceCurrent = 'platform-usage';
@@ -28,6 +29,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
                     <a href="/templates/settings.php#notifications">Уведомления</a>
                     <?php if (function_exists('isAdmin') && isAdmin()): ?><a href="/admin/">Администрирование</a><?php endif; ?>
                     <a href="/login/logout.php">Выйти</a>
+                    <small class="portal-version">HomeVlad · v<?= htmlspecialchars(HOMEVLAD_VERSION) ?></small>
                 </div>
             </details>
         </div>
@@ -65,8 +67,27 @@ if ($workspaceCurrent === 'vm_settings.php') {
         toggle.title = label;
     }
     renderMenu();
+    document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.getElementById('portal-sidebar');
+        const menuSearch = document.getElementById('portal-menu-search');
+        if (!menuSearch) return;
+        menuSearch.addEventListener('input', () => {
+            const query = menuSearch.value.trim().toLocaleLowerCase('ru-RU');
+            const links = [...sidebar.querySelectorAll('.workspace-nav > a, .workspace-nav > span')];
+            links.forEach(link => { link.hidden = !link.textContent.toLocaleLowerCase('ru-RU').includes(query); });
+            document.getElementById('portal-menu-empty').hidden = links.some(link => !link.hidden);
+        });
+    });
+    document.addEventListener('click', event => {
+        if (narrow.matches && mobileOpen && !document.getElementById('portal-sidebar')?.contains(event.target) && !toggle.contains(event.target)) {
+            mobileOpen = false;
+            renderMenu();
+        }
+    });
     narrow.addEventListener('change', () => { mobileOpen = false; renderMenu(); });
     toggle.addEventListener('click', () => {
+        const menuSearch = document.getElementById('portal-menu-search');
+        if (menuSearch?.value) { menuSearch.value = ''; menuSearch.dispatchEvent(new Event('input')); }
         if (narrow.matches) {
             mobileOpen = !mobileOpen;
         } else {

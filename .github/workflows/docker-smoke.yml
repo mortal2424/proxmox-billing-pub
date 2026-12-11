@@ -5,6 +5,15 @@ on:
     branches: [main, codex/docker-console-updater, codex/docker-backup-recovery, 'codex/release-beta*']
   pull_request:
     paths:
+      - 'includes/**'
+      - 'api/**'
+      - 'templates/**'
+      - 'admin/**'
+      - 'cronjobs/**'
+      - 'migrations/**'
+      - 'install/**'
+      - 'css/**'
+      - 'js/**'
       - '.github/workflows/docker-smoke.yml'
       - 'Dockerfile.*'
       - '.dockerignore'

@@ -1,0 +1,47 @@
+name: Core regressions
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  billing:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-only
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-mbstring
+      - run: php tools/test-billing-migration-topup.php
+        env:
+          HOMEVLAD_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;charset=utf8mb4
+          HOMEVLAD_TEST_MYSQL_USER: root
+          HOMEVLAD_TEST_MYSQL_PASSWORD: fixture-only
+  php:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y php-cli php-mbstring php-sqlite3 php-curl php-xml php-gd php-zip
+      - name: PHP syntax
+        run: find includes api admin templates docs cronjobs -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Core behavior
+        run: |
+          php tools/test-account-totp.php
+          php tools/test-node-credentials.php .
+          php tools/test-storage-placement.php
+          php tools/test-cloud-image-groups.php
+          php tools/test-cloud-disk.php
+          php tools/test-security-regressions.php
+          php tools/test-proxmox-token-policy.php .
+          php tools/test-node-health.php
+          php tools/test-order-requests.php
+          php tools/test-update-queue.php
+          php tools/test-update-signature.php .

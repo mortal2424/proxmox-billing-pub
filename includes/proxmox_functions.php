@@ -8,6 +8,8 @@ require_once __DIR__ . '/guest_mutations.php';
 require_once __DIR__ . '/guest_initial_password.php';
 require_once __DIR__ . '/cloud_images.php';
 require_once __DIR__ . '/guest_install_image.php';
+require_once __DIR__ . '/guest_order_requests.php';
+require_once __DIR__ . '/billing_schema.php';
 
 class ProxmoxAPI {
     use ProxmoxGuestMutations;
@@ -115,10 +117,13 @@ class ProxmoxAPI {
             throw new RuntimeException('Не удалось подтвердить созданного гостя.');
         }
         $this->pdo = (new Database())->getConnection();
+        $internalBilling = billingUsesGuestId($this->pdo);
         $this->pdo->beginTransaction();
         // Lock the VMID range while the legacy billing foreign key still uses vm_id.
-        $query = $this->pdo->prepare('SELECT id FROM vms WHERE vm_id=? FOR UPDATE');
-        $query->execute([$vmid]);
+        $query = $this->pdo->prepare($internalBilling
+            ? 'SELECT id FROM vms WHERE node_id=? AND vm_id=? FOR UPDATE'
+            : 'SELECT id FROM vms WHERE vm_id=? FOR UPDATE');
+        $query->execute($internalBilling ? [$this->nodeId, $vmid] : [$vmid]);
         if ($query->fetchColumn() !== false) {
             throw new RuntimeException('Этот VMID уже используется в биллинге.');
         }
@@ -222,6 +227,7 @@ class ProxmoxAPI {
     try {
         // 1. Получаем уникальный ID для VM
         $vmid = $this->getClusterNextID();
+        checkpointGuestOrder($params, (int)$this->nodeId, $vmid, 'qemu', $marker);
         error_log("[VM Creation] Starting creation of VM ID: {$vmid}");
 
         // 3. Подготовка параметров
@@ -554,6 +560,7 @@ private function createLicensedLXC($params) {
     try {
         // Получение уникального ID
         $vmid = $this->getClusterNextID();
+        checkpointGuestOrder($params, (int)$this->nodeId, $vmid, 'lxc', $marker);
         error_log("[LXC Creation] Starting creation of container ID: {$vmid}");
 
         // Подготовка параметров

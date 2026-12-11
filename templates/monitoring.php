@@ -32,7 +32,7 @@ if ($embedded) {
 <link rel="stylesheet" href="/css/cabinet-monitoring.css?v=2">
 <link rel="stylesheet" href="/css/service-overview.css?v=<?= (int)filemtime(__DIR__ . '/../css/service-overview.css') ?>">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=12"><?php endif; ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=13"><?php endif; ?>
 <style>
 body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
 
@@ -61,7 +61,7 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
     <div class="monitor-layout">
         <section class="monitor-card">
             <header class="monitor-heading">
-                <h2>Мои ВМ <small><?= count($monitoredGuests) ?></small></h2>
+                <h2><?= $workspaceLite ? 'Мои ресурсы' : 'Мои ВМ' ?> <small><?= count($monitoredGuests) ?></small></h2>
                 <input type="search" id="monitor-search" placeholder="Поиск по имени или IP" aria-label="Поиск по имени или IP">
             </header>
             <div class="monitor-table">
@@ -97,6 +97,10 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
             <div id="monitor-charts" hidden>
                 <section><h3>Нагрузка CPU</h3><div class="monitor-chart"><canvas id="monitor-cpu" aria-label="Нагрузка CPU" role="img"></canvas></div></section>
                 <section><h3>Нагрузка RAM</h3><div class="monitor-chart"><canvas id="monitor-ram" aria-label="Нагрузка RAM" role="img"></canvas></div></section>
+                <?php if ($workspaceLite): ?>
+                <section><h3>Диски · чтение и запись</h3><div class="monitor-chart"><canvas id="monitor-disk" aria-label="Скорость чтения и записи дисков" role="img"></canvas></div></section>
+                <section><h3>Сеть · входящий и исходящий трафик</h3><div class="monitor-chart"><canvas id="monitor-network" aria-label="Скорость сети" role="img"></canvas></div></section>
+                <?php endif; ?>
             </div>
         </aside>
     </div>
@@ -108,7 +112,7 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
     </details>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-<script src="/js/cabinet-monitoring.js?v=2" defer></script>
+<script src="/js/cabinet-monitoring.js?v=3" defer></script>
 <script src="/js/service-overview.js?v=<?= (int)filemtime(__DIR__ . '/../js/service-overview.js') ?>" defer></script>
 <?php if ($workspaceLite && !$embedded): ?></div><?php endif; ?>
 </body>

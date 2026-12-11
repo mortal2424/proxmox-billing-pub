@@ -338,7 +338,7 @@ $title = "Документация | HomeVlad Cloud";
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/workspace.css?v=13">
         <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
     <?php endif; ?>
     <style>
@@ -1877,6 +1877,16 @@ $title = "Документация | HomeVlad Cloud";
                             </div>
 
                             <?php endif; ?>
+                            <?php if ($workspaceLite): ?>
+                            <section class="docs-start" aria-labelledby="docs-start-title">
+                                <h2 id="docs-start-title">С чего начать</h2>
+                                <div class="docs-start-grid">
+                                    <div><a href="/docs/docs.php?action=search&amp;q=заказать">Создать первый ресурс</a><p>Выберите зону, тип сервера, образ и ресурсы. После создания проверьте IP и данные доступа в карточке.</p></div>
+                                    <div><a href="/docs/docs.php?action=search&amp;q=консоль">Подключиться к серверу</a><p>Откройте консоль из списка ресурсов или подключитесь по SSH/RDP. Для сетевого входа проверьте доступность гостя.</p></div>
+                                    <div><a href="/docs/docs.php?action=search&amp;q=баланс">Разобраться с оплатой</a><p>Пополнение, история платежей и расходы доступны в кабинете. Заявки на перевод проходят проверку поступления.</p></div>
+                                </div>
+                            </section>
+                            <?php endif; ?>
                             <?php $homeDocs = $featured_docs ?: ($workspaceLite ? $popular_docs : []); ?>
                             <?php if ($homeDocs): ?>
                                 <h2 style="color: var(--docs-text); margin-bottom: 20px;">
@@ -1890,7 +1900,7 @@ $title = "Документация | HomeVlad Cloud";
                                                     <i class="fas <?= $doc['category_icon'] ?? 'fa-file' ?>"></i>
                                                 </div>
                                                 <div class="docs-card-title">
-                                                    <h3><?= htmlspecialchars($doc['title']) ?></h3>
+                                                    <h3><a href="/docs/docs.php?action=view&amp;doc=<?= urlencode($doc['slug']) ?>"><?= htmlspecialchars($doc['title']) ?></a></h3>
                                                     <div class="docs-card-category">
                                                         <i class="fas fa-folder"></i>
                                                         <?= htmlspecialchars($doc['category_name'] ?? 'Без категории') ?>
@@ -1898,7 +1908,7 @@ $title = "Документация | HomeVlad Cloud";
                                                 </div>
                                             </div>
                                             <div class="docs-card-body">
-                                                <p class="docs-card-excerpt"><?= htmlspecialchars(substr($doc['excerpt'] ?? '', 0, 150)) ?></p>
+                                                <p class="docs-card-excerpt"><?= htmlspecialchars(mb_substr(trim($doc['excerpt'] ?? '') ?: trim(html_entity_decode(strip_tags($doc['content'] ?? ''), ENT_QUOTES, 'UTF-8')), 0, $workspaceLite ? 280 : 150)) ?></p>
                                             </div>
                                             <div class="docs-card-footer">
                                                 <div class="docs-card-meta">
@@ -2263,6 +2273,7 @@ $title = "Документация | HomeVlad Cloud";
                     $doc_count_stmt = $pdo->prepare("SELECT COUNT(*) FROM docs WHERE category_id = ? AND status = 'published'");
                     $doc_count_stmt->execute([$category['id']]);
                     $doc_count = $doc_count_stmt->fetchColumn();
+                    if ($workspaceLite && !$doc_count && $category_slug !== $category['slug']) continue;
                 ?>
                 <div class="docs-category-item-right">
                     <a href="/docs/docs.php?action=list&category=<?= $category['slug'] ?>"

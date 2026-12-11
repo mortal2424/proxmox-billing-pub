@@ -22,7 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && (isset($_GET['status']) || isset($_G
     exit;
 }
 $_SESSION['update_csrf'] ??= bin2hex(random_bytes(32));
-$message = '';
+$message = $_SESSION['update_check_message'] ?? '';
+unset($_SESSION['update_check_message']);
 $error = '';
 $manifest = null;
 $trustError = '';
@@ -43,7 +44,9 @@ try {
         $action = $_POST['action'] ?? '';
         if ($action === 'check') {
             $releases = refreshUpdateCatalogCache();
-            $message = 'Список обновлений проверен.';
+            $_SESSION['update_check_message'] = 'Каталог проверен ' . date('d.m.Y H:i:s') . '.';
+            header('Location: /admin/update.php', true, 303);
+            exit;
         } elseif ($action === 'preview') {
             $manifest = releaseManifest($version);
             $conflicts = previewUpdate(dirname(__DIR__), $manifest);
@@ -98,9 +101,7 @@ require __DIR__ . '/admin_sidebar.php';
     <?php if (getenv('HOMEVLAD_IMMUTABLE_IMAGE') === '1'): ?>
         <p class="aw-service-notice">Для установки обновления пересоберите Docker-образ и пересоздайте контейнер, сохранив тома.</p>
     <?php endif; ?>
-    <?php if ($message): ?><p class="aw-service-notice" role="status"><?= htmlspecialchars($message) ?></p><?php endif; ?>
-    <?php if ($error): ?><p class="aw-service-notice" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
-    <p id="update-job-result" class="aw-service-notice" role="status" hidden></p>
+    <p id="update-job-result" class="aw-service-notice" role="status"<?= $message || $error ? '' : ' hidden' ?> data-check-result="<?= $message || $error ? '1' : '0' ?>"><?= htmlspecialchars($error ?: $message) ?></p>
 
     <section class="aw-card" id="update-job" hidden>
         <header class="aw-card-head"><h2>Ход установки</h2></header>
@@ -239,6 +240,7 @@ require __DIR__ . '/admin_sidebar.php';
                 section.hidden = finished;
                 result.hidden = !finished;
                 if (finished) {
+                    if (result.dataset.checkResult === '1') return;
                     result.textContent = job.version + ' · ' + labels[job.state] + (job.message ? ' · ' + job.message : '');
                     return;
                 }

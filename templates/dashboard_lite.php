@@ -60,7 +60,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <title>Инфраструктура | HomeVlad Cloud</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/workspace.css?v=12">
+    <link rel="stylesheet" href="/css/workspace.css?v=13">
     <link rel="stylesheet" href="/css/cloud-overview.css?v=7">
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="/js/cloud-overview.js?v=3" defer></script>
@@ -73,7 +73,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
             <header class="cloud-welcome">
                 <h1>Обзор</h1>
                 <div class="cloud-quick" aria-label="Быстрые действия">
-                    <?= homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ВМ', $orderBlock) ?>
+                    <?= homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ресурсы', $orderBlock) ?>
                     <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить</a>
                     <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
                 </div>

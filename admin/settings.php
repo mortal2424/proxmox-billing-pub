@@ -11,6 +11,7 @@ if (!isAdmin()) {
 
 $db = new Database();
 $pdo = $db->getConnection();
+require_once __DIR__ . '/../includes/payment_settings.php';
 
 // Создаем таблицы если не существуют (старый проверенный код)
 safeQuery($pdo, "CREATE TABLE IF NOT EXISTS tariffs (
@@ -124,6 +125,12 @@ $smtpSettings = safeQuery($pdo, "SELECT * FROM smtp_settings ORDER BY id DESC LI
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requirePostCsrf();
     try {
+        if (isset($_POST['save_payment_settings'])) {
+            savePanelPaymentSettings($pdo, $_POST);
+            $_SESSION['success'] = 'Реквизиты оплаты сохранены';
+            header('Location: /admin/settings.php#payments', true, 303);
+            exit;
+        }
         // Обработка тарифов
         if (isset($_POST['add_tariff'])) {
             $isCustom = isset($_POST['is_custom']) ? 1 : 0;
@@ -387,13 +394,16 @@ $promotions = safeQuery($pdo, "SELECT * FROM promotions ORDER BY is_active DESC,
 $defaultPrices = safeQuery($pdo, "SELECT * FROM resource_prices LIMIT 1")->fetch(PDO::FETCH_ASSOC);
 
 // Исправленный запрос для кастомных ресурсов с использованием hostname и full_name
+require_once __DIR__ . '/../includes/billing_schema.php';
+$billingGuestJoin = billingUsesGuestId($pdo) ? 'vb.guest_id = v.id'
+    : 'vb.vm_id = v.vm_id AND vb.user_id = v.user_id AND (SELECT COUNT(*) FROM vms candidate WHERE candidate.vm_id=vb.vm_id AND candidate.user_id=vb.user_id)=1';
 $customResources = safeQuery($pdo, "
     SELECT
         vb.*,
         IFNULL(v.hostname, CONCAT('VM #', vb.vm_id)) as vm_name,
         u.full_name as user_fullname
     FROM vm_billing vb
-    LEFT JOIN vms v ON vb.vm_id = v.vm_id
+    LEFT JOIN vms v ON $billingGuestJoin
     JOIN users u ON vb.user_id = u.id
     ORDER BY vb.created_at DESC
 ")->fetchAll(PDO::FETCH_ASSOC);
@@ -1375,7 +1385,9 @@ require 'admin_header.php';
         <?php unset($_SESSION['error']); ?>
     <?php endif; ?>
 
+    <?php $paymentSettings = panelPaymentSettings($pdo); ?>
     <div class="settings-tabs" role="tablist" aria-label="Разделы системных настроек" hidden>
+        <button type="button" role="tab" id="settings-tab-payments" aria-controls="settings-panel-payments" aria-selected="false" tabindex="-1">Оплата</button>
         <button type="button" role="tab" id="settings-tab-tariffs" aria-controls="settings-panel-tariffs" aria-selected="false" tabindex="-1">Тарифы</button>
         <button type="button" role="tab" id="settings-tab-prices" aria-controls="settings-panel-prices" aria-selected="false" tabindex="-1">Базовые цены</button>
         <button type="button" role="tab" id="settings-tab-features" aria-controls="settings-panel-features" aria-selected="false" tabindex="-1">Возможности</button>
@@ -1384,6 +1396,7 @@ require 'admin_header.php';
         <button type="button" role="tab" id="settings-tab-telegram" aria-controls="settings-panel-telegram" aria-selected="false" tabindex="-1">Telegram</button>
         <button type="button" role="tab" id="settings-tab-smtp" aria-controls="settings-panel-smtp" aria-selected="false" tabindex="-1">SMTP</button>
     </div>
+    <?php require __DIR__ . '/views/payment-settings.php'; ?>
     <section class="settings-panel" role="tabpanel" id="settings-panel-telegram" aria-labelledby="settings-tab-telegram">
     <div class="settings-grid settings-telegram-grid">
         <!-- Telegram Support Bot -->
@@ -2140,7 +2153,7 @@ require 'admin_header.php';
     }
     let remembered;
     try { remembered = sessionStorage.getItem(storageKey); } catch {}
-    select(buttons.find(button => button.id === remembered) || buttons[0]);
+    select(buttons.find(button => button.id === 'settings-tab-' + location.hash.slice(1)) || buttons.find(button => button.id === remembered) || buttons[0]);
     list.hidden = false;
     buttons.forEach((button, index) => {
         button.addEventListener('click', () => select(button, true));

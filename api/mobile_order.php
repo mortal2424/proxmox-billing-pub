@@ -30,7 +30,7 @@ try {
             mobileRespond(['error'=>'Проверьте заполнение заказа'], 400);
         }
     }
-    $order = array_intersect_key($input, array_flip(['vm_type','zone_id','hostname','network_pool','storage_pool','tariff_id','cloud_image','template']));
+    $order = array_intersect_key($input, array_flip(['vm_type','zone_id','hostname','network_pool','storage_pool','tariff_id','cloud_image','template','order_request']));
     $order['install_method'] = 'cloud';
     $order['require_unique_hostname'] = true;
     session_write_close();

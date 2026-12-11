@@ -67,15 +67,30 @@
             if (!response.ok || !data.success || typeof Chart !== 'function') throw new Error();
             charts.forEach(chart => chart.destroy());
             history.hidden = false;
-            const label = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
-            charts = [['monitor-cpu', data.cpuData], ['monitor-ram', data.memData.map((value, index) =>
-                value === null || !data.memTotalData[index] ? null : 100 * value / data.memTotalData[index])]].map(([id, values]) =>
+            const label = new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'UTC'});
+            const number = value => value === null || value === undefined || !Number.isFinite(Number(value)) ? null : Number(value);
+            const specifications = [
+                ['monitor-cpu', '%', [['CPU', data.cpuData]]],
+                ['monitor-ram', '%', [['RAM', data.memData.map((value, index) =>
+                    value === null || !Number(data.memTotalData[index]) ? null : 100 * value / data.memTotalData[index])]]],
+                ['monitor-disk', 'КиБ/с', [['Чтение', data.diskReadData], ['Запись', data.diskWriteData]]],
+                ['monitor-network', 'Мибит/с', [['Входящий', data.netInData], ['Исходящий', data.netOutData]]],
+            ];
+            charts = specifications.filter(([id]) => byId(id)).map(([id, unit, series]) =>
                 new Chart(byId(id), {
                     type: 'line',
-                    data: { labels: data.timestamps.map(value => label.format(value)), datasets: [
-                        {data: values, borderColor: '#009d89', backgroundColor: '#00a69022', fill:true, pointRadius:0, tension:.2}
-                    ] },
-                    options: {maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{maxTicksLimit:5}},y:{min:0,ticks:{callback:percent}}}}
+                    data: {datasets: series.map(([name, values], index) => ({
+                        label: name, data: data.timestamps.map((time, point) => ({x:time, y:number(values?.[point])})),
+                        borderColor: index ? '#7188df' : '#009d89', backgroundColor: '#00a69014',
+                        fill: series.length === 1, pointRadius:0, tension:.2, spanGaps:false
+                    }))},
+                    options: {maintainAspectRatio:false, parsing:false,
+                        plugins:{legend:{display:series.length > 1}, tooltip:{callbacks:{
+                            title: items => items.length ? label.format(items[0].parsed.x) : '',
+                            label: item => item.dataset.label + ': ' + Number(item.parsed.y).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' ' + unit
+                        }}},
+                        scales:{x:{type:'linear', min:data.rangeStart, max:data.rangeEnd, ticks:{maxTicksLimit:5, callback:value=>label.format(value)}},
+                            y:{min:0, title:{display:true,text:unit}, ticks:{callback:value=>Number(value).toLocaleString('ru-RU')}}}}
                 }));
             message.textContent = '';
         } catch (error) {

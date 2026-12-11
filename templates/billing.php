@@ -8,6 +8,10 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 checkAuth();
+require __DIR__ . '/headers/workspace_preference.php';
+$_SESSION['topup_csrf'] ??= bin2hex(random_bytes(32));
+$topupRequest = is_string($_POST['topup_request'] ?? null) && preg_match('/^[a-f0-9]{32}$/D', $_POST['topup_request'])
+    ? $_POST['topup_request'] : bin2hex(random_bytes(16));
 
 $db = new Database();
 $pdo = $db->getConnection();
@@ -127,6 +131,9 @@ $debits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $stmt = $pdo->prepare("SELECT * FROM legal_entity_info LIMIT 1");
 $stmt->execute();
 $legal_entity = $stmt->fetch();
+require_once __DIR__ . '/../includes/payment_settings.php';
+$paymentSettings = panelPaymentSettings($pdo);
+$topupMethods = availableTopupMethods($paymentSettings, $legal_entity);
 
 // Получаем статистику по платежам
 $stmt = $pdo->prepare("
@@ -299,6 +306,19 @@ $invoice_number = '';
 
 // Обработка генерации PDF счета
 if (isset($_GET['download_invoice'])) {
+    if ($workspaceLite) {
+        $invoiceQuery = $pdo->prepare("SELECT * FROM payments WHERE user_id=? AND invoice_number=? AND payment_method='invoice'");
+        $invoiceQuery->execute([$user_id, is_string($_GET['invoice_number'] ?? null) ? $_GET['invoice_number'] : '']);
+        $invoicePayment = $invoiceQuery->fetch(PDO::FETCH_ASSOC);
+        if (!$invoicePayment || !$legal_entity) { http_response_code(404); exit('Счёт не найден'); }
+        require_once __DIR__ . '/../includes/customer_invoice.php';
+        $pdf = new Dompdf(['defaultFont'=>'DejaVu Sans', 'isRemoteEnabled'=>false, 'isPhpEnabled'=>false]);
+        $pdf->loadHtml(customerInvoiceHtml($invoicePayment, $user, $legal_entity, $paymentSettings['invoice_style']));
+        $pdf->setPaper('A4');
+        $pdf->render();
+        $pdf->stream('invoice-' . (int)$invoicePayment['id'] . '.pdf');
+        exit;
+    }
     generateInvoicePDF($pdo, $user_id, $_GET['invoice_number'], $_GET['amount'], $legal_entity);
     exit;
 }
@@ -306,6 +326,19 @@ if (isset($_GET['download_invoice'])) {
 // Обработка формы пополнения баланса
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amount'])) {
     try {
+        if ($workspaceLite) {
+            if (!is_string($_POST['topup_csrf'] ?? null) || !hash_equals($_SESSION['topup_csrf'], $_POST['topup_csrf'])) {
+                throw new RuntimeException('Сессия формы истекла. Обновите страницу');
+            }
+            require_once __DIR__ . '/../includes/customer_topup.php';
+            $payment = createCustomerTopup($pdo, (int)$user_id, $_POST, $topupMethods);
+            $amount = (float)$payment['amount'];
+            $payment_method = $payment['payment_method'];
+            $control_word = $payment['control_word'];
+            $invoice_number = $payment['invoice_number'] ?? '';
+            $payment_id = (int)$payment['id'];
+            $success = true;
+        } else {
         $amount = (float)$_POST['amount'];
         $payment_method = $_POST['payment_method'] ?? '';
 
@@ -343,6 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amount'])) {
 
         $payment_id = $pdo->lastInsertId();
         $success = true;
+        }
 
     } catch (Exception $e) {
         $errors[] = $e->getMessage();
@@ -648,7 +682,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/workspace.css?v=13">
         <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
     <?php endif; ?>
     <title><?= $title ?></title>
@@ -1957,6 +1991,7 @@ $title = "Биллинг | HomeVlad Cloud";
             <?php endif; ?>
 
             <!-- Форма пополнения баланса -->
+            <?php if ($workspaceLite): require __DIR__ . '/headers/workspace_topup.php'; else: ?>
             <div class="payment-section">
                 <h2 class="section-title">
                     <i class="fas fa-plus-circle"></i> Пополнение баланса
@@ -2117,6 +2152,7 @@ $title = "Биллинг | HomeVlad Cloud";
             </div>
 
             <!-- Табы истории -->
+            <?php endif; ?>
             </div>
             <section class="billing-history" aria-labelledby="billing-history-heading">
                         <header class="billing-history-head">
@@ -2433,6 +2469,7 @@ $title = "Биллинг | HomeVlad Cloud";
             });
 
             // Выбор метода оплаты
+            <?php if (!$workspaceLite): ?>
             const paymentMethods = document.querySelectorAll('.payment-method-card');
             const paymentDetails = document.querySelectorAll('.payment-details-container');
             const paymentMethodInput = document.getElementById('payment_method');
@@ -2458,6 +2495,7 @@ $title = "Биллинг | HomeVlad Cloud";
                 });
             });
 
+            <?php endif; ?>
             // Переключение между вкладками истории
             const historyTabs = document.querySelectorAll('.history-tab');
             const historyContents = document.querySelectorAll('.history-content');
@@ -2497,6 +2535,7 @@ $title = "Биллинг | HomeVlad Cloud";
             });
 
             // Генерация контрольного слова
+            <?php if (!$workspaceLite): ?>
             function generateControlWord() {
                 const adjectives = ['быстрый', 'надежный', 'безопасный', 'удобный', 'современный', 'умный', 'цифровой'];
                 const nouns = ['платеж', 'перевод', 'взнос', 'депозит', 'баланс', 'счет', 'кошелек'];
@@ -2530,6 +2569,7 @@ $title = "Биллинг | HomeVlad Cloud";
                 }
             });
 
+            <?php endif; ?>
             // Обработка уведомлений из сессии
             <?php if (isset($_SESSION['message'])): ?>
                 showNotification("<?= addslashes($_SESSION['message']) ?>", "<?= $_SESSION['message_type'] ?? 'info' ?>");

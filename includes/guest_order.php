@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/zone_placement.php';
 require_once __DIR__ . '/guest_initial_password.php';
+require_once __DIR__ . '/guest_order_requests.php';
 
 function guestOrderContext(PDO $pdo, int $user_id): array
 {
@@ -49,6 +50,11 @@ function guestOrderZones(PDO $pdo, int $userId): array
 }
 
 function submitGuestOrder(int $user_id, array $input): array
+{
+    return withGuestOrderRequest($user_id, $input, static fn(array $parameters): array => performGuestOrder($user_id, $parameters));
+}
+
+function performGuestOrder(int $user_id, array $input): array
 {
     return withGuestOperationLocks(['user:' . $user_id], static function () use ($user_id, $input): array {
         $pdo = (new Database())->getConnection();
@@ -227,7 +233,7 @@ function submitGuestOrder(int $user_id, array $input): array
             $media = $vmType === 'qemu' ? ($fromCloud ? '' : (string)($input['iso'] ?? '')) : (string)$template;
             [$creationResult, $node] = withGuestOperationLocks(['placement-zone:' . $zoneId], function () use (
                 $pdo, $zoneId, $vmType, $networkPool, $storagePool, $media, $total_cpu, $total_ram, $total_disk,
-                $osType, $hostname, $password, $generatedPassword, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware
+                $osType, $hostname, $password, $generatedPassword, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware, $input
             ) {
                 if (!zoneAllowsUser($pdo, $zoneId, $user_id)) {
                     throw new Exception('Зона доступности недоступна');
@@ -244,6 +250,7 @@ function submitGuestOrder(int $user_id, array $input): array
                 $network = $placement['network'];
                 $storage = $placement['storage'];
                 $vmParams = [
+                    'order_request' => $input['order_request'] ?? null,
                     'vm_type' => $vmType,
                     'hostname' => $hostname,
                     'password' => $password,

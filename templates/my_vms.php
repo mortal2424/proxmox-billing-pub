@@ -45,11 +45,11 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=12">
+        <link rel="stylesheet" href="/css/workspace.css?v=13">
         <link rel="stylesheet" href="/css/cloud-overview.css?v=7">
         <script src="/js/cloud-overview.js?v=3" defer></script>
     <?php endif; ?>
-    <title><?= $title ?></title>
+    <title><?= $workspaceLite ? 'Мои ресурсы | HomeVlad Cloud' : $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="../img/cloud.png" type="image/png">
@@ -1340,12 +1340,12 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-server"></i> Мои ВМ
+                    <i class="fas fa-server"></i> <?= $workspaceLite ? 'Мои ресурсы' : 'Мои ВМ' ?>
                 </h1>
                     <p>Найдите нужную ВМ или контейнер и управляйте им из списка.</p>
                 </div>
                 <div class="header-actions">
-                    <?= homevladLicenseAction('order_vm.php', 'btn-order', '<i class="fas fa-plus"></i> Заказать ВМ', $orderBlock) ?>
+                    <?= homevladLicenseAction('order_vm.php', 'btn-order', '<i class="fas fa-plus"></i> ' . ($workspaceLite ? 'Создать ресурсы' : 'Заказать ВМ'), $orderBlock) ?>
                     <button class="btn-refresh" onclick="refreshAll()">
                         <i class="fas fa-sync-alt"></i> Обновить
                     </button>
@@ -1475,7 +1475,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                 </div>
                 <h3 class="empty-text">У вас пока нет виртуальных серверов</h3>
                 <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px;">
-                    <?= homevladLicenseAction('order_vm.php', 'btn-order', '<i class="fas fa-plus"></i> Создать ВМ', $orderBlock) ?>
+                    <?= homevladLicenseAction('order_vm.php', 'btn-order', '<i class="fas fa-plus"></i> ' . ($workspaceLite ? 'Создать ресурсы' : 'Создать ВМ'), $orderBlock) ?>
                     <?= homevladLicenseAction('order_vm.php?vm_type=lxc', 'btn-order', '<i class="fas fa-box"></i> Создать контейнер', $orderBlock) ?>
                 </div>
             </div>
