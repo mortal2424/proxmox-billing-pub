@@ -578,6 +578,7 @@ CREATE TABLE `proxmox_nodes` (
   `status` enum('online','offline','unknown') DEFAULT 'unknown',
   `last_check` timestamp NULL DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
+  `enforce_resource_capacity` tinyint(1) NOT NULL DEFAULT 0,
   `available_for_users` tinyint(1) DEFAULT 1,
   `is_cluster_master` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Флаг главной ноды кластера',
   `ip` varchar(45) DEFAULT NULL

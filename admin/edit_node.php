@@ -15,6 +15,8 @@ $db = new Database();
 $pdo = $db->getConnection();
 require_once __DIR__ . '/../includes/node_admin_guard.php';
 requireNodeAdministrator($pdo);
+require_once __DIR__ . '/../includes/node_resource_capacity.php';
+$capacitySchemaReady = nodeCapacityPolicySchema($pdo)['ready'];
 
 // Получаем данные ноды
 $node = null;
@@ -95,6 +97,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $is_active = isset($_POST['is_active']) ? 1 : 0;
             $description = trim($_POST['description'] ?? '');
             $is_cluster_master = isset($_POST['is_cluster_master']) ? 1 : 0;
+            $enforce_resource_capacity = isset($_POST['enforce_resource_capacity']) ? 1 : 0;
+            if (!$capacitySchemaReady) throw new RuntimeException('Сначала выполните миграцию настройки ресурсов нод.');
 
             // Валидация
             if (empty($cluster_id)) {
@@ -154,6 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'is_active' => $is_active,
                 'description' => $description,
                 'is_cluster_master' => $is_cluster_master,
+                'enforce_resource_capacity' => $enforce_resource_capacity,
                 'status' => $new_status,
                 'last_check' => date('Y-m-d H:i:s'),
                 'id' => $node['id']
@@ -1132,6 +1137,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </span>
                                 </label>
 
+                                                                <label class="checkbox-container">
+                                    <input type="checkbox" name="enforce_resource_capacity" id="enforceResourceCapacity" <?= ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['node_form']) ? isset($_POST['enforce_resource_capacity']) : !empty($node['enforce_resource_capacity'])) ? 'checked' : '' ?> <?= !$capacitySchemaReady ? 'disabled' : '' ?>>
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">Не допускать переподписку CPU и RAM <span class="checkbox-hint">Перед размещением суммируются CPU и RAM всех ВМ и контейнеров, включая остановленные. Если нового ресурса не хватает хотя бы по одному лимиту, нода пропускается. Лимит CPU — число логических процессоров ноды (потоков). По умолчанию выключено.</span></span>
+                                </label>
+                                <?php if (!$capacitySchemaReady): ?><p class="form-hint">Для включения выполните миграцию <code>php cronjobs/migrate_node_resource_capacity.php --apply-offline</code> после резервного копирования БД.</p><?php endif ?>
                                 <label class="checkbox-container">
                                     <input type="checkbox"
                                            name="is_cluster_master"

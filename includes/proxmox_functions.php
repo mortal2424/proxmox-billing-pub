@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/node_resource_capacity.php';
+require_once __DIR__ . '/guest_operation_lock.php';
 require_once __DIR__ . '/license_guard.php';
 require_once __DIR__ . '/node_credentials.php';
 require_once __DIR__ . '/ProxmoxCommandApi.php';
@@ -177,10 +179,15 @@ class ProxmoxAPI {
         }
     }
 
+    private function withNodeCapacityGuard(array $params, callable $operation): mixed {
+        return withNodeResourceCapacity($this->pdo,(int)$this->nodeId,$this->nodeName,[$this,'request'],
+            (int)($params['cpu'] ?? 1),(int)($params['ram'] ?? 1024),$operation);
+    }
+
     public function createVM($params) {
         return homevladLicensedMutation($this->pdo, [
             'vms_created' => 1, 'vcpu' => (int)($params['cpu'] ?? 1), 'ram_mib' => (int)($params['ram'] ?? 1024),
-        ], fn() => $this->createLicensedVM($params));
+        ], fn() => $this->withNodeCapacityGuard($params, fn() => $this->createLicensedVM($params)));
     }
 
     private function createLicensedVM($params) {
@@ -533,7 +540,7 @@ public function getLXCTemplates() {
 public function createLXC($params) {
     return homevladLicensedMutation($this->pdo, [
         'vms_created' => 1, 'vcpu' => (int)($params['cpu'] ?? 1), 'ram_mib' => (int)($params['ram'] ?? 1024),
-    ], fn() => $this->createLicensedLXC($params));
+    ], fn() => $this->withNodeCapacityGuard($params, fn() => $this->createLicensedLXC($params)));
 }
 
 private function createLicensedLXC($params) {

@@ -87,8 +87,8 @@ function importProxmoxMembers(PDO $db, array $connection, array $members): array
         $existing = $db->query('SELECT cluster_id,node_name,hostname,api_port,is_cluster_master FROM proxmox_nodes')->fetchAll(PDO::FETCH_ASSOC);
         $secret = encryptNodePassword($refresh ? decryptNodePassword($connection['password']) : $connection['password']);
         $insert = $db->prepare('INSERT INTO proxmox_nodes
-            (cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,last_check,status,available_for_users)
-            VALUES (?,?,?,?,22,?,?,?,?,?,NOW(),?,?)');
+            (cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,last_check,status,available_for_users,enforce_resource_capacity)
+            VALUES (?,?,?,?,22,?,?,?,?,?,NOW(),?,?,?)');
         $count = 0;
         foreach ($hosts as $name => $hostname) {
             foreach ($existing as $node) {
@@ -114,7 +114,7 @@ function importProxmoxMembers(PDO $db, array $connection, array $members): array
             if ($license !== null) homevladAssertLicense($db, $license, ['nodes' => 1]);
             $insert->execute([$zone,$name,$hostname,$connection['api_port'],$connection['username'],
                 $secret,(int)($connection['is_active'] && $status === 'online'),$connection['description'],(int)$master,
-                $status,(int)(!$refresh && ($connection['available_for_users'] ?? true))]);
+                $status,(int)(!$refresh && ($connection['available_for_users'] ?? true)),(int)(!$refresh && !empty($connection['enforce_resource_capacity']))]);
             ++$count;
         }
         $db->commit();

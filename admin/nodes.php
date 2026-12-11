@@ -38,6 +38,7 @@ $activeNodes = count(array_filter($nodes, function($node) {
 $inactiveNodes = $totalNodes - $activeNodes;
 
 $title = "Ноды и зоны доступности | HomeVlad Cloud";
+$adminHeadContent = '<link rel="stylesheet" href="/admin/css/node-hardware.css?v=1"><script src="/admin/js/node-hardware.js?v=1" defer></script>';
 require 'admin_header.php';
 require_once __DIR__ . '/../includes/license_guard.php';
 $zoneBlock = homevladLicenseBlockReason($pdo, ['zones'=>1]);
@@ -51,7 +52,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
-    <link rel="icon" href="../img/cloud.png" type="image/png">
+
     <style>
         <?php include __DIR__ . '/../admin/css/admin_style.css'; ?>
 
@@ -899,6 +900,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
         <div class="section-wrapper aw-record-surface" id="record-nodes" data-record-list>
             <div class="section-header">
                 <h2><i class="fas fa-server"></i> Список нод</h2>
+                <button type="button" class="form-btn form-btn-secondary" id="node-hardware-refresh"><i class="fas fa-rotate" aria-hidden="true"></i> Обновить конфигурации</button>
                 <input type="search" data-record-search aria-label="Поиск по списку" placeholder="Поиск по списку">
                 <div class="section-actions">
                     <?= homevladLicenseAction('add_node.php', 'btn-icon btn-edit', '<i class="fas fa-plus"></i>', $nodeBlock) ?>
@@ -913,6 +915,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                             <tr>
                                 <th>Зона доступности</th>
                                 <th>Нода</th>
+                                <th>Конфигурация</th>
                                 <th>Адрес</th>
                                 <th>Порт</th>
                                 <th>Доступность</th>
@@ -934,6 +937,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                         <small style="color: var(--nodes-text-muted);">ID: <?= $node['id'] ?></small>
                                     </div>
                                 </td>
+                                <td class="node-hardware" data-node-hardware="<?= (int)$node['id'] ?>"><strong class="node-hardware-model" data-hardware-model>Модель CPU: —</strong><div class="node-hardware-details"><span><i class="fas fa-microchip" aria-hidden="true"></i><span data-hardware-cores>Ядер: — · потоков: —</span></span><span><i class="fas fa-memory" aria-hidden="true"></i><span data-hardware-memory>RAM: —</span></span></div><small class="node-hardware-state" role="status">Получаем конфигурацию…</small></td>
                                 <td><?= htmlspecialchars($node['hostname']) ?></td>
                                 <td><?= $node['api_port'] ?></td>
                                 <td>

@@ -3,6 +3,7 @@ require_once __DIR__ . '/zone_access.php';
 require_once __DIR__ . '/proxmox_functions.php';
 require_once __DIR__ . '/cloud_images.php';
 require_once __DIR__ . '/storage_placement.php';
+require_once __DIR__ . '/node_resource_capacity.php';
 
 function placementNodes(PDO $pdo, int $zone): array
 {
@@ -40,7 +41,7 @@ function appliedPlacementSdn(ProxmoxAPI $api, array $interfaces, bool $strict = 
 }
 
 function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool, string $storagePool,
-    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = ''): array
+    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = '', ?callable $clientFactory = null): array
 {
     if (!in_array($type, ['qemu', 'lxc'], true) || min($cpu,$ram,$disk) < 1 || $storagePool === '' || $networkPool === '') {
         throw new InvalidArgumentException('Выберите пул сети и пул хранилищ');
@@ -57,7 +58,7 @@ function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool,
         $bridges = $available['network'][$networkPool] ?? [];
         if (!$bridges) continue;
         try {
-            $api = placementClient($node, $pdo);
+            $api = $clientFactory !== null ? $clientFactory($node,$pdo) : placementClient($node, $pdo);
             $base = '/nodes/' . rawurlencode($node['node_name']);
             $status = $api->request('GET', $base . '/status');
             $cpuLoad = (float)($status['cpu'] ?? 1);
@@ -67,16 +68,22 @@ function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool,
             $load = max($cpuLoad, $memoryTotal > 0 ? $memoryUsed / $memoryTotal : 1);
             if ($load * 100 >= $threshold) continue;
             $guestCount = 0;
+            $inventories = [];
             foreach (['qemu', 'lxc'] as $guestType) {
                 $guests = $api->request('GET', $base . '/' . $guestType);
                 if (!is_array($guests)) {
                     throw new RuntimeException('Не удалось получить список гостей');
                 }
+                $inventories[$guestType] = $guests;
                 $guestCount += count(array_filter($guests, static fn(array $guest): bool => empty($guest['template'])));
             }
             if ($guestCount >= (int)($node['max_vms_per_node'] ?? 50)) continue;
             $freeRam = (int)($status['memory']['free'] ?? 0);
             if ($freeRam < $ram * 1048576 || (int)($status['cpuinfo']['cpus'] ?? 0) < $cpu) continue;
+            if (!empty($node['enforce_resource_capacity'])) {
+                $budget = nodeResourceCapacityBudget($status, $inventories, static fn($kind,$id) => $api->request('GET', $base.'/'.$kind.'/'.$id.'/config'));
+                if (!nodeResourceCapacityFits($budget,$cpu,$ram)) continue;
+            }
             $network = '';
             $interfaces = $api->request('GET', $base . '/network', ['type'=>'any_bridge']);
             $selectedSdn = '';
@@ -130,7 +137,7 @@ function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool,
             error_log('Placement inventory unavailable for node ' . (int)$node['id']);
         }
     }
-    if (!$candidates) throw new RuntimeException('В выбранной зоне нет ноды, подходящей по лимитам, загрузке, сети, образу и хранилищу');
+    if (!$candidates) throw new RuntimeException('В выбранной зоне нет ноды, подходящей по CPU, RAM, лимитам, загрузке, сети, образу и хранилищу');
     usort($candidates, static fn($a,$b) => $a['score'] <=> $b['score']);
     return $candidates[0];
 }

@@ -1,0 +1,8 @@
+body.admin-workspace-shell .node-hardware { min-width: 235px; max-width: 330px; }
+.node-hardware-model { display: block; color: var(--console-ink,var(--nodes-text)); font-size: .8rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.node-hardware-details { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; color: var(--console-muted,var(--nodes-text-secondary)); font-size: .73rem; font-variant-numeric: tabular-nums; }
+.node-hardware-details span { display: inline-flex; align-items: center; gap: 5px; }
+.node-hardware-details i { color: var(--console-accent,var(--nodes-accent)); }
+.node-hardware-state { display: block; margin-top: 4px; color: var(--console-muted,var(--nodes-text-secondary)); font-size: .7rem; }
+#node-hardware-refresh { font: inherit; cursor: pointer; }
+#node-hardware-refresh[aria-busy="true"] { opacity: .6; }

@@ -14,6 +14,8 @@ $db = new Database();
 $pdo = $db->getConnection();
 require_once __DIR__ . '/../includes/node_admin_guard.php';
 requireNodeAdministrator($pdo);
+require_once __DIR__ . '/../includes/node_resource_capacity.php';
+$capacitySchemaReady = nodeCapacityPolicySchema($pdo)['ready'];
 
 $clusters = $pdo->query("SELECT id, name FROM proxmox_clusters WHERE is_active = 1 ORDER BY name")->fetchAll();
 
@@ -30,13 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
         $is_active = isset($_POST['is_active']) ? 1 : 0;
         $description = trim($_POST['description'] ?? '');
         $is_cluster_master = isset($_POST['is_cluster_master']) ? 1 : 0;
+        $enforce_resource_capacity = isset($_POST['enforce_resource_capacity']) ? 1 : 0;
+        if (!$capacitySchemaReady) throw new RuntimeException('Сначала выполните миграцию настройки ресурсов нод.');
 
         if (empty($cluster_id)) throw new Exception("Выберите зону доступности");
         if (empty($node_name)) throw new Exception("Имя ноды обязательно");
         if (empty($hostname)) throw new Exception("Адрес сервера обязателен");
 
         $connection = compact('cluster_id', 'node_name', 'hostname', 'api_port', 'username', 'password',
-            'is_active', 'description', 'is_cluster_master');
+            'is_active', 'description', 'is_cluster_master', 'enforce_resource_capacity');
         $members = discoverProxmoxMembers(new ProxmoxApiClient($connection), $node_name);
         $result = importProxmoxMembers($pdo, $connection, $members);
         $_SESSION['success'] = sprintf('Найдено нод: %d. Добавлено: %d.', count($members), $result['added']);
@@ -828,6 +832,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
                             <span class="checkmark"></span>
                             <span class="checkbox-label">Активная нода <span class="checkbox-hint">Нода будет использоваться для создания новых ВМ</span></span>
                         </label>
+                                                <label class="checkbox-container">
+                            <input type="checkbox" name="enforce_resource_capacity" id="enforceResourceCapacity" <?= isset($_POST['enforce_resource_capacity']) ? 'checked' : '' ?> <?= !$capacitySchemaReady ? 'disabled' : '' ?>>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">Не допускать переподписку CPU и RAM <span class="checkbox-hint">Перед размещением суммируются CPU и RAM всех ВМ и контейнеров, включая остановленные. Если нового ресурса не хватает хотя бы по одному лимиту, нода пропускается. Лимит CPU — число логических процессоров ноды (потоков). По умолчанию выключено. Применяется к новым нодам, найденным при добавлении.</span></span>
+                        </label>
+                        <?php if (!$capacitySchemaReady): ?><p class="form-hint">Для включения выполните миграцию <code>php cronjobs/migrate_node_resource_capacity.php --apply-offline</code> после резервного копирования БД.</p><?php endif ?>
                         <label class="checkbox-container">
                             <input type="checkbox" name="is_cluster_master" id="isClusterMaster">
                             <span class="checkmark"></span>
