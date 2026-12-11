@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.24",
+  "from": "3.0.0-Pre-release1.23",
+  "source_commit": "1dfa7282070b5eb362ce5d3823738c06ab45b60b",
+  "changelog": "Отдельная нарисованная иллюстрация облачного дата-центра для админки, оптимизированная в WebP.\nФон подключён к обоим вариантам оболочки нового административного интерфейса: рабочему дашборду и управлению ресурсами, а также общим формам, таблицам и системным страницам.\nСветлый и тёмный слои сохраняют читаемость. На мобильных используется прокручиваемый фон.\nИзменений схемы БД нет.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "08992b5e2f46a52e1ca7fec529c359a102b2317fc8a983d26c61b863b7537b9d",
+      "sha256": "197d282495581948faa91f4b54379382a022dace6d67b2180b871d1781836280"
+    },
+    "admin/css/admin-background.css": {
+      "before": null,
+      "sha256": "21d1e218bd1b35cb38dcc65629faea6b55eb8eb81b5a908139c13aae2681a47f"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "369f70fd223769bbdc534e7eab3a2671d45a85391c97119d7fd24cea4b05e2e5",
+      "sha256": "d71c105bfbfb4b286ef6136263e391aaf3d2b75dc36249f941a30fc1a9dcf92f"
+    },
+    "img/admin-cloud-campus-v1.webp": {
+      "before": null,
+      "sha256": "d8429554f19e0fc0cee882c6e2eb1bb4dee45c0566aac3105b1698cfdf4a9fd5"
+    },
+    "includes/version.php": {
+      "before": "853835469e6710f832bfa7a29c2248fb2aea48c50e4b9f705773d63f01fa97d1",
+      "sha256": "e0b9bb77b7b3866e33cde3f649b1f22e27bbf481a313faad8895ef7aa2c9496e"
+    }
+  }
+}
