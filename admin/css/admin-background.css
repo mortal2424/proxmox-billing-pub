@@ -1,0 +1,17 @@
+body.admin-cloud-background {
+    min-height: 100vh;
+    background-image: linear-gradient(105deg, #eef4fbed, #eef4fbd9 54%, #eef4fb88), url('/img/admin-cloud-campus-v1.webp');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+:root[data-theme="dark"] body.admin-cloud-background {
+    background-image: linear-gradient(105deg, #091726ed, #0b192acc 54%, #0b192a77), url('/img/admin-cloud-campus-v1.webp');
+}
+body.admin-cloud-background.admin-workspace-shell :is(.dashboard-wrapper,.settings-wrapper,.nodes-wrapper,.ticket-wrapper,.quotas-wrapper,.monitoring-wrapper,.editor-wrapper,.categories-wrapper,.payment-add-wrapper,.form-wrapper,.node-wrapper,.edit-wrapper,.cluster-wrapper,.updates-main,.main-content,.placement-workspace),
+body.admin-cloud-background > .aw-main {
+    background: transparent;
+}
+@media (max-width: 768px) {
+    body.admin-cloud-background { background-attachment: scroll; background-position: right top; }
+}

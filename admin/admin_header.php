@@ -50,6 +50,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <?php endif; ?>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=3" defer></script>
+    <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
 </head>
-<body class="admin-workspace-shell guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">
+<body class="admin-workspace-shell admin-cloud-background guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">
 <?php require __DIR__ . '/views/workspace-top.php'; ?>
