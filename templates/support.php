@@ -290,7 +290,8 @@ $listUrl = '/templates/support.php?tab=' . $tab;
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=13">
+        <link rel="stylesheet" href="/css/workspace.css?v=14">
+    <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
     <?php endif; ?>
     <link rel="stylesheet" href="/css/support.css">
 </head>

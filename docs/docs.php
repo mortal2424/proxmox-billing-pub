@@ -338,7 +338,8 @@ $title = "Документация | HomeVlad Cloud";
     <link rel="stylesheet" href="/css/themes.css">
     <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
-        <link rel="stylesheet" href="/css/workspace.css?v=13">
+        <link rel="stylesheet" href="/css/workspace.css?v=14">
+    <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
         <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
     <?php endif; ?>
     <style>

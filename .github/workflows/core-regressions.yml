@@ -42,6 +42,7 @@ jobs:
           php tools/test-security-regressions.php
           php tools/test-proxmox-token-policy.php .
           php tools/test-node-health.php
+          php tools/test-workspace-summary.php
           php tools/test-order-requests.php
           php tools/test-update-queue.php
           php tools/test-update-signature.php .

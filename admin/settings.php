@@ -409,6 +409,7 @@ $customResources = safeQuery($pdo, "
 ")->fetchAll(PDO::FETCH_ASSOC);
 
 $title = "Настройки сайта | HomeVlad Cloud";
+$adminHeadContent = '<link rel="stylesheet" href="/admin/css/payment-settings.css?v=1">';
 require 'admin_header.php';
 ?>
 <script src="/js/panel-dialog.js?v=165" defer></script>

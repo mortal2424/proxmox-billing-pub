@@ -37,6 +37,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
 
 </header>
 <script src="/js/cabinet-dialogs.js?v=2" defer></script>
+<script src="/js/workspace-navigation.js?v=1" defer></script>
 <script>
 (() => {
     const menus = document.querySelectorAll('.portal-account details');
@@ -51,58 +52,6 @@ if ($workspaceCurrent === 'vm_settings.php') {
             }
         });
     });
-    const toggle = document.getElementById('portal-sidebar-toggle');
-    const narrow = matchMedia('(max-width: 960px)');
-    const sidebarKey = 'homevlad-portal-sidebar';
-    let compact = false;
-    let mobileOpen = false;
-    try { compact = localStorage.getItem(sidebarKey) === 'compact'; } catch {}
-    function renderMenu() {
-        const expanded = narrow.matches ? mobileOpen : !compact;
-        const label = narrow.matches ? (expanded ? 'Закрыть меню' : 'Открыть меню')
-            : (expanded ? 'Свернуть меню' : 'Развернуть меню');
-        document.body.dataset.portalSidebar = narrow.matches ? (mobileOpen ? 'open' : 'closed') : (compact ? 'compact' : 'full');
-        toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.setAttribute('aria-label', label);
-        toggle.title = label;
-    }
-    renderMenu();
-    document.addEventListener('DOMContentLoaded', () => {
-        const sidebar = document.getElementById('portal-sidebar');
-        const menuSearch = document.getElementById('portal-menu-search');
-        if (!menuSearch) return;
-        menuSearch.addEventListener('input', () => {
-            const query = menuSearch.value.trim().toLocaleLowerCase('ru-RU');
-            const links = [...sidebar.querySelectorAll('.workspace-nav > a, .workspace-nav > span')];
-            links.forEach(link => { link.hidden = !link.textContent.toLocaleLowerCase('ru-RU').includes(query); });
-            document.getElementById('portal-menu-empty').hidden = links.some(link => !link.hidden);
-        });
-    });
-    document.addEventListener('click', event => {
-        if (narrow.matches && mobileOpen && !document.getElementById('portal-sidebar')?.contains(event.target) && !toggle.contains(event.target)) {
-            mobileOpen = false;
-            renderMenu();
-        }
-    });
-    narrow.addEventListener('change', () => { mobileOpen = false; renderMenu(); });
-    toggle.addEventListener('click', () => {
-        const menuSearch = document.getElementById('portal-menu-search');
-        if (menuSearch?.value) { menuSearch.value = ''; menuSearch.dispatchEvent(new Event('input')); }
-        if (narrow.matches) {
-            mobileOpen = !mobileOpen;
-        } else {
-            compact = !compact;
-            try { localStorage.setItem(sidebarKey, compact ? 'compact' : 'full'); } catch {}
-        }
-        renderMenu();
-    });
-    document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || event.defaultPrevented || !narrow.matches || !mobileOpen) return;
-        mobileOpen = false;
-        renderMenu();
-        toggle.focus();
-    });
-
     const button = document.getElementById('portal-theme');
     const key = 'homevlad-theme-choice';
     const apply = dark => {

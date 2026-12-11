@@ -60,7 +60,8 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <title>Инфраструктура | HomeVlad Cloud</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/workspace.css?v=13">
+    <link rel="stylesheet" href="/css/workspace.css?v=14">
+    <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
     <link rel="stylesheet" href="/css/cloud-overview.css?v=7">
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="/js/cloud-overview.js?v=3" defer></script>

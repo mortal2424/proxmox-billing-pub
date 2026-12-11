@@ -32,7 +32,8 @@ if ($embedded) {
 <link rel="stylesheet" href="/css/cabinet-monitoring.css?v=2">
 <link rel="stylesheet" href="/css/service-overview.css?v=<?= (int)filemtime(__DIR__ . '/../css/service-overview.css') ?>">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=13"><?php endif; ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14">
+    <link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
 <style>
 body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
 
