@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.27",
+  "from": "3.0.0-Pre-release1.26",
+  "source_commit": "f3cd9f9a0667efa6c6ed502e8908e6ab8999e5b2",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.27\n\nЭмодзи Telegram: подключение utf8mb4, обновлённая схема установщика и отдельная проверяемая миграция таблицы переписки. Перед применением миграции нужна резервная копия БД.\nИсправлены отступы статуса, питания, консоли и меню действий ресурсов. Кнопка истории списаний оформлена в стиле кабинета.\nГрафики мониторинга расположены в две колонки, на телефонах — в одну; убрана ссылка «Статус платформы» из шапки мониторинга.\nСтатус платформы открывается отдельной страницей с шапкой и sidebar кабинета, карточками проверок, свежестью данных узлов, поиском и отклонениями. Сохранён доступ к публичному статусу без входа.\nНастройки аккаунта переработаны: профиль и аватар, смена пароля, управление двухфакторной защитой, Telegram и переходы к оплате. Неизменённые обработчики профиля и пароля используют существующую CSRF-защиту.\nКарточки документации получили локальные тематические SVG-иконки с резервным значком; запросы популярных и избранных статей возвращают метаданные категорий.\n",
+  "files": {
+    "cronjobs/migrate_telegram_unicode.php": {
+      "before": null,
+      "sha256": "01498a88cef2f3899bfef08f3ebd66589ea0af28159da916ba416eed0a7708ec"
+    },
+    "css/cabinet-monitoring.css": {
+      "before": "cc65949dc7986e7590d9157039eaf001cf3357205d4efc35f188a0a88d2d9838",
+      "sha256": "4f093557e5fca3cd0f2582cb3d53b4393bf17fff0c43f5368e57379f8b4bce09"
+    },
+    "css/platform-status.css": {
+      "before": null,
+      "sha256": "f2090b439f14627243908cf8e7a0291a2081f48f4d4863d6623fbae0941bcd77"
+    },
+    "css/resource-usage.css": {
+      "before": "e79b6037a2a1252e32650f4be742b28c367ed0f58ecd554b5f2994c6375f961c",
+      "sha256": "5afa5ea25f8173bff88576249f0af8c7174368c0fc5b33b72dac579ce00ba892"
+    },
+    "css/workspace-settings.css": {
+      "before": null,
+      "sha256": "41a022f75afc8bd16142f639ba0220f29c2f4e955179c1feca99e6294f889d28"
+    },
+    "css/workspace.css": {
+      "before": "276c942012279e0c00f74e44f80c9c45699cdda156177867a55a0e602c2e2cac",
+      "sha256": "4c851d09ba268f9e9f87bfc133292004d90590697d853d028c6f1937c1e85962"
+    },
+    "docs/docs.php": {
+      "before": "71cd478091506777975d8b1f80c91b79ec7f0a8865adaf5037670bb9f87a77a5",
+      "sha256": "bd24116c9fdf532fd343cc1cd2139b868c9516763fe63a90436177eeaca5a4d3"
+    },
+    "includes/db.php": {
+      "before": "ebaee6daca9e8d63b1981270ff51d1ef94794cea2748ce8a98fb41b6ff8a2a90",
+      "sha256": "d8bae57b17725e0632fe07cbe1b8f409ecf3a5d7c60f903cdbfc7042ee58727b"
+    },
+    "includes/documentation_icons.php": {
+      "before": null,
+      "sha256": "1d32ea8be41f57b68773bd30b9ed866393406330d88fd40ccee0c9bb17a7c4c0"
+    },
+    "includes/telegram_unicode_schema.php": {
+      "before": null,
+      "sha256": "02c8eb195af580551a23c9f990cc041ba0e6c81d4f5a01ecb7ccc19fb2825e77"
+    },
+    "includes/version.php": {
+      "before": "f0e5d5aa97f2df64d99153768d685d7da053a2fa9d94c7d50ee396ef04bd9b06",
+      "sha256": "b4a11def606f5f34d4e7bf01158b59f2830b471c62325932a93659f659be73e2"
+    },
+    "js/cabinet-dialogs.js": {
+      "before": "85c479802976393d1056e311bbe418d9366e4b010016674942716977cb411121",
+      "sha256": "183a96dfefe5ae8a85b737b244582d2fa487e66fa568174fc37cfc4a6374ea3c"
+    },
+    "js/platform-status.js": {
+      "before": null,
+      "sha256": "de2958b38f78ccc591c95244270a74660397a1d51da8bf1ac6f9124a435140a0"
+    },
+    "js/workspace-settings.js": {
+      "before": null,
+      "sha256": "96bf77957821879f5293723faf3de9d9bf4f2fcfc20414834f44ca8a42ca7c72"
+    },
+    "status/index.php": {
+      "before": "654fec7bbf3df2ed5f4d0c08ba6618e517fb9e9dc7ca27cd1aa48945ae5917d1",
+      "sha256": "62f1a7cfe0f8fe6543a75f3a10c50ac53fb44d8c1ceefe306b255ebf1ad09f2b"
+    },
+    "status/view.php": {
+      "before": null,
+      "sha256": "ff263f8734970aba5e91f2f82ff5bf02a03f212037a8f483e32b597009543667"
+    },
+    "templates/headers/user_header.php": {
+      "before": "a299b6952f52e62567ae1fc3521ad92a277765b05d56096d373e7b5f59280903",
+      "sha256": "174b1c6aca73586341e77d2ee9f23aacdb0cb64bd392c26b0816ac75748bc733"
+    },
+    "templates/headers/user_sidebar.php": {
+      "before": "013a234bbbd398d3a3b4c2e9c3fd766e04246b903900b5ad3e0a15d1fa397f52",
+      "sha256": "94e9fca03a77fecbfb26e8b78170f6f56c93dd68bd516e5d62ddbe0d61ad9d2d"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "f907a71db529ef5f3df8d822091be9ed6ccacbd90c185842e3906068f39ce10d",
+      "sha256": "813f1d719f8453fa01538ce36c06227e22658c36fd9d662a11eae0c36df89cfc"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "e2bea35f9d88a7a5f0c9d55dc347b5cda754bef5426942f9eb5ca48ac001f5fa",
+      "sha256": "a69a2572dc5d28993f0bbc43003d3f4499024224d5db6b51c5b2d03ce9007a49"
+    },
+    "templates/headers/workspace_settings.php": {
+      "before": null,
+      "sha256": "6e7beae2b9deb9168ae1e1cccd75cd7368950363b2aa0f966bcb4729e5deb9a9"
+    },
+    "templates/monitoring.php": {
+      "before": "2b7fc7ba1ae349b7e3853a030ddeb11653831b1c1dd2d781e6611d9a30429c79",
+      "sha256": "c5f284dc66b177aabce6b2dc24bc21d4f2a9a240bea8970ab74c2c6768bbb6cd"
+    },
+    "templates/my_vms.php": {
+      "before": "8d4658b2f92d93826f7be447ad6c9e374f4ccaca5eebe93d65cdc752fee51a8c",
+      "sha256": "168010a19389e3c9d9aa12c4f6b79f4652662da19b380ffd14832fcdf5b5fb6b"
+    },
+    "templates/resource_usage.php": {
+      "before": "92bf56aef14b9aa15f4e13a85ae25af83db602b9880ad720d0325af920a7dd46",
+      "sha256": "0b07c918f620606c4d1cb6c00a7dd38700260aa7ec0acd8ef62775ccdf7047a7"
+    },
+    "templates/settings.php": {
+      "before": "14cc09d25671caada9446abe9748c0cfa572519b37f2ce8fa31f14633efdbf24",
+      "sha256": "0bb9244a767c759d82e0a607e97754503477cf5da14d56219516e1b1a2633299"
+    },
+    "templates/telegram.php": {
+      "before": "3544bcc2b996e1eb4eab202f05fe64507c3c7e416ae50853f4dff81318b7affa",
+      "sha256": "368f4f577046c06c2f53aea159a75aba007512bda35b54c20fdf9de11e52f195"
+    }
+  }
+}
