@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.25",
+  "from": "3.0.0-Pre-release1.24",
+  "source_commit": "e41bc7380f543e879c99fa69f655e08a6f314282",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.25\n\nSidebar админки в стиле нового кабинета: сводка клиентов и ресурсов, группы всех административных разделов, поиск, счётчик открытых тикетов и версия панели. Компактный режим с подсказками и сохранением выбора. Мобильная панель с затемнением фона, управлением фокусом и закрытием по Escape. Поддерживаются обе оболочки админки и обе темы. Изменений схемы БД нет.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "197d282495581948faa91f4b54379382a022dace6d67b2180b871d1781836280",
+      "sha256": "7bc1a5e3c0475137cbc950c146a82eb594e8730f7efe729840c0c8290f2f679a"
+    },
+    "admin/css/admin-navigation.css": {
+      "before": null,
+      "sha256": "a82d21d7bf6bb0eac06fddf0e17d7133615a1a5e54c4f5c9deb9e9f85620e183"
+    },
+    "admin/js/admin-navigation.js": {
+      "before": null,
+      "sha256": "02936564a88cc4ec4369a1d5bc4ff2c2e87fdde4912ea28a29a2eb997790e0ab"
+    },
+    "admin/js/admin-workspace.js": {
+      "before": "1e214ca20c6104ff41c7a9279ecb49be143af9543ea598918bf151000ce9911f",
+      "sha256": "bab5f2d059988ae5b3c63fd8a5dbcdc4f17641d8aecbccd4e0145326bdb076b7"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "d71c105bfbfb4b286ef6136263e391aaf3d2b75dc36249f941a30fc1a9dcf92f",
+      "sha256": "3a12344a57c70ec225143b93caef6c3db929f66d1d20647b3f7ba5e40cf6101d"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": "bcf3d202a9c544d1cbe1bb82c45569fc5b1d1d9fe6ac6d3fe66cde2c0b788fa7",
+      "sha256": "7de9376b51e8802306cef6b7b89f08ed02fc4c6f5ce46beac41b78b175390818"
+    },
+    "includes/version.php": {
+      "before": "e0b9bb77b7b3866e33cde3f649b1f22e27bbf481a313faad8895ef7aa2c9496e",
+      "sha256": "3a2940f6f5ca9019934205d33df52e3e2ab13d41354a80954e673e7bba1f0492"
+    }
+  }
+}
