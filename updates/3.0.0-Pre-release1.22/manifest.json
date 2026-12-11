@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.22",
+  "from": "3.0.0-Pre-release1.21",
+  "source_commit": "93ce202aacde307e06c9fae3dcf22f3f3d190880",
+  "changelog": "Новый кабинет: тематический фон, поиск и полный список разделов в sidebar, исправленное меню аккаунта, номер версии, названия «Мои ресурсы» и «Создать ресурсы».\nЗаказ: компактная итоговая стоимость, выбор QEMU/LXC, сохраняемый идентификатор запроса и восстановление подтверждённого результата после обрыва соединения.\nБаланс: новая форма с быстрыми суммами, настраиваемые СБП и карта, локальный QR банковской ссылки, защита от повторных заявок, три вида PDF-счёта и предпросмотр в админке.\nМониторинг: чтение/запись дисков и входящий/исходящий трафик. Документация: вводные маршруты, подробные карточки и скрытие пустых разделов.\nОбновления: единый заменяемый статус проверки. Биллинг: корректные связи по guest_id и проверки старой/новой схемы в MariaDB. Дополнен CI.\nТаблица настроек платежей создаётся при первом сохранении реквизитов. На старой схеме миграцию vm_billing запускают отдельно после резервного копирования и остановки изменяющих запросов. На homevlad.ru схема уже использует guest_id.\nНезавершённые удалённые операции без подтверждённой записи БД требуют ручной сверки. Для проверки используйте cronjobs/reconcile_guest_orders.php.\n",
+  "files": {
+    "admin/invoice_preview.php": {
+      "before": null,
+      "sha256": "6c5aa78953bb3b9472ddf65128d844a79095a0929b09ad3ccf67cbc2deb8ad81"
+    },
+    "admin/settings.php": {
+      "before": "568459c925ecc4fe9706b035a1f43d54b7835fe50b4d1d767581a23a2b241127",
+      "sha256": "f779fb4c3f5ac4a29a161d1512d9eb811b87e467d20091d7d0c3649207807b99"
+    },
+    "admin/update.php": {
+      "before": "39a93ffb1356e8531ad3a9d43dc3584ef4996566fb7911dab5e512fecd7a9751",
+      "sha256": "ca9ba29a3c053eb450903dbc70f623199052aa3a684d1bd851cb314c96783095"
+    },
+    "admin/views/payment-settings.php": {
+      "before": null,
+      "sha256": "bd0cdae4afd42f35f5577316385aaaf27dfc7d06f9b4959869f72a0e5b434012"
+    },
+    "api/mobile_order.php": {
+      "before": "12d8e88441b91482e4e960cf158738fcbc8d6a03b5e6571ab8bd7dd3d1e6e4c7",
+      "sha256": "462e7991b29b64c10e9580c53367eb7de14e430d12e31c86f2ba135fdd0bd8a0"
+    },
+    "cronjobs/migrate_vm_billing_guest_ids.php": {
+      "before": "e73743532ebb2d1e8f79588f3e1fe36e1fa0fc4a57e6b52c386d8c318b186c7d",
+      "sha256": "a8549bf8b01dcb910eccd803a8adaf8daae814be572393a9acff551a12a9de0d"
+    },
+    "cronjobs/reconcile_guest_orders.php": {
+      "before": null,
+      "sha256": "7774938d72749dad737ac07e2b9ff40f7fe29810bbff28a0e18cf11fe02698a3"
+    },
+    "css/workspace.css": {
+      "before": "eff74a636271c8ed94e6059f67e7dbacd084620364c928d9f4eea103e420c775",
+      "sha256": "276c942012279e0c00f74e44f80c9c45699cdda156177867a55a0e602c2e2cac"
+    },
+    "docs/docs.php": {
+      "before": "f660b1a22fe136e5f85649f9886e386c6e1a0c7705bb3a5f9799383d5a1db4fd",
+      "sha256": "cbb0b942559ad356bbb0b6be557218c07a3dabc8ba6bec12c91434ccf7e4868a"
+    },
+    "includes/billing_schema.php": {
+      "before": null,
+      "sha256": "19125a74d2017ca40c1c0a23c224f9a6905c88d2e3f587c96acd6d0fcef5f628"
+    },
+    "includes/customer_invoice.php": {
+      "before": null,
+      "sha256": "8d28bc8e76c88280b06e828897f00f5d49db7520d0d0f0ef845420cb26ba7957"
+    },
+    "includes/customer_topup.php": {
+      "before": null,
+      "sha256": "0f5b5b1d62dbfb916917da5cc4454951c00c4ae18708606c24a90e49a5c0e83a"
+    },
+    "includes/guest_order.php": {
+      "before": "0b6edbff39bf8e918e4b9dd3864ee132c2452ba1249f27aa7b40556b460489e2",
+      "sha256": "abe241d3f82d53815b53a7b81b20e8c02197f59c78d8102292fba31e80b17503"
+    },
+    "includes/guest_order_requests.php": {
+      "before": null,
+      "sha256": "683a75f798da1ffa466c8947f0b1ba2cdf7f97ba88cabbeede0e0a9aa539b1c8"
+    },
+    "includes/payment_settings.php": {
+      "before": null,
+      "sha256": "801fa967709496fa78b51ab718e79b9da4b50c4927699765b3e15dd0b9d8ac6d"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "5faa76affa829c99b6508c82267650db91d143b494fef39e5367098d8906094c",
+      "sha256": "9d620d6063dd11c67a5ddd17cb7819d593976b13d02dbcb11d7dcc311b7f1b1b"
+    },
+    "includes/qr_lib/qr.php": {
+      "before": "8ce844afecb36f2737ecb383aacb670f57eebc48f38d2217d283c1a593d344d0",
+      "sha256": "91b9a1d9499e1ceb5e859d4315058ce3be2bdab585b5fbdd38b550446a092f41"
+    },
+    "includes/version.php": {
+      "before": "93b25c856260a6fab313a4683b4923191c29bcfa99730c4dd777196cb4be2e0b",
+      "sha256": "ca812b43b72561d841747f3ac1f20c2cd4b211156b7068761879613de8695a3d"
+    },
+    "js/cabinet-monitoring.js": {
+      "before": "1ea41d0ec0bacfaac1993ddf66b25c3509753c06c8c3906521e6234aa50270da",
+      "sha256": "f7e5128ceec62f98cf9f01455969c0503d1fbae2e1751138009a8d755a785f17"
+    },
+    "js/workspace-topup.js": {
+      "before": null,
+      "sha256": "9da671e7fc83956362be9a936963c1429749ac9109bae9b7956c361f7954f3b3"
+    },
+    "templates/billing.php": {
+      "before": "cab41cf7200f4068c8e018b73f2f564b5c82d5cd907718159c32879762fc25b5",
+      "sha256": "498f97cdf5966ab808d21da89b304b1f7fa858f93f3b1d5402751101c731b000"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "3e9620a2d801ee1ca9a4d71e3ed2519bca432e3069c6667bf6b3217e6d9713e0",
+      "sha256": "b9411635aace90cf6703950a6931a0707477990e5bcf50d7107a36b3fa600a16"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": "63c7024ba087a96c0bcff40bd5fd381af358037df847eafc9869bfc38509f3ca",
+      "sha256": "703713ebcb3cdfc6d57b6c3b549a92345119a10bd91ce6bc32a576f7a42904fa"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "72ce6025681a20d21323908150838733559537391f7194d0937dfcec63d5ee09",
+      "sha256": "536049257fa6f938020e255cf453c5258f1677ec5eb7b5e9844f01db5a7d46d6"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "0a154e5828d844ba917fda0ce5f42d3dcf5767e07dd8f0b73f1090aa6de80eb2",
+      "sha256": "04568c34000307c196dd514febb0505b3134dc7f09b5166256f829394650ad7f"
+    },
+    "templates/headers/workspace_sidebar.php": {
+      "before": "6336bd12020a3bcc0ab417ead6410bcf07a13a48f109e5eaefbada6fae65d1e3",
+      "sha256": "7cf1b6d743c04e16992ebc41a0e276f0cf3c5d1f168d5bc314daddbf145c148c"
+    },
+    "templates/headers/workspace_switch.php": {
+      "before": "4f97bc7e5c0fa38340c87b4ad4298b7cb3006ba612b07cb583683968a2a1161c",
+      "sha256": "0e070245564b303e279f18d5b38213cbf7d3e8064417ce393ad7c830d8e08608"
+    },
+    "templates/headers/workspace_topup.php": {
+      "before": null,
+      "sha256": "62c494b7eb9e31a68d9c039952e89906186296f652b931befa38cf5f716405a1"
+    },
+    "templates/monitoring.php": {
+      "before": "55693340615537022bcda04655b7985faf6a168363bb47993deeac1631b2001f",
+      "sha256": "9eba254aedbd4c8e93c9d91e4c65f73d18ecab83b513c829eb03dfa39ad8ae0d"
+    },
+    "templates/my_vms.php": {
+      "before": "d734f12c8c2f5bafe1a91f558e7fcab0f66de5acab6978aac5281d8e0c431512",
+      "sha256": "796429aa59e98ef9fcdd56197bcfd0aa2dd5a6800a220b026f8d59bae57a5215"
+    },
+    "templates/order_vm.php": {
+      "before": "72f2bd61053e615fba9d7495870a93d651e97a1f8f55c048a299036ceeaa9d69",
+      "sha256": "53360f78d243424db437439d1aaf7d7ba3e358e65525ca0a42f098653981d6f0"
+    },
+    "templates/resource_usage.php": {
+      "before": "0f54da2eedccde7fe96ddc8491a2190d3efe35ba5065af9ab3b5f703f492df9d",
+      "sha256": "d3ad816ee62f7842fbd9ae8efeb65edfb7ebb2ed621d3c8d7b4825319abcd7aa"
+    },
+    "templates/settings.php": {
+      "before": "7805a2d335cf26b980f48f2f3708f5590549da1e1cb601b6c528a9760c96f358",
+      "sha256": "657eedd3dff0996e6e32d16ffb2b735fd28e90bb142aec9bd765fb378c209c76"
+    },
+    "templates/support.php": {
+      "before": "5c7e83d74d5ad3701bedffe1e29fc047bfd585f4305def75eacd5a35e2c5bacd",
+      "sha256": "dc99fa99ff2b61a8be409b9b489c785a83c9d4387d3dd48139056176e3832b56"
+    },
+    "templates/telegram.php": {
+      "before": "c3efd0da54f9832c3e645f11103d56f3f60fea523644c0664d71812ca0ead6c4",
+      "sha256": "aea22326fe27b02f136b524aa639d4e05ad0ded3f4ae77e3814ce8b01a90d916"
+    },
+    "templates/vm_settings.php": {
+      "before": "1d5194c3dda79e3cef861b4ddf687d4ea2af4e8512157732233c751ffa271824",
+      "sha256": "b43d0d89982947506377947073e5a64cf9b87239e396cc8945c8964d0b392afc"
+    }
+  }
+}
