@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.26",
+  "from": "3.0.0-Pre-release1.25",
+  "source_commit": "2cb61ba5eb8069b045b747509a83e317befee56c",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.26\n\nЕдиная высота шапки 68 px в новом кабинете и обеих оболочках админки, согласованные отступы и положение sidebar.\nНовая страница Telegram Bot: пошаговое подключение, ссылка из настроек, статус связи, быстрые команды, последние 50 сообщений и обновление без перезагрузки и потери черновика. Подтверждение очистки истории и отключения, переход к уведомлениям, адаптация для телефона и обеих тем.\nЗащита POST-действий Telegram токеном CSRF, корректная длина сообщения в UTF-8 и отправка пользовательского текста без HTML-разметки. Проверка новых сообщений не вызывает Telegram getMe; статус кешируется на минуту с принудительной проверкой по кнопке. Изменений схемы БД нет.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "7bc1a5e3c0475137cbc950c146a82eb594e8730f7efe729840c0c8290f2f679a",
+      "sha256": "8f83675913edbe6ddd3a8e73e3e0469a9d0949bf2f8a92233271fde1d6827ae8"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "3a12344a57c70ec225143b93caef6c3db929f66d1d20647b3f7ba5e40cf6101d",
+      "sha256": "43132eb222b3e2eba190aa523b04d77126572571109e725943d62fecbb1ce90c"
+    },
+    "css/shell-header.css": {
+      "before": null,
+      "sha256": "1c03e0ff0b133288f076affde35b87d6f612376ac90baa21b6f48194b9e8a9b1"
+    },
+    "css/workspace-telegram.css": {
+      "before": null,
+      "sha256": "2329e4e6dc073bb1e501fb9c28a94558d2f2873ceba14f7f66942d70cafebc93"
+    },
+    "includes/version.php": {
+      "before": "3a2940f6f5ca9019934205d33df52e3e2ab13d41354a80954e673e7bba1f0492",
+      "sha256": "f0e5d5aa97f2df64d99153768d685d7da053a2fa9d94c7d50ee396ef04bd9b06"
+    },
+    "js/workspace-telegram.js": {
+      "before": null,
+      "sha256": "c934cab5f38fca8f03e2272e0a5354b49c50ff196cedd77f89eb7e360ec11199"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "9817dd09a7694afe0e11b59a79b8fa3189a5cfed15fa9fa3b9c2ee9b221ea7d2",
+      "sha256": "e2bea35f9d88a7a5f0c9d55dc347b5cda754bef5426942f9eb5ca48ac001f5fa"
+    },
+    "templates/headers/workspace_telegram.php": {
+      "before": null,
+      "sha256": "b985b6458a4de61af3b51e527e061c1220b94e679d41229301e389658058abf6"
+    },
+    "templates/telegram.php": {
+      "before": "a5f040cfce8820d007bd92af5ca91170c3eee07562c660ddf0b4e41ad14c33eb",
+      "sha256": "3544bcc2b996e1eb4eab202f05fe64507c3c7e416ae50853f4dff81318b7affa"
+    }
+  }
+}
