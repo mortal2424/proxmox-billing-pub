@@ -52,6 +52,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <script src="/admin/js/admin-workspace.js?v=4" defer></script>
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
+    <link rel="stylesheet" href="/css/shell-header.css?v=1">
     <script src="/admin/js/admin-navigation.js?v=1" defer></script>
 </head>
 <body class="admin-workspace-shell admin-cloud-background guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">

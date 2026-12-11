@@ -98,6 +98,7 @@ function sendTelegramMessage($chat_id, $message, $parse_mode = 'HTML') {
         'disable_web_page_preview' => true,
     ];
 
+    if ($parse_mode === '') unset($data['parse_mode']);
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -124,9 +125,12 @@ function sendTelegramMessage($chat_id, $message, $parse_mode = 'HTML') {
 
 // Функция для получения информации о боте
 function getBotInfo() {
+    if (isset($_SESSION['telegram_bot_info']['time'], $_SESSION['telegram_bot_info']['data']) &&
+        time() - $_SESSION['telegram_bot_info']['time'] < 60) return $_SESSION['telegram_bot_info']['data'];
     $bot_settings = getBotSettings();
     $bot_token = $bot_settings['bot_token'];
 
+    if ($bot_token === '') return ['success'=>false,'error'=>'Бот не настроен'];
     $url = "https://api.telegram.org/bot{$bot_token}/getMe";
 
     $ch = curl_init($url);
@@ -141,10 +145,9 @@ function getBotInfo() {
     if ($http_code == 200) {
         $response_data = json_decode($response, true);
         if ($response_data['ok']) {
-            return [
-                'success' => true,
-                'bot_info' => $response_data['result']
-            ];
+            $info = ['success'=>true,'bot_info'=>$response_data['result']];
+            $_SESSION['telegram_bot_info'] = ['time'=>time(),'data'=>$info];
+            return $info;
         }
     }
 
@@ -235,7 +238,7 @@ function getBotResponse($message, $user) {
 // Функция для очистки кеша настроек бота (можно вызвать при изменении настроек)
 function clearBotSettingsCache() {
     if (isset($_SESSION['telegram_bot_settings'])) {
-        unset($_SESSION['telegram_bot_settings']);
+        unset($_SESSION['telegram_bot_settings'], $_SESSION['telegram_bot_info']);
     }
 }
 
@@ -245,11 +248,11 @@ if ($telegram_id) {
     $stmt = $pdo->prepare("
         SELECT * FROM telegram_conversations
         WHERE user_id = ? AND telegram_id = ?
-        ORDER BY created_at ASC
+        ORDER BY id DESC
         LIMIT 50
     ");
     $stmt->execute([$user_id, $telegram_id]);
-    $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $messages = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
 }
 
 // Получаем статистику сообщений
@@ -264,11 +267,6 @@ $stats = $pdo->query("
     FROM telegram_conversations
     WHERE user_id = $user_id
 ")->fetch();
-
-// Проверяем статус бота
-$bot_info = getBotInfo();
-$bot_status = $bot_info['success'] ? 'active' : 'inactive';
-$bot_name = $bot_info['success'] ? $bot_info['bot_info']['first_name'] : 'HomeVlad Bot';
 
 // The CLI worker consumes Telegram updates. The page reads saved messages only.
 if (isset($_GET['check_updates'], $_GET['ajax'])) {
@@ -286,6 +284,26 @@ if (isset($_GET['check_updates'], $_GET['ajax'])) {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!is_string($_POST['telegram_csrf'] ?? null) || !hash_equals($_SESSION['telegram_csrf'], $_POST['telegram_csrf'])) {
+        http_response_code(403);
+        if (isset($_POST['ajax'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success'=>false,'error'=>'Обновите страницу и повторите действие']);
+        } else {
+            echo 'Обновите страницу и повторите действие.';
+        }
+        exit;
+    }
+
+    if (isset($_POST['test_bot'])) unset($_SESSION['telegram_bot_info']);
+}
+
+// Проверяем статус бота
+$bot_info = getBotInfo();
+$bot_status = $bot_info['success'] ? 'active' : 'inactive';
+$bot_name = $bot_info['success'] ? $bot_info['bot_info']['first_name'] : 'HomeVlad Bot';
+
 // Обработка отправки сообщения (исправленная)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['send_message'])) {
@@ -296,7 +314,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception("Сообщение не может быть пустым");
             }
 
-            if (strlen($message) > 4000) {
+            if (mb_strlen($message, 'UTF-8') > 4000) {
                 throw new Exception("Сообщение слишком длинное (максимум 4000 символов)");
             }
 
@@ -314,7 +332,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $local_message_id = $pdo->lastInsertId();
 
             // Отправляем сообщение в Telegram бот
-            $telegram_response = sendTelegramMessage($telegram_id, $message);
+            $telegram_response = sendTelegramMessage($telegram_id, $message, '');
 
             if (!$telegram_response['success']) {
                 throw new Exception("Ошибка отправки в Telegram: " . ($telegram_response['error'] ?? 'Неизвестная ошибка'));
@@ -516,6 +534,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+require __DIR__ . '/headers/workspace_preference.php';
+if ($workspaceLite) {
+    require __DIR__ . '/headers/workspace_telegram.php';
+    exit;
+}
 $title = "Telegram Bot | HomeVlad Cloud";
 ?>
 
@@ -1306,7 +1329,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
                     <p>Привяжите Telegram, чтобы пользоваться ботом и быстрыми командами.</p>
                 </div>
                 <div class="header-actions">
-                    <form method="POST" style="display: inline;">
+                    <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                         <button type="submit" name="test_bot" class="btn btn-success">
                             <i class="fas fa-heartbeat"></i> Проверить бота
                         </button>
@@ -1356,13 +1379,13 @@ $title = "Telegram Bot | HomeVlad Cloud";
                     </div>
                 </div>
                 <div class="bot-actions">
-                    <form method="POST" style="display: inline;">
+                    <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                         <button type="submit" name="test_bot" class="btn btn-outline">
                             <i class="fas fa-heartbeat"></i> Проверить статус
                         </button>
                     </form>
                     <?php if ($is_telegram_connected): ?>
-                        <form method="POST" style="display: inline;">
+                        <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                             <button type="submit" name="test_message" class="btn btn-primary">
                                 <i class="fas fa-paper-plane"></i> Тестовое сообщение
                             </button>
@@ -1432,7 +1455,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
                         </div>
                     </div>
                     <div class="stat-subtitle">
-                        <form method="POST" style="display: inline;">
+                        <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                             <button type="submit" name="mark_as_read" class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;">
                                 Пометить как прочитанные
                             </button>
@@ -1450,7 +1473,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
                     <p style="color: #64748b; margin-bottom: 20px;">
                         Подключите Telegram для общения с ботом напрямую в личном кабинете.
                     </p>
-                    <form method="POST" style="display: flex; gap: 12px; align-items: flex-end;">
+                    <form method="POST" style="display: flex; gap: 12px; align-items: flex-end;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                         <div style="flex: 1;">
                             <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #172438;">
                                 Ваш Telegram ID
@@ -1597,14 +1620,14 @@ $title = "Telegram Bot | HomeVlad Cloud";
                             <?php endif; ?>
                         </div>
                         <div style="display: flex; gap: 8px;">
-                            <form method="POST" style="display: inline;">
+                            <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                                 <button type="submit" name="clear_history" class="btn btn-outline"
                                         style="color: white; border-color: rgba(255, 255, 255, 0.3); padding: 6px 12px;"
                                         onclick="return confirm('Очистить историю сообщений?')">
                                     <i class="fas fa-trash-alt"></i> Очистить
                                 </button>
                             </form>
-                            <form method="POST" style="display: inline;">
+                            <form method="POST" style="display: inline;"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                                 <button type="submit" name="disconnect_telegram" class="btn btn-outline"
                                         style="color: white; border-color: rgba(255, 255, 255, 0.3); padding: 6px 12px;">
                                     <i class="fas fa-unlink"></i> Отключить
@@ -1660,7 +1683,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
                     </div>
 
                     <div class="message-input-container">
-                        <form method="POST" class="message-form" id="messageForm">
+                        <form method="POST" class="message-form" id="messageForm"><input type="hidden" name="telegram_csrf" value="<?= htmlspecialchars($_SESSION['telegram_csrf'], ENT_QUOTES) ?>">
                             <input type="hidden" name="send_message" value="1">
                             <div class="message-input-wrapper">
                                 <textarea name="message" class="message-textarea"

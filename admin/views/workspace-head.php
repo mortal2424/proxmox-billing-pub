@@ -13,6 +13,7 @@ $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
     <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
+    <link rel="stylesheet" href="/css/shell-header.css?v=1">
     <script src="/admin/js/admin-navigation.js?v=1" defer></script>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=4" defer></script>

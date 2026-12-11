@@ -8,6 +8,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
     $workspaceCurrent = 'my_vms.php';
 }
 ?>
+<link rel="stylesheet" href="/css/shell-header.css?v=1">
 <header class="portal-header">
     <div class="portal-top">
         <button class="portal-sidebar-toggle" id="portal-sidebar-toggle" type="button" aria-expanded="true"
@@ -22,7 +23,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
             <button id="portal-theme" type="button" aria-pressed="false" aria-label="Тёмная тема"><i class="fas fa-moon" aria-hidden="true"></i></button>
             <a class="portal-notifications" href="/templates/settings.php#notifications" aria-label="Настройки уведомлений" title="Уведомления"><i class="far fa-bell" aria-hidden="true"></i></a>
             <details>
-                <summary aria-label="Личный кабинет"><i class="fas fa-circle-user" aria-hidden="true"></i> Личный кабинет</summary>
+                <summary aria-label="Личный кабинет"><i class="fas fa-circle-user" aria-hidden="true"></i> <span>Личный кабинет</span></summary>
                 <div class="portal-account-menu">
                     <?php require __DIR__ . '/workspace_switch.php'; ?>
                     <a href="/templates/settings.php">Настройки</a>

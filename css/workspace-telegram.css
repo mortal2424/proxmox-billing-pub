@@ -1,0 +1,94 @@
+body.workspace-telegram { margin: 0; font: 14px/1.5 Inter,system-ui,-apple-system,sans-serif; color: var(--workspace-ink); }
+.workspace-telegram *, .workspace-telegram *::before, .workspace-telegram *::after { box-sizing: border-box; }
+.workspace-telegram .tg-page { min-width: 0; padding: 4px 0 20px; }
+.tg-page :is(h1,h2,h3,p) { margin: 0; }
+.tg-page :is(button,input,textarea) { font: inherit; }
+.tg-page button { cursor: pointer; }
+.tg-page a { color: var(--mint-text); text-decoration: none; }
+.tg-page :is(button,a,input,textarea,summary):focus-visible { outline: 2px solid var(--mint-text); outline-offset: 3px; }
+.tg-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.tg-eyebrow { display: block; color: var(--mint-text); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 5px; }
+.tg-page h1 { font-size: clamp(1.6rem,3vw,2.1rem); letter-spacing: -.04em; line-height: 1.2; margin-bottom: 7px; }
+.tg-page h2 { font-size: 1.06rem; line-height: 1.4; }
+.tg-page h3 { font-size: .91rem; }
+.tg-page-heading p, .tg-panel > p, .tg-section-heading p { color: var(--workspace-muted); font-size: .85rem; }
+.tg-page .tg-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 9px 12px; border: 1px solid var(--workspace-border); border-radius: 9px; background: var(--workspace-surface); color: var(--workspace-ink); font-size: .79rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.tg-page .tg-button:hover { background: var(--workspace-tint); }
+.tg-page .tg-primary { color: #fff; background: #397e72; border-color: #397e72; }
+.tg-page .tg-primary:hover { background: #2e6a60; }
+.tg-page .tg-button:disabled, .tg-page .tg-command:disabled { opacity: .5; cursor: not-allowed; }
+.tg-panel { border: 1px solid var(--workspace-border); border-radius: 16px; background: var(--workspace-surface); min-width: 0; }
+.tg-connection { display: flex; align-items: center; gap: 16px; padding: 20px; margin-bottom: 20px; background: linear-gradient(110deg,var(--workspace-tint),var(--workspace-surface) 65%); }
+.tg-bot-avatar { display: grid; place-items: center; width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--workspace-border); border-radius: 17px; background: var(--workspace-surface); color: var(--mint-text); font-size: 1.8rem; }
+.tg-connection-copy { min-width: 0; flex: 1; }
+.tg-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tg-badge { padding: 3px 8px; border-radius: 6px; background: var(--workspace-bg); color: var(--workspace-muted); font-size: .67rem; font-weight: 600; }
+.tg-badge.positive { background: var(--workspace-positive-bg); color: var(--workspace-positive); }
+.tg-connection-copy p { margin-top: 4px; color: var(--mint-text); font-size: .8rem; overflow-wrap: anywhere; }
+.tg-connection-copy small { display: block; color: var(--workspace-muted); font-size: .74rem; margin-top: 4px; }
+.tg-connection-actions { display: grid; justify-items: end; gap: 10px; }
+.tg-api-status { color: var(--workspace-muted); font-size: .72rem; display: flex; align-items: center; gap: 6px; }
+.tg-onboarding-grid { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(260px,1fr); gap: 20px; align-items: start; }
+.tg-setup, .tg-benefits, .tg-commands, .tg-settings { padding: 22px; }
+.tg-setup > p, .tg-benefits > p, .tg-commands > p { margin: 6px 0 20px; }
+.tg-steps { display: grid; gap: 22px; list-style: none; counter-reset: steps; margin: 24px 0; padding: 0; }
+.tg-steps li { display: flex; align-items: flex-start; gap: 14px; }
+.tg-steps li::before { counter-increment: steps; content: counter(steps); display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; background: var(--workspace-tint); color: var(--mint-text); font-weight: 700; }
+.tg-steps p { color: var(--workspace-muted); font-size: .8rem; margin-top: 4px; }
+.tg-steps code { padding: 2px 4px; background: var(--workspace-tint); border-radius: 4px; color: var(--mint-text); }
+.tg-connect-form { border-top: 1px solid var(--workspace-border); padding-top: 20px; }
+.tg-connect-form label, .tg-compose label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 8px; }
+.tg-connect-form > div { display: flex; gap: 10px; }
+.tg-connect-form input, .tg-compose textarea { min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid var(--workspace-border); border-radius: 9px; background: var(--workspace-surface); color: var(--workspace-ink); }
+.tg-connect-form small { display: block; font-size: .72rem; color: var(--workspace-muted); margin-top: 9px; }
+.tg-connect-form .tg-button { flex-shrink: 0; }
+.tg-feature-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--workspace-tint); color: var(--mint-text); margin-bottom: 16px; font-size: 1.2rem; }
+.tg-benefits ul { display: grid; gap: 20px; padding: 0; margin: 25px 0; list-style: none; }
+.tg-benefits li { display: flex; align-items: flex-start; gap: 12px; }
+.tg-benefits li > i { width: 20px; margin-top: 3px; color: var(--mint-text); }
+.tg-benefits li strong, .tg-benefits li span { display: block; font-size: .84rem; }
+.tg-benefits li span { color: var(--workspace-muted); font-size: .77rem; margin-top: 3px; }
+.tg-benefits > a { display: flex; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid var(--workspace-border); font-size: .78rem; font-weight: 600; }
+.tg-connected-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,330px); gap: 20px; align-items: start; }
+.tg-section-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--workspace-border); }
+.tg-section-heading p { font-size: .71rem; margin-top: 4px; }
+.tg-messages { display: flex; flex-direction: column; gap: 16px; height: clamp(280px,43vh,490px); overflow-y: auto; padding: 20px; background: var(--workspace-bg); scrollbar-width: thin; }
+.tg-message { width: fit-content; max-width: 88%; padding: 12px 14px; border: 1px solid var(--workspace-border); border-radius: 12px 12px 12px 3px; background: var(--workspace-surface); }
+.tg-message.from-user { align-self: flex-end; border-radius: 12px 12px 3px 12px; background: var(--workspace-tint); }
+.tg-message header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; font-size: .69rem; margin-bottom: 5px; color: var(--workspace-muted); }
+.tg-message strong { color: var(--workspace-ink); }
+.tg-message p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .83rem; line-height: 1.6; }
+.tg-empty { margin: auto; text-align: center; max-width: 320px; color: var(--workspace-muted); }
+.tg-empty > i { display: block; color: var(--mint-text); font-size: 2.1rem; margin-bottom: 14px; }
+.tg-empty h3 { color: var(--workspace-ink); margin-bottom: 8px; }
+.tg-empty p { font-size: .8rem; }
+.tg-page .tg-sync { padding: 8px 20px; border-top: 1px solid var(--workspace-border); color: var(--workspace-muted); font-size: .68rem; }
+.tg-compose { border-top: 1px solid var(--workspace-border); padding: 16px 20px; }
+.tg-compose textarea { resize: vertical; min-height: 70px; max-height: 220px; }
+.tg-compose > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.tg-compose small { color: var(--workspace-muted); font-size: .67rem; }
+.tg-side-stack { display: grid; gap: 20px; }
+.tg-command-list { display: grid; gap: 6px; }
+.tg-page .tg-command { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 9px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--workspace-ink); }
+.tg-command:hover { background: var(--workspace-tint); }
+.tg-command > i:first-child { display: grid; place-items: center; width: 33px; height: 33px; flex-shrink: 0; border-radius: 9px; background: var(--workspace-tint); color: var(--mint-text); }
+.tg-command > span { flex: 1; }
+.tg-command strong, .tg-command small { display: block; }
+.tg-command strong { font-size: .79rem; }
+.tg-command small { font-size: .69rem; color: var(--workspace-muted); margin-top: 3px; }
+.tg-command > i:last-child { font-size: .6rem; color: var(--workspace-muted); }
+.tg-command[aria-busy="true"] { opacity: .6; }
+.tg-page .tg-settings-link { display: flex; gap: 8px; align-items: center; font-size: .78rem; margin-block: 16px; }
+.tg-settings form { margin-top: 10px; }
+.tg-settings > form .tg-button { width: 100%; }
+.tg-settings details { border-top: 1px solid var(--workspace-border); margin-top: 20px; padding-top: 15px; }
+.tg-settings summary { font-size: .76rem; color: var(--workspace-muted); cursor: pointer; }
+.tg-settings details p { color: var(--workspace-muted); font-size: .72rem; margin-top: 10px; }
+.tg-page .tg-danger { color: var(--workspace-danger,#b53a47); }
+.tg-help-strip { display: flex; align-items: flex-start; gap: 10px; color: var(--workspace-muted); font-size: .76rem; padding: 20px 4px; }
+.tg-help-strip > i { margin-top: 3px; color: var(--mint-text); }
+.tg-feedback { padding: 12px 16px; border: 1px solid var(--workspace-border); border-radius: 10px; background: var(--workspace-tint); color: var(--workspace-ink); margin-bottom: 18px; font-size: .85rem; }
+.tg-feedback.error { border-color: #c86060; }
+@media (max-width: 1180px) { .tg-connected-grid { grid-template-columns: minmax(0,1fr); } .tg-side-stack { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+@media (max-width: 740px) { .tg-onboarding-grid { grid-template-columns: minmax(0,1fr); } .tg-connection { flex-wrap: wrap; } .tg-connection-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; } .tg-side-stack { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 480px) { .tg-connect-form > div { flex-direction: column; } .tg-setup,.tg-benefits,.tg-commands,.tg-settings { padding: 18px; } .tg-connection { padding: 16px; gap: 12px; } .tg-bot-avatar { width: 44px; height: 44px; font-size: 1.45rem; } .tg-title-line h2 { font-size: .94rem; } .tg-message { max-width: 96%; } .tg-section-heading,.tg-compose,.tg-messages { padding: 16px; } }
