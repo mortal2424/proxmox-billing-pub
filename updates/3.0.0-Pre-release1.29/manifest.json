@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.29",
+  "from": "3.0.0-Pre-release1.28",
+  "source_commit": "13f0eccf47b834481e7e85ca50b1e344179db478",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.29\n\nНовая настройка ноды «Не допускать переподписку CPU и RAM» в добавлении и редактировании. По умолчанию выключена для существующих и новых нод.\nПланировщик учитывает выделенные CPU и RAM всех QEMU/LXC, включая остановленные и не зарегистрированные в биллинге. При нехватке любого ресурса нода исключается из кандидатов. Шаблоны не учитываются. Недоступная конфигурация исключает ноду с включённой политикой. Проверка повторяется под блокировкой непосредственно перед созданием.\nСписок нод показывает модель CPU, физические ядра, потоки и общий объём RAM. Конфигурации загружаются отдельно и обновляются кнопкой, ошибки получения показаны явно.\nТребуется миграция: после резервной копии БД выполните php cronjobs/migrate_node_resource_capacity.php --apply-offline. Миграция сохраняет настройки и оставляет все существующие ноды с выключенным новым флагом.\nДобавлены проверки выбора следующей ноды, CPU/RAM, выключенной политики, сериализации создания и безопасных значений миграции.\n",
+  "files": {
+    "admin/add_node.php": {
+      "before": "1d6f2ff1dbe0a8a117b8be7cad35982ebecfbe3fd5f783c42733633e991afe86",
+      "sha256": "4e46d7b24be202236bfe36898cfba1fd9a8a1d21e6a112898d3817fa8cbfea96"
+    },
+    "admin/css/node-hardware.css": {
+      "before": null,
+      "sha256": "475cb85115b9da42c089d03ae424fc34d1535ea3f625bc91406f5f281606bbc5"
+    },
+    "admin/edit_node.php": {
+      "before": "d0cae96abdc7d6da233bae64bfad166d4c2c75165c64e20489b0ed9d813125af",
+      "sha256": "c459e4b58b6b1e3515f46c84ecf2a43e62ab8dc8176d0652ed5241736032293e"
+    },
+    "admin/get_node_hardware.php": {
+      "before": null,
+      "sha256": "a1b4af0832ab8ac77c208771ee5a39f5a58c0d4f8e57a14a6888112c09df163a"
+    },
+    "admin/js/node-hardware.js": {
+      "before": null,
+      "sha256": "4d27e3eaedf4f225faf98e144041b1e1c1f7087e808f643488e4b0dbaad5003a"
+    },
+    "admin/nodes.php": {
+      "before": "7c432a42f807f20cf65611ec7acfaf82f6949f15bfdd4e2618b1fd8098e161d7",
+      "sha256": "ecfe254bba9a2f1e495147087c6ee2dfd5320e5e9bf23fc1ae647d4d84fb32ef"
+    },
+    "cronjobs/migrate_node_resource_capacity.php": {
+      "before": null,
+      "sha256": "7d561037b8d5be49c617b0eb99f5f3fe993b25c71f4253f856486d039207bf9c"
+    },
+    "includes/node_hardware.php": {
+      "before": null,
+      "sha256": "3b8ba834141821f92159d187674e675a834745cab63626037233d2c9dc0af00b"
+    },
+    "includes/node_resource_capacity.php": {
+      "before": null,
+      "sha256": "b6336c19aaff30884a4ea3924a0db51a0f598c24b89a371c859578e55e462eb9"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "9d620d6063dd11c67a5ddd17cb7819d593976b13d02dbcb11d7dcc311b7f1b1b",
+      "sha256": "1946b17382af6ecccd89f42381ef2d91bb037be391c3c60a8a2dff7958c38a84"
+    },
+    "includes/proxmox_node_import.php": {
+      "before": "2d41ab7b98225c08478a85b215d22ff3b7d9ee4c388d73179674968d3d5ada89",
+      "sha256": "52b6516d73f623333838a0e65c71f47bcdd6ad83b8d06e4bddc2d3d1fd9fb76c"
+    },
+    "includes/version.php": {
+      "before": "0daee1785e5a429ca3322b0bf5d3d918cf155b6eeb7f725f347a62f1cc17f9ea",
+      "sha256": "aa09a7ec5dd4ec008c4aa20d2e14ef2bdb33800ff3b869b1fcd9b73df1ac583b"
+    },
+    "includes/zone_placement.php": {
+      "before": "b68fc0b2b648286377b3154ad9d9cb97121e8fb88bdb49352e904754ba7398e4",
+      "sha256": "26e6da8e6aa1e3352bf8d567a403fc0e56dffb5ef0830f51d16ebf4caa62283d"
+    }
+  }
+}
