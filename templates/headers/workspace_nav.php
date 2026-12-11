@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/version.php';
-$workspaceCurrent = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$workspaceCurrent = str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/status/') ? 'status' : basename($_SERVER['SCRIPT_NAME'] ?? '');
 if ($workspaceCurrent === 'resource_usage.php' || ($workspaceCurrent === 'billing.php' && ($_GET['view'] ?? '') === 'usage')) {
     $workspaceCurrent = 'platform-usage';
 }
@@ -37,7 +37,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
     </div>
 
 </header>
-<script src="/js/cabinet-dialogs.js?v=2" defer></script>
+<script src="/js/cabinet-dialogs.js?v=3" defer></script>
 <script src="/js/workspace-navigation.js?v=1" defer></script>
 <script>
 (() => {

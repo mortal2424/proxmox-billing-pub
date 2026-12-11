@@ -561,7 +561,7 @@ body.workspace.dark-theme {
 .workspace .vm-row-details, .workspace .vm-row-resources, .workspace .vm-row-price { min-width: 0; }
 .workspace .vm-row-price .vm-row-meta { display: grid; gap: 3px; }
 .workspace .vm-row-details .vm-name i { color: var(--mint-text); }
-.workspace .vm-row-controls { gap: 5px; }
+.workspace .vm-row-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
 .workspace .vm-row-controls .status-badge { white-space: nowrap; }
 .workspace .vm-card.compact:hover { background: var(--workspace-table); }
 @media (max-width: 1040px) {
@@ -658,10 +658,10 @@ body.workspace.dark-theme {
 
 @container (min-width: 1000px) {
     .workspace-guests .vm-section:has(.vm-card.compact) .guest-column-head {
-        display: grid; grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px;
+        display: grid; grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 250px;
         gap: 14px; padding: 8px 10px; background: var(--workspace-table); border-radius: 6px; color: var(--workspace-muted); font-size: .83rem;
     }
-    .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 208px; }
+    .workspace-guests .vm-grid > .vm-card.compact { grid-template-columns: minmax(155px,1.2fr) minmax(140px,1fr) minmax(100px,.8fr) minmax(96px,.75fr) 250px; }
     .workspace-guests .vm-row-controls { grid-column: auto; }
 }
 @media (max-width: 740px) { .workspace-guests .guest-finances { grid-template-areas: "balance" "expenses"; } }

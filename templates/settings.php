@@ -208,6 +208,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error_message = $e->getMessage();
     }
 }
+require __DIR__ . '/headers/workspace_preference.php';
+if ($workspaceLite) {
+    require __DIR__ . '/headers/workspace_settings.php';
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="ru">

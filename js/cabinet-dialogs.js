@@ -13,6 +13,7 @@
             typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
         const url = new URL(link.href);
         if (url.origin !== location.origin) return;
+        if (url.pathname === '/status/' || url.pathname === '/status/index.php') return;
         event.preventDefault();
         try {
             if (!window.openPanelDialog) {

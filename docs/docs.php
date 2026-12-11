@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/documentation_icons.php';
 
 checkAuth();
 
@@ -151,7 +152,7 @@ function searchDocs($pdo, $query, $limit = 20) {
 
 function getPopularDocs($pdo, $limit = 10) {
     $stmt = $pdo->prepare("
-        SELECT d.*, c.name as category_name, c.slug as category_slug
+        SELECT d.*, c.name as category_name, c.slug as category_slug, c.icon AS category_icon, c.color AS category_color
         FROM docs d
         LEFT JOIN doc_categories c ON d.category_id = c.id
         WHERE d.status = 'published'
@@ -164,7 +165,7 @@ function getPopularDocs($pdo, $limit = 10) {
 
 function getFeaturedDocs($pdo, $limit = 5) {
     $stmt = $pdo->prepare("
-        SELECT d.*, c.name as category_name, c.slug as category_slug
+        SELECT d.*, c.name as category_name, c.slug as category_slug, c.icon AS category_icon, c.color AS category_color
         FROM docs d
         LEFT JOIN doc_categories c ON d.category_id = c.id
         WHERE d.status = 'published' AND d.is_featured = 1
@@ -1898,7 +1899,7 @@ $title = "Документация | HomeVlad Cloud";
                                         <div class="docs-card">
                                             <div class="docs-card-header">
                                                 <div class="docs-card-icon" style="background: <?= $doc['category_color'] ?? '#007b72' ?>;">
-                                                    <i class="fas <?= $doc['category_icon'] ?? 'fa-file' ?>"></i>
+                                                    <?php if ($workspaceLite): ?><?= documentationCategoryIcon((string)($doc['category_slug'] ?? '')) ?><?php else: ?><i class="fas <?= htmlspecialchars($doc['category_icon'] ?: 'fa-file') ?>" aria-hidden="true"></i><?php endif ?>
                                                 </div>
                                                 <div class="docs-card-title">
                                                     <h3><?php if ($workspaceLite): ?><a href="/docs/docs.php?action=view&amp;doc=<?= urlencode($doc['slug']) ?>"><?= htmlspecialchars($doc['title']) ?></a><?php else: ?><?= htmlspecialchars($doc['title']) ?><?php endif; ?></h3>
@@ -1966,7 +1967,7 @@ $title = "Документация | HomeVlad Cloud";
                                         <div class="docs-card">
                                             <div class="docs-card-header">
                                                 <div class="docs-card-icon" style="background: <?= $category['color'] ?>;">
-                                                    <i class="fas <?= $category['icon'] ?>"></i>
+                                                    <?php if ($workspaceLite): ?><?= documentationCategoryIcon((string)($category['slug'] ?? '')) ?><?php else: ?><i class="fas <?= htmlspecialchars($category['icon'] ?: 'fa-file') ?>" aria-hidden="true"></i><?php endif ?>
                                                 </div>
                                                 <div class="docs-card-title">
                                                     <h3><?= htmlspecialchars($doc['title']) ?></h3>

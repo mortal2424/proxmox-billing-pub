@@ -434,7 +434,7 @@ $vms_percent = $quota['max_vms'] > 0 ? round(($usage['vm_count'] / $quota['max_v
                     <a href="/docs/docs.php" class="footer-link" title="Документация">
                         <i class="fas fa-book"></i>
                     </a>
-                    <a href="/status/" class="footer-link" data-cabinet-dialog="Статус платформы" title="Статус системы">
+                    <a href="/status/" class="footer-link" title="Статус системы">
                         <i class="fas fa-heartbeat"></i>
                     </a>
                 </div>

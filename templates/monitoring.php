@@ -29,7 +29,7 @@ if ($embedded) {
 <?php require __DIR__ . '/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css">
 <link rel="stylesheet" href="/css/themes.css">
-<link rel="stylesheet" href="/css/cabinet-monitoring.css?v=2">
+<link rel="stylesheet" href="/css/cabinet-monitoring.css?v=3">
 <link rel="stylesheet" href="/css/service-overview.css?v=<?= (int)filemtime(__DIR__ . '/../css/service-overview.css') ?>">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14">
@@ -58,7 +58,7 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
 <?php endif; ?>
 <?php endif; ?>
 <main class="customer-monitoring">
-    <header class="monitor-heading monitor-page-heading"><div><h1>Мониторинг</h1><p>Нагрузка и состояние виртуальных машин и контейнеров.</p></div><a href="/status/"<?= $embedded ? ' target="_top"' : '' ?>>Статус платформы</a></header>
+    <header class="monitor-heading monitor-page-heading"><div><h1>Мониторинг</h1><p>Нагрузка и состояние виртуальных машин и контейнеров.</p></div><?php if (!$workspaceLite): ?><a href="/status/"<?= $embedded ? ' target="_top"' : '' ?>>Статус платформы</a><?php endif ?></header>
     <div class="monitor-layout">
         <section class="monitor-card">
             <header class="monitor-heading">

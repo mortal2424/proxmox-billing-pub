@@ -18,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-mbstring
-      - run: php tools/test-billing-migration-topup.php
+      - run: |
+          php tools/test-billing-migration-topup.php
+          php tools/test-telegram-unicode.php
         env:
           HOMEVLAD_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;charset=utf8mb4
           HOMEVLAD_TEST_MYSQL_USER: root

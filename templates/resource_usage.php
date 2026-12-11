@@ -88,7 +88,7 @@ if ($embedded) {
         </nav>
     </div>
     <p class="usage-note">Оценка по текущей конфигурации. День — 24 часа, месяц — 30 дней. Для остановленных гостей учитывается только диск. Готовые тарифы показаны отдельной строкой.</p>
-    <div class="usage-detail-heading"><h2>Детализация</h2><a href="/templates/billing.php?view=history"<?= $embedded ? ' target="_top"' : '' ?>>История списаний</a></div>
+    <div class="usage-detail-heading"><h2>Детализация</h2><a class="usage-history-link" href="/templates/billing.php?view=history"<?= $embedded ? ' target="_top"' : '' ?>><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> История списаний</a></div>
     <form class="usage-filters" method="get">
         <?php if ($embedded): ?><input type="hidden" name="embed" value="1"><?php endif ?>
         <input type="hidden" name="view" value="usage"><input type="hidden" name="period" value="<?= $e($selectedPeriod) ?>">

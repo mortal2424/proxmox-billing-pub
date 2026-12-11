@@ -22,7 +22,7 @@ $workspaceGroups = [
     <section class="portal-nav-group" aria-label="<?= $groupTitle ?>">
         <h2><?= $groupTitle ?></h2>
         <?php foreach ($links as [$linkPage, $url, $label, $icon]): ?>
-        <a href="<?= $url ?>" title="<?= $label ?>" data-portal-link data-tooltip="<?= $label ?>"<?= $linkPage === 'status' ? ' data-cabinet-dialog="Статус платформы"' : '' ?><?= $linkPage === $workspaceCurrent ? ' aria-current="page"' : '' ?>>
+        <a href="<?= $url ?>" title="<?= $label ?>" data-portal-link data-tooltip="<?= $label ?>"<?= $linkPage === $workspaceCurrent ? ' aria-current="page"' : '' ?>>
             <i class="fas <?= $icon ?>" aria-hidden="true"></i><span class="portal-link-label"><?= $label ?></span>
             <?php if ($portalSummary && in_array($linkPage, ['my_vms.php','support.php'], true)): ?>
             <span class="portal-nav-count" aria-label="<?= $linkPage === 'support.php' ? 'Незакрытых обращений' : 'Ресурсов' ?>"><?= (int)$portalSummary[$linkPage === 'support.php' ? 'tickets' : 'resources'] ?></span>

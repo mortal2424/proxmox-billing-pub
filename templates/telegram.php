@@ -71,7 +71,7 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS telegram_conversations (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_user_telegram (user_id, telegram_id),
     INDEX idx_message_id (message_id)
-)");
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS telegram_last_check (
     id INT AUTO_INCREMENT PRIMARY KEY,

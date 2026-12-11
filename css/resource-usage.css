@@ -47,3 +47,7 @@ body.dark-theme .resource-usage { --usage-surface: #21354a; --usage-border: #456
 .usage-metrics .usage-metric span:first-child { padding:0; font-weight:650; grid-column:1/-1; }
 .usage-metrics .usage-metric span:nth-child(2) { text-align:left; }
 @media(max-width:650px) { .usage-expenses { grid-template-columns:minmax(0,1fr); } }
+
+.workspace .usage-detail-heading .usage-history-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--workspace-border); border-radius: 9px; background: var(--workspace-surface); color: var(--mint-text); text-decoration: none; font-size: .85rem; font-weight: 600; box-sizing: border-box; }
+.workspace .usage-detail-heading .usage-history-link:hover { background: var(--workspace-tint); }
+.workspace .usage-detail-heading .usage-history-link:focus-visible { outline: 2px solid var(--mint-text); outline-offset: 3px; }

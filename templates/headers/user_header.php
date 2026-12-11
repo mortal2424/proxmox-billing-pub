@@ -1397,4 +1397,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<script src="/js/cabinet-dialogs.js?v=2" defer></script>
+<script src="/js/cabinet-dialogs.js?v=3" defer></script>
