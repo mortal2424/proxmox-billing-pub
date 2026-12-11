@@ -1,0 +1,61 @@
+/* Shared with both administrative shells; palette follows the customer cabinet. */
+body:has(#aw-navigation) { --sidebar: 282px; }
+body[data-admin-sidebar="compact"]:has(#aw-navigation) { --sidebar: 98px; }
+body #aw-navigation-toggle { display: block; }
+body #aw-navigation.aw-nav {
+    --an-ink: #e5eff5; --an-muted: #a9c1cf; --an-line: #b4d8e321;
+    position: fixed; inset: 76px auto 16px 16px; width: 250px; padding: 18px 14px 12px;
+    display: flex; flex-direction: column; gap: 14px; overflow: visible;
+    background: linear-gradient(160deg, #173d49fa, #112536fa 72%); color: var(--an-ink);
+    border: 1px solid #d7eef025; border-radius: 20px; box-shadow: 0 16px 38px #1023311c;
+    z-index: 40; font-family: Inter,system-ui,sans-serif;
+}
+#aw-navigation :is(a,button,input) { font: inherit; }
+#aw-navigation .an-heading { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: 0 5px; font-size: .82rem; font-weight: 650; }
+#aw-navigation .an-heading i { color: #83d8c8; margin-right: 6px; }
+#aw-navigation #an-close { display: none; padding: 5px; background: transparent; border-color: var(--an-line); color: var(--an-ink); }
+#aw-navigation a.an-overview { display: block; flex-shrink: 0; padding: 12px; border: 1px solid var(--an-line); border-radius: 13px; background: #d4f0ec0c; color: var(--an-ink); }
+.an-overview-label { color: #a9dace; font-size: .7rem; }
+#aw-navigation .an-overview strong { display: block; font-size: 1.13rem; margin: 3px 0 5px; letter-spacing: -.025em; }
+.an-overview small { display: block; font-size: .65rem; color: var(--an-muted); }
+.an-summary { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--an-line); font-size: .67rem; color: var(--an-muted); }
+.an-summary b { font-weight: 600; color: #d1f8e8; }
+#aw-navigation a.an-create { display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 42px; padding: 10px 6px; border: 1px solid #b5e6d2; border-radius: 10px; color: #14372f; background: #b9e9d6; font-size: .78rem; font-weight: 700; }
+#aw-navigation a.an-create:hover { background: #d3f5e5; }
+.an-search { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 9px 10px; border: 1px solid var(--an-line); border-radius: 9px; color: var(--an-muted); font-size: .78rem; }
+#aw-navigation .an-search input { flex: 1; width: 100%; min-width: 0; border: 0; padding: 0; background: transparent; color: var(--an-ink); outline: none; }
+.an-search input::placeholder { color: var(--an-muted); opacity: 1; }
+.an-search kbd { border: 1px solid var(--an-line); border-radius: 4px; padding: 0 4px; font-size: .7rem; }
+.an-search:focus-within { outline: 2px solid #90d7c5; outline-offset: 2px; }
+.an-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #54727e transparent; }
+#aw-navigation .aw-nav-group { margin-bottom: 14px; padding: 0; border: 0; }
+#aw-navigation .aw-nav-group > strong { display: block; margin: 0 8px 6px; padding: 0; color: var(--an-muted); text-transform: uppercase; letter-spacing: .1em; font-size: .6rem; font-weight: 650; }
+#aw-navigation .aw-nav-group a, #aw-navigation .an-footer a { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 38px; padding: 8px 10px; margin: 2px 0; border: 1px solid transparent; border-radius: 9px; color: #c0d0db; background: transparent; font-size: .8rem; line-height: 1.25; text-decoration: none; }
+#aw-navigation a > i { width: 19px; flex-shrink: 0; text-align: center; }
+#aw-navigation .aw-nav-group a > i { color: #8faebd; }
+#aw-navigation .aw-nav-group a > span { display: block; flex: 1; }
+#aw-navigation .aw-nav-group a:is(:hover,:focus-visible), #aw-navigation .an-footer a:hover { background: #e2f5ff0b; color: #f0fcff; }
+#aw-navigation .aw-nav-group a[aria-current] { color: #d1f8e8; background: #8bd5bb19; border-color: #b3edcf26; }
+#aw-navigation .aw-nav-group a[aria-current] > i { color: #98e2c2; }
+.an-count { min-width: 20px; padding: 2px 5px; text-align: center; border-radius: 6px; background: #e7f9ff0c; color: #b9cdd9; font-size: .67rem; }
+.an-footer { flex-shrink: 0; border-top: 1px solid var(--an-line); padding-top: 8px; }
+#aw-navigation .an-footer a { color: var(--an-muted); font-size: .73rem; min-height: 32px; padding-block: 6px; }
+#aw-navigation .an-footer .an-arrow { margin-left: auto; font-size: .65rem; }
+#aw-navigation .an-footer .an-version { font-size: .6rem; overflow-wrap: anywhere; }
+#an-empty { padding: 10px; font-size: .8rem; color: var(--an-muted); }
+#aw-navigation :is(a,button):focus-visible { outline: 2px solid #b5e6d2; outline-offset: 1px; }
+.an-tooltip { position: fixed; z-index: 1200; max-width: 240px; padding: 9px 12px; border: 1px solid #395568; border-radius: 9px; background: #142b3b; color: #eef7fc; font: 500 .8rem system-ui,sans-serif; box-shadow: 0 8px 24px #061b3333; pointer-events: none; }
+body[data-admin-sidebar="compact"] #aw-navigation { width: 66px; padding: 16px 10px 12px; }
+body[data-admin-sidebar="compact"] #aw-navigation :is(.an-heading,.an-overview,.an-search,.aw-nav-group > strong) { display: none; }
+body[data-admin-sidebar="compact"] #aw-navigation :is(a > span,.an-count,.an-arrow) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body[data-admin-sidebar="compact"] #aw-navigation :is(.aw-nav-group a,.an-footer a) { justify-content: center; min-height: 42px; padding-inline: 0; }
+body[data-admin-sidebar="compact"] #aw-navigation .aw-nav-group + .aw-nav-group { border-top: 1px solid var(--an-line); padding-top: 12px; }
+.an-backdrop { position: fixed; inset: 0; border: 0; border-radius: 0; background: #07172588; backdrop-filter: blur(3px); z-index: 39; }
+@media(max-width: 992px) {
+    body:has(#aw-navigation), body[data-admin-sidebar="compact"]:has(#aw-navigation) { --sidebar: 0px; }
+    body #aw-navigation.aw-nav { display: none; inset: 10px auto 10px 10px; width: min(310px,calc(100vw - 30px)); z-index: 1100; }
+    body[data-admin-sidebar="open"] #aw-navigation.aw-nav { display: flex; }
+    #aw-navigation #an-close { display: block; }
+    body.admin-drawer-open { overflow: hidden; }
+    .an-backdrop { z-index: 1090; }
+}

@@ -12,8 +12,10 @@ $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
+    <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
+    <script src="/admin/js/admin-navigation.js?v=1" defer></script>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
-    <script src="/admin/js/admin-workspace.js?v=3" defer></script>
+    <script src="/admin/js/admin-workspace.js?v=4" defer></script>
 </head>
 <body class="admin-cloud-background guest-layout<?= $operations ? ' dashboard-workspace' : '' ?>">
 <?php require __DIR__ . '/workspace-top.php'; ?>
