@@ -43,10 +43,10 @@ for row in git("diff", "--name-status", "--no-renames", base, target).decode().s
     before = None if status == "A" else hashlib.sha256(git("show", base + ":" + path)).hexdigest()
     files[path] = {"before": before, "sha256": hashlib.sha256(git("show", target + ":" + path)).hexdigest()}
 manifest = {"format": 1, "version": args.version, "from": args.from_version,
-            "source_commit": target, "changelog": args.changelog.read_text(), "files": files}
+            "source_commit": target, "changelog": args.changelog.read_text(encoding="utf-8"), "files": files}
 destination = Path("updates") / args.version / "manifest.json"
 destination.parent.mkdir(parents=True, exist_ok=True)
-destination.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+destination.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(destination)
 print("Commit the manifest, then add its commit and SHA-256 to updates/index.json.")
 print(hashlib.sha256(destination.read_bytes()).hexdigest())
