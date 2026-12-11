@@ -30,6 +30,7 @@ function customerInvoiceHtml(array $payment, array $user, array $entity, string 
         <p><b>Лицевой счёт</b> #' . (int)$user['id'] . '</p>
         <table class="service"><tr><th>Назначение</th><th class="price">Сумма</th></tr><tr><td>' . $purpose . '</td><td class="price">' . $amount . ' ₽</td></tr></table>
         <p class="amount">К оплате ' . $amount . ' ₽</p>
+        <p>Без НДС. Счёт действителен в течение 5 банковских дней с даты выставления.</p>
         <p class="note">Оплатите по указанным реквизитам. Скопируйте назначение платежа полностью. После перевода приложите платёжное поручение в обращение поддержки. Зачисление выполняется после проверки поступления.</p>
         <p>' . $escape($entity['director_position'] ?? '') . ' __________________ ' . $escape($entity['director_name'] ?? '') . '</p>
         <p class="note">Контакты ' . $escape($entity['contact_phone'] ?? '') . ' ' . $escape($entity['contact_email'] ?? '') . '</p>

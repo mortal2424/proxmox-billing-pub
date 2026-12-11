@@ -1900,7 +1900,7 @@ $title = "Документация | HomeVlad Cloud";
                                                     <i class="fas <?= $doc['category_icon'] ?? 'fa-file' ?>"></i>
                                                 </div>
                                                 <div class="docs-card-title">
-                                                    <h3><a href="/docs/docs.php?action=view&amp;doc=<?= urlencode($doc['slug']) ?>"><?= htmlspecialchars($doc['title']) ?></a></h3>
+                                                    <h3><?php if ($workspaceLite): ?><a href="/docs/docs.php?action=view&amp;doc=<?= urlencode($doc['slug']) ?>"><?= htmlspecialchars($doc['title']) ?></a><?php else: ?><?= htmlspecialchars($doc['title']) ?><?php endif; ?></h3>
                                                     <div class="docs-card-category">
                                                         <i class="fas fa-folder"></i>
                                                         <?= htmlspecialchars($doc['category_name'] ?? 'Без категории') ?>
@@ -1908,7 +1908,10 @@ $title = "Документация | HomeVlad Cloud";
                                                 </div>
                                             </div>
                                             <div class="docs-card-body">
-                                                <p class="docs-card-excerpt"><?= htmlspecialchars(mb_substr(trim($doc['excerpt'] ?? '') ?: trim(html_entity_decode(strip_tags($doc['content'] ?? ''), ENT_QUOTES, 'UTF-8')), 0, $workspaceLite ? 280 : 150)) ?></p>
+                                                <?php $cardExcerpt = $workspaceLite
+                                                    ? mb_substr(trim($doc['excerpt'] ?? '') ?: trim(html_entity_decode(strip_tags($doc['content'] ?? ''), ENT_QUOTES, 'UTF-8')), 0, 280)
+                                                    : substr($doc['excerpt'] ?? '', 0, 150); ?>
+                                                <p class="docs-card-excerpt"><?= htmlspecialchars($cardExcerpt) ?></p>
                                             </div>
                                             <div class="docs-card-footer">
                                                 <div class="docs-card-meta">
