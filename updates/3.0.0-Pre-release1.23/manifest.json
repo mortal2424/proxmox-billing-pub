@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.23",
+  "from": "3.0.0-Pre-release1.22",
+  "source_commit": "a145bd53d5944de5f8caf6b222da305546e4824d",
+  "changelog": "Нарисован фон в тематике облачной инфраструктуры. Оптимизированный WebP используется в новом кабинете и на страницах входа с отдельными слоями для светлой и тёмной темы.\nПереработан sidebar: сводка баланса и бонусов, количество ресурсов и работающих гостей, счётчик незакрытых обращений, группы «Облако», «Финансы», «Помощь и сервисы», быстрый заказ и поиск разделов с клавишей /.\nКомпактное меню получило подсказки. Мобильное меню открывается выдвижной панелью с закрытием по Escape и по нажатию на фон, изоляцией фокуса и возвратом к кнопке меню.\nИсправлена вёрстка настроек платежей: отдельные адаптивные блоки СБП, карты и счёта, подписи над полями, согласованные отступы и цвета обеих тем.\nИзменений схемы БД нет. Информация sidebar ограничена текущим активным аккаунтом.\n",
+  "files": {
+    "admin/css/payment-settings.css": {
+      "before": null,
+      "sha256": "4916bbdaaccf77d49b2ecbfe6e6b24a00f2308ec9e961302220ea8e22ab05f90"
+    },
+    "admin/settings.php": {
+      "before": "f779fb4c3f5ac4a29a161d1512d9eb811b87e467d20091d7d0c3649207807b99",
+      "sha256": "75745b223afc12934c261416f735a37cdcfd9303df3f4195648158a346af6710"
+    },
+    "admin/views/payment-settings.php": {
+      "before": "bd0cdae4afd42f35f5577316385aaaf27dfc7d06f9b4959869f72a0e5b434012",
+      "sha256": "51a981b1b15c80c954208adbe6f7a04d9f7d4ff9a1cdb8a05964109df2ca0379"
+    },
+    "css/auth-workspace.css": {
+      "before": "6d23655e0f2ae97021c7fccf8afe96f402a96080664355346585dce12725cd52",
+      "sha256": "c8ee6f62f5415c2e4066f068752864dcf23b02e7536b7ee651a853d5776af988"
+    },
+    "css/workspace-navigation.css": {
+      "before": null,
+      "sha256": "65ba1df486a2b8858502311eecde9f941aa4afa84d845518ada2fd898262f2da"
+    },
+    "docs/docs.php": {
+      "before": "cbb0b942559ad356bbb0b6be557218c07a3dabc8ba6bec12c91434ccf7e4868a",
+      "sha256": "71cd478091506777975d8b1f80c91b79ec7f0a8865adaf5037670bb9f87a77a5"
+    },
+    "img/cloud-infrastructure-v1.webp": {
+      "before": null,
+      "sha256": "ba2c79e761a894b5932fc1cc1ef46a97fb6e918634c6d83b337db0699ad8fcda"
+    },
+    "includes/version.php": {
+      "before": "ca812b43b72561d841747f3ac1f20c2cd4b211156b7068761879613de8695a3d",
+      "sha256": "853835469e6710f832bfa7a29c2248fb2aea48c50e4b9f705773d63f01fa97d1"
+    },
+    "includes/workspace_summary.php": {
+      "before": null,
+      "sha256": "30f54782cc4cf743365dcdc8ed3d2a6535a59859af62d8b616b4c4ec73d07a8f"
+    },
+    "js/workspace-navigation.js": {
+      "before": null,
+      "sha256": "2c194a581e016ee37dd005880338684b72ffbb11d6c848ab2109aea2d11fbbc2"
+    },
+    "templates/billing.php": {
+      "before": "498f97cdf5966ab808d21da89b304b1f7fa858f93f3b1d5402751101c731b000",
+      "sha256": "bca2c00295eaee86a69cdad1136bbc45ee4fd793f193f8e07eb3fe34cab7543d"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "b9411635aace90cf6703950a6931a0707477990e5bcf50d7107a36b3fa600a16",
+      "sha256": "f9f55ab6185276dbb84cb22652cc9820d0fd2d0af8edc91af43b2c822715c103"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": "703713ebcb3cdfc6d57b6c3b549a92345119a10bd91ce6bc32a576f7a42904fa",
+      "sha256": "7b99231a650fe6a1f9ccd0993160bba174a6ba79f6150b5ecb63f6f7c08ae5c3"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "536049257fa6f938020e255cf453c5258f1677ec5eb7b5e9844f01db5a7d46d6",
+      "sha256": "f907a71db529ef5f3df8d822091be9ed6ccacbd90c185842e3906068f39ce10d"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "04568c34000307c196dd514febb0505b3134dc7f09b5166256f829394650ad7f",
+      "sha256": "9817dd09a7694afe0e11b59a79b8fa3189a5cfed15fa9fa3b9c2ee9b221ea7d2"
+    },
+    "templates/headers/workspace_sidebar.php": {
+      "before": "7cf1b6d743c04e16992ebc41a0e276f0cf3c5d1f168d5bc314daddbf145c148c",
+      "sha256": "8ece40a75a334e59252772a0a4dbefb64abafc46936b6ca5b01218e62d05117f"
+    },
+    "templates/monitoring.php": {
+      "before": "9eba254aedbd4c8e93c9d91e4c65f73d18ecab83b513c829eb03dfa39ad8ae0d",
+      "sha256": "2b7fc7ba1ae349b7e3853a030ddeb11653831b1c1dd2d781e6611d9a30429c79"
+    },
+    "templates/my_vms.php": {
+      "before": "796429aa59e98ef9fcdd56197bcfd0aa2dd5a6800a220b026f8d59bae57a5215",
+      "sha256": "8d4658b2f92d93826f7be447ad6c9e374f4ccaca5eebe93d65cdc752fee51a8c"
+    },
+    "templates/order_vm.php": {
+      "before": "53360f78d243424db437439d1aaf7d7ba3e358e65525ca0a42f098653981d6f0",
+      "sha256": "02c2802130a028956b278a3be01aa8a93d08cba4922e558484fa365e7f60c9ac"
+    },
+    "templates/resource_usage.php": {
+      "before": "d3ad816ee62f7842fbd9ae8efeb65edfb7ebb2ed621d3c8d7b4825319abcd7aa",
+      "sha256": "92bf56aef14b9aa15f4e13a85ae25af83db602b9880ad720d0325af920a7dd46"
+    },
+    "templates/settings.php": {
+      "before": "657eedd3dff0996e6e32d16ffb2b735fd28e90bb142aec9bd765fb378c209c76",
+      "sha256": "14cc09d25671caada9446abe9748c0cfa572519b37f2ce8fa31f14633efdbf24"
+    },
+    "templates/support.php": {
+      "before": "dc99fa99ff2b61a8be409b9b489c785a83c9d4387d3dd48139056176e3832b56",
+      "sha256": "bb2480eb2659b68189fda890a7790289801b102d1fec1c5f59bf36fe150586b1"
+    },
+    "templates/telegram.php": {
+      "before": "aea22326fe27b02f136b524aa639d4e05ad0ded3f4ae77e3814ce8b01a90d916",
+      "sha256": "a5f040cfce8820d007bd92af5ca91170c3eee07562c660ddf0b4e41ad14c33eb"
+    },
+    "templates/vm_settings.php": {
+      "before": "b43d0d89982947506377947073e5a64cf9b87239e396cc8945c8964d0b392afc",
+      "sha256": "9d7759a6d07b9179bf5044bd9c38b76a7ee27b3656d31fa88f72411c37e0ce84"
+    }
+  }
+}
