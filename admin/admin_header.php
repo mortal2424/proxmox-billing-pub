@@ -26,7 +26,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="icon" href="/img/cloud.png" type="image/png">
+
     <link rel="stylesheet" href="/admin/css/admin_style.css">
     <link rel="stylesheet" href="/css/themes.css">
     <?= $adminHeadContent ?? '' ?>

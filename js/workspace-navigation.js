@@ -10,7 +10,7 @@
     const createResource = sidebar.querySelector('.portal-create-resource');
     createResource.setAttribute('aria-label', 'Создать ресурсы');
     createResource.dataset.tooltip = createResource.title || 'Создать ресурсы';
-    const narrow = matchMedia('(max-width: 960px)');
+    const narrow = matchMedia('(max-width: 992px)');
     const key = 'homevlad-portal-sidebar';
     let compact = false;
     let open = false;

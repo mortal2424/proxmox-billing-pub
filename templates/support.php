@@ -253,7 +253,7 @@ if ($ticketId) {
     }
 }
 
-$counts = $pdo->prepare("SELECT COUNT(*) AS total, COUNT(CASE WHEN status = 'closed' THEN 1 END) AS closed
+$counts = $pdo->prepare("SELECT COUNT(*) AS total, COUNT(CASE WHEN status = 'closed' THEN 1 END) AS closed, COUNT(CASE WHEN status = 'answered' THEN 1 END) AS answered
     FROM tickets WHERE user_id = ?");
 $counts->execute([$user_id]);
 $counts = $counts->fetch();
@@ -294,6 +294,7 @@ $listUrl = '/templates/support.php?tab=' . $tab;
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
     <?php endif; ?>
     <link rel="stylesheet" href="/css/support.css">
+    <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace-support.css?v=1"><script src="/js/workspace-support.js?v=1" defer></script><?php endif ?>
 </head>
 <body class="support-page<?= $workspaceLite ? ' workspace' : '' ?>">
 <?php if ($workspaceLite): ?>
@@ -311,12 +312,15 @@ $listUrl = '/templates/support.php?tab=' . $tab;
         <header class="support-heading">
             <div>
                 <p class="support-kicker">HomeVlad Cloud</p>
-                <h1>Поддержка</h1>
+                <h1><?= $workspaceLite ? 'Тикеты' : 'Поддержка' ?></h1>
                 <p>Создавайте обращения и следите за ответами в одном месте.</p>
             </div>
-            <a class="support-button support-primary" href="?action=create">＋ Новое обращение</a>
+            <a class="support-button support-primary" href="?action=create"><?php if ($workspaceLite): ?><i class="fas fa-plus" aria-hidden="true"></i><?php else: ?>＋<?php endif ?> Новое обращение</a>
         </header>
 
+        <?php if ($workspaceLite): ?>
+        <div class="support-overview" aria-label="Сводка обращений"><a href="?tab=active"><i class="far fa-comments" aria-hidden="true"></i><span>Активные обращения</span><strong><?= $activeCount ?></strong></a><a href="?tab=active"><i class="far fa-comment-dots" aria-hidden="true"></i><span>Есть ответ поддержки</span><strong><?= (int)($counts['answered'] ?? 0) ?></strong></a><a href="?tab=closed"><i class="fas fa-check-double" aria-hidden="true"></i><span>Завершённые</span><strong><?= (int)$counts['closed'] ?></strong></a></div>
+        <?php endif ?>
         <nav class="support-tabs" aria-label="Разделы поддержки">
             <a href="?tab=active" <?= !$showCreate && $tab === 'active' ? 'aria-current="page"' : '' ?>>Активные <span><?= $activeCount ?></span></a>
             <a href="?tab=closed" <?= !$showCreate && $tab === 'closed' ? 'aria-current="page"' : '' ?>>Закрытые <span><?= (int) $counts['closed'] ?></span></a>
@@ -330,6 +334,7 @@ $listUrl = '/templates/support.php?tab=' . $tab;
             <?php endif; ?>
         <?php endforeach; ?>
 
+        <?php if ($workspaceLite): ?><div class="support-workbench"><div class="support-primary-column"><?php endif ?>
         <?php if ($showCreate): ?>
             <section class="support-panel">
                 <a class="support-back" href="<?= $listUrl ?>&amp;page=<?= $page ?>">← К обращениям</a>
@@ -429,7 +434,7 @@ $listUrl = '/templates/support.php?tab=' . $tab;
                     <ul class="support-list">
                         <?php foreach ($list as $ticket): ?>
                             <li><a href="?tab=<?= $tab ?>&amp;page=<?= $page ?>&amp;ticket_id=<?= (int) $ticket['id'] ?>">
-                                <div>
+                                <?php if ($workspaceLite): ?><span class="support-ticket-icon"><i class="fas fa-ticket" aria-hidden="true"></i></span><?php endif ?><div class="support-ticket-copy">
                                     <small>№<?= (int) $ticket['id'] ?> · <?= $escape($departments[$ticket['department']] ?? 'Поддержка') ?></small>
                                     <strong><?= $escape($ticket['subject']) ?></strong>
                                     <small>Обновлено <?= $escape($date($ticket['updated_at'])) ?></small>
@@ -448,6 +453,7 @@ $listUrl = '/templates/support.php?tab=' . $tab;
                 <?php endif; ?>
             </section>
         <?php endif; ?>
+        <?php if ($workspaceLite): ?></div><aside class="support-help"><section><span class="support-help-icon"><i class="fas fa-headset" aria-hidden="true"></i></span><h2>Поможем разобраться</h2><p>Каждое обращение — отдельная тема. Ответы и вложения сохраняются в переписке.</p><ol><li>Укажите имя ресурса или номер платежа.</li><li>Опишите ошибку и время её появления.</li><li>Приложите снимок экрана или текст ошибки.</li></ol></section><section><h2>Полезные разделы</h2><a href="/docs/docs.php"><i class="fas fa-book" aria-hidden="true"></i><span>Документация<small>Инструкции и ответы на вопросы</small></span><i class="fas fa-chevron-right" aria-hidden="true"></i></a><a href="/templates/monitoring.php"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Мониторинг<small>Нагрузка ваших ресурсов</small></span><i class="fas fa-chevron-right" aria-hidden="true"></i></a><a href="/templates/billing.php"><i class="fas fa-wallet" aria-hidden="true"></i><span>Баланс и операции<small>Платежи и списания</small></span><i class="fas fa-chevron-right" aria-hidden="true"></i></a></section></aside></div><?php endif ?>
     </div>
 </main>
     <?php if ($workspaceLite): ?></div><?php endif; ?>

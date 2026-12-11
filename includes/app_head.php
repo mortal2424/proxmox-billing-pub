@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/favicon_head.php'; ?>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/img/app-icon-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">

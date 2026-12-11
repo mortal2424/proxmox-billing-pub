@@ -11,7 +11,7 @@ try { require_once __DIR__.'/../../includes/account_totp.php'; $settingsTotp = a
 $settingsTabs = [['profile','fa-user','Профиль'],['security','fa-shield-halved','Безопасность'],['notifications','fa-bell','Уведомления'],['payment','fa-wallet','Оплата']];
 ?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настройки аккаунта | HomeVlad Cloud</title><?php require __DIR__.'/../../includes/app_head.php'; ?>
-<link rel="icon" href="/img/cloud.png"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><link rel="stylesheet" href="/css/workspace-settings.css?v=1"><script src="/js/workspace-settings.js?v=1" defer></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><link rel="stylesheet" href="/css/workspace-settings.css?v=1"><script src="/js/workspace-settings.js?v=1" defer></script>
 </head><body class="workspace workspace-settings">
 <?php require __DIR__.'/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/workspace_sidebar.php'; ?>
 <main class="main-content as-page"><header class="as-heading"><span>Личный кабинет</span><h1>Настройки аккаунта</h1><p>Профиль, безопасность и подключённые сервисы в одном месте.</p></header>

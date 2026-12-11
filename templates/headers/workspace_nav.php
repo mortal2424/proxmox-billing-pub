@@ -9,6 +9,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
 }
 ?>
 <link rel="stylesheet" href="/css/shell-header.css?v=1">
+<link rel="stylesheet" href="/css/workspace-shell.css?v=1">
 <header class="portal-header">
     <div class="portal-top">
         <button class="portal-sidebar-toggle" id="portal-sidebar-toggle" type="button" aria-expanded="true"
@@ -38,7 +39,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
 
 </header>
 <script src="/js/cabinet-dialogs.js?v=3" defer></script>
-<script src="/js/workspace-navigation.js?v=1" defer></script>
+<script src="/js/workspace-navigation.js?v=2" defer></script>
 <script>
 (() => {
     const menus = document.querySelectorAll('.portal-account details');

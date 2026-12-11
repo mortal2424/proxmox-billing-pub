@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/telegram_message_display.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 checkAuth();
@@ -252,7 +253,7 @@ if ($telegram_id) {
         LIMIT 50
     ");
     $stmt->execute([$user_id, $telegram_id]);
-    $messages = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
+    $messages = telegramConversationDisplayMessages(array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)));
 }
 
 // Получаем статистику сообщений
@@ -278,7 +279,7 @@ if (isset($_GET['check_updates'], $_GET['ajax'])) {
             FROM telegram_conversations WHERE user_id = ? AND telegram_id = ? AND id > ?
             ORDER BY id LIMIT 50');
         $stmt->execute([$user_id, $telegram_id, $afterId]);
-        $messages = $stmt->fetchAll();
+        $messages = telegramConversationDisplayMessages($stmt->fetchAll());
     }
     echo json_encode(['success' => true, 'new_messages' => $messages, 'count' => count($messages)]);
     exit;
@@ -557,7 +558,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="../img/cloud.png" type="image/png">
+
     <link rel="stylesheet" href="/css/themes.css">
     <style>
         :root {
