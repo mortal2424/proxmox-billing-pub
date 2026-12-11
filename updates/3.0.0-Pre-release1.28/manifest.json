@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.28",
+  "from": "3.0.0-Pre-release1.27",
+  "source_commit": "16785b23baece27d0ae3db21efbed8849ebe9877",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.28\n\nКабинет использует широкую компоновку админки: фиксированный sidebar в 16 px от края окна, рабочая область без ограничения ширины центрального контейнера. Сохранены компактный режим, подсказки и мобильное меню до 992 px.\nТикеты приведены к новому дизайну: сводка активных, отвеченных и закрытых обращений, обновлённые список, создание и переписка, блок полезных разделов, счётчик символов и список вложений с проверкой размера. Существующие обработчики, CSRF-защита, проверка владельца и ссылки скачивания сохранены.\nНовые тематические favicon для кабинета и админки: локальные SVG и многомасштабные ICO.\nДля известных старых ответов Telegram о виртуальных машинах восстановлено отображение значков, утраченных в старой кодировке. Данные переписки не перезаписываются; пользовательский текст и неизвестные шаблоны остаются без изменений. Новые эмодзи сохраняются благодаря utf8mb4 из 1.27.\nИзменений схемы БД в 1.28 нет.\n",
+  "files": {
+    "admin/admin_header.php": {
+      "before": "8f83675913edbe6ddd3a8e73e3e0469a9d0949bf2f8a92233271fde1d6827ae8",
+      "sha256": "1de132d0297353b52bd6c63bf4bc80052fe1f559e1506e48e6b16259484ab612"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "43132eb222b3e2eba190aa523b04d77126572571109e725943d62fecbb1ce90c",
+      "sha256": "0e43a5f838add4510679d295cccf48314dbe97e45ddddb6fafb3f6af87dee146"
+    },
+    "css/workspace-shell.css": {
+      "before": null,
+      "sha256": "d9831c389e8fdd89ac59f9b9ad2becffc4fc3c7bd56487b27a20ea45982acac5"
+    },
+    "css/workspace-support.css": {
+      "before": null,
+      "sha256": "3830e4182950208e736c47e364d79c299721c5e2b18714b50d548b7ebb62d5a7"
+    },
+    "docs/docs.php": {
+      "before": "bd24116c9fdf532fd343cc1cd2139b868c9516763fe63a90436177eeaca5a4d3",
+      "sha256": "90b59d805a77b81b310db57827b63518fd4b82feaaef2caa2f9fdfcdb1f72a9f"
+    },
+    "img/favicon-admin.ico": {
+      "before": null,
+      "sha256": "751c746569cc2ff77e38679f47444aa5cee227a6fcb3c1c4e06cf891a62e4685"
+    },
+    "img/favicon-admin.svg": {
+      "before": null,
+      "sha256": "f932df698e9164ac0444fdcbe6d25779e78e0583f4918b95fbd2fdec8fdc4886"
+    },
+    "img/favicon-cabinet.ico": {
+      "before": null,
+      "sha256": "cec726f1dcabe2f8335f387bd03ce2c6faab7fa6983d361513f7960f6b041c48"
+    },
+    "img/favicon-cabinet.svg": {
+      "before": null,
+      "sha256": "a5fae376ffbbf61e939c6868a39906f06cffe149be87a6d5edb5705d07e04e93"
+    },
+    "includes/app_head.php": {
+      "before": "f25bb6bb23ed75750f112374ca49fa7c07f218987e53ac545863b106642ddb3e",
+      "sha256": "0c781e4f2f78c2efd969a26b17535ad8c83525670a120ac553f08ebf23e37af8"
+    },
+    "includes/favicon_head.php": {
+      "before": null,
+      "sha256": "3c149cc81ab601eb9e10330a78c8228b2bbe31d57b174eea4002535b246d9f63"
+    },
+    "includes/telegram_message_display.php": {
+      "before": null,
+      "sha256": "b5ab5f7d6c478808a3450f7a8ad961947ac79ced96b2163d21280171baa3f46a"
+    },
+    "includes/version.php": {
+      "before": "b4a11def606f5f34d4e7bf01158b59f2830b471c62325932a93659f659be73e2",
+      "sha256": "0daee1785e5a429ca3322b0bf5d3d918cf155b6eeb7f725f347a62f1cc17f9ea"
+    },
+    "js/workspace-navigation.js": {
+      "before": "2c194a581e016ee37dd005880338684b72ffbb11d6c848ab2109aea2d11fbbc2",
+      "sha256": "e7ad4e547f32dbbd76082e3e6d4754263282da03913af76a9ed71f429f2512d7"
+    },
+    "js/workspace-support.js": {
+      "before": null,
+      "sha256": "9d518b25e022e8404a9bce377d37e3843bda6099d9446590cb8205cc72d82d40"
+    },
+    "status/view.php": {
+      "before": "ff263f8734970aba5e91f2f82ff5bf02a03f212037a8f483e32b597009543667",
+      "sha256": "53088511884be45bbf861d22c9d6c3421b2fa2a66bbc0069ef70fa7190e8cec1"
+    },
+    "templates/access_denied.php": {
+      "before": "073cc64bea48ddad63ca2e60fa269897827c2790f56d04935c17eae9307b8edd",
+      "sha256": "9a95f9b366a9a1313e48a40d45d6b06ff41f826024dd44149def1f6b62468319"
+    },
+    "templates/billing.php": {
+      "before": "bca2c00295eaee86a69cdad1136bbc45ee4fd793f193f8e07eb3fe34cab7543d",
+      "sha256": "346cf5663d75ce005d1c2cd60fb941adcd623f25f8986329e74fbaae5107ec16"
+    },
+    "templates/dashboard.php": {
+      "before": "acf70d8c1ce03095e9e0ad5015800559cc7f71068947242a3f6301ae64d66330",
+      "sha256": "e1e30d809187ea30dc028aeaf4f3ba92e9f4c30362774eff49ed7a705280b7e5"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": "7b99231a650fe6a1f9ccd0993160bba174a6ba79f6150b5ecb63f6f7c08ae5c3",
+      "sha256": "3c7db30464045a83494144d32ba8193321deafbad575f310ecf6ec0d7f718e5e"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "a69a2572dc5d28993f0bbc43003d3f4499024224d5db6b51c5b2d03ce9007a49",
+      "sha256": "b7348afb0c748448b8d11262441e168fd05a1f1eef3408d372cea6e060717b78"
+    },
+    "templates/headers/workspace_settings.php": {
+      "before": "6e7beae2b9deb9168ae1e1cccd75cd7368950363b2aa0f966bcb4729e5deb9a9",
+      "sha256": "b492a442be8e96139e0173eda65a607d6788edc3741af3ac00885813507f1df8"
+    },
+    "templates/headers/workspace_telegram.php": {
+      "before": "b985b6458a4de61af3b51e527e061c1220b94e679d41229301e389658058abf6",
+      "sha256": "e6c3a131066463051881b3d2cd75848b12b7accf34639120478918057c70f871"
+    },
+    "templates/my_vms.php": {
+      "before": "168010a19389e3c9d9aa12c4f6b79f4652662da19b380ffd14832fcdf5b5fb6b",
+      "sha256": "3d518df0c685686c7b8821717eb91bba278bdb846f6a1bd221d4811c8da10b1a"
+    },
+    "templates/order_vm.php": {
+      "before": "02c2802130a028956b278a3be01aa8a93d08cba4922e558484fa365e7f60c9ac",
+      "sha256": "7fbc15d2bb2b20c3d52c85fd40b7d47fdec35186ac3e381c7d4b284486fbaac0"
+    },
+    "templates/settings.php": {
+      "before": "0bb9244a767c759d82e0a607e97754503477cf5da14d56219516e1b1a2633299",
+      "sha256": "12de06e0f284dd1f066b018182d62a49e0e6465d57ff6120f280c445b9d9161a"
+    },
+    "templates/support.php": {
+      "before": "bb2480eb2659b68189fda890a7790289801b102d1fec1c5f59bf36fe150586b1",
+      "sha256": "c90d619195f4f200e5e791a4b0edbdb8b6bd3572ab8075edb04fa3e29d8c545b"
+    },
+    "templates/telegram.php": {
+      "before": "368f4f577046c06c2f53aea159a75aba007512bda35b54c20fdf9de11e52f195",
+      "sha256": "cf164108c1d46712c717c4f41ac4bc682fd00a6b1b4c52738ebcfc98c874bca9"
+    },
+    "templates/vm_settings.php": {
+      "before": "9d7759a6d07b9179bf5044bd9c38b76a7ee27b3656d31fa88f72411c37e0ce84",
+      "sha256": "50b7f61f049f2f850eba0a77b130c10175a4c1c58c3c3ab7462de880e6c8db01"
+    }
+  }
+}
