@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.30",
+      "display_version": "3.0.0-Pre-release1.30",
+      "commit": "257af70e6da3ae94b17ccd33b138fdd0be018043",
+      "sha256": "31c3c428dcaed506b005911f9a5a536f2be337e97eb3ba9326d510a51a64a9ea",
+      "summary": "История списаний с фильтрами и итогами, ровные вкладки и упрощённый мониторинг личного кабинета."
+    },
+    {
       "version": "3.0.0-rc1.21",
       "display_version": "3.0.0-Pre-release1.21",
       "commit": "418ae8875a2a5def8f7b1b93eb56498d396e8192",
