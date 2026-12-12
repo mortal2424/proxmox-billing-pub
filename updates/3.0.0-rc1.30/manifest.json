@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.30",
+  "from": "3.0.0-Pre-release1.29",
+  "source_commit": "31ca8906d945f298288c53a5e2125df571da1e69",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.30\n\nИстория списаний открывается за последние 30 дней. Добавлены фильтры по периоду и балансу, поиск по описанию или номеру ВМ, сумма и количество операций, таблица с раскрываемой детализацией.\nВкладки истории платежей и списаний выровнены. Из мониторинга личного кабинета убран блок «Состояние инфраструктуры».\n",
+  "files": {
+    "includes/billing_debit_history.php": {
+      "before": null,
+      "sha256": "aea7058ee7aa42ba02d3a2f9ae1a81ffd17cbf0506af5d6e6f5ad1736eb31cd9"
+    },
+    "templates/billing/debit_history.php": {
+      "before": null,
+      "sha256": "4f1dd3a00f9ff4d23678821ae4a8a4d8d27e373e0dac80f8956fba07aa070401"
+    },
+    "css/cabinet-library.css": {
+      "before": "ecde198536d1248fd9bbbfd83a0625f467aa7aa1ea450f2ad7b2141d4d11b090",
+      "sha256": "087277bacafb238589558b42a9aad95931e90a4c6ea1c98c736e111394f1a276"
+    },
+    "css/cabinet-monitoring.css": {
+      "before": "4f093557e5fca3cd0f2582cb3d53b4393bf17fff0c43f5368e57379f8b4bce09",
+      "sha256": "eba6ff60ce48c330726fb30a3c319d0128b7ebecfededdb732571ab56f5ca187"
+    },
+    "js/billing-ledger.js": {
+      "before": "782fac83ef1e66daf8171c2dbef73c763945c26eeed81df4b76a347c8682c5b2",
+      "sha256": "e9a7df873da5fe5d4590ea1659c3ce844e3e8435b7074ad9a1b66472e75163c9"
+    },
+    "templates/billing.php": {
+      "before": "346cf5663d75ce005d1c2cd60fb941adcd623f25f8986329e74fbaae5107ec16",
+      "sha256": "6e561af7da3e2ae3a0c715eb18365488e206233436b46817c9c46ad2a1874452"
+    },
+    "templates/monitoring.php": {
+      "before": "c5f284dc66b177aabce6b2dc24bc21d4f2a9a240bea8970ab74c2c6768bbb6cd",
+      "sha256": "d3cc8ea8933fc04c3f957d1ccc1c860724bfcccd7e8060955712e24924808402"
+    },
+    "includes/version.php": {
+      "before": "aa09a7ec5dd4ec008c4aa20d2e14ef2bdb33800ff3b869b1fcd9b73df1ac583b",
+      "sha256": "8260af66d688e7f9ca92af6e5730257353139ae509e0086ffc809b6ab44b3918"
+    }
+  }
+}
