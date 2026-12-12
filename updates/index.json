@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.31",
+      "display_version": "3.0.0-Pre-release1.31",
+      "commit": "567de6285ddb827d6e79a4a6d201ac07495493cb",
+      "sha256": "e67c0c54062ed02ef9e18a7726fc730f6bc88fcba6c9d874c8ed2f758c4ebf8a",
+      "summary": "История списаний по датам и ВМ/LXC, название панели и управление переключателем интерфейса."
+    },
+    {
       "version": "3.0.0-rc1.30",
       "display_version": "3.0.0-Pre-release1.30",
       "commit": "257af70e6da3ae94b17ccd33b138fdd0be018043",
