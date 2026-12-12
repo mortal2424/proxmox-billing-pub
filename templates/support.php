@@ -285,10 +285,10 @@ $listUrl = '/templates/support.php?tab=' . $tab;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/css/user-palette.css">
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
-    <title>Поддержка | HomeVlad Cloud</title>
+    <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
+    <title>Поддержка | <?= panelNameHtml() ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/themes.css">
-    <?php require __DIR__ . '/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">

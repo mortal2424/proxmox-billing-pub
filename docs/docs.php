@@ -322,7 +322,6 @@ $categories = getCategories($pdo);
 $popular_docs = getPopularDocs($pdo);
 $featured_docs = getFeaturedDocs($pdo);
 
-$title = "Документация | HomeVlad Cloud";
 ?>
 
 <!DOCTYPE html>
@@ -332,12 +331,12 @@ $title = "Документация | HomeVlad Cloud";
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/user-palette.css">
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
-    <title><?= $title ?></title>
+    <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
+    <title>Документация | <?= panelNameHtml() ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/css/themes.css">
-    <?php require __DIR__ . '/../templates/headers/workspace_preference.php'; ?>
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">

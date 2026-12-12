@@ -32,3 +32,13 @@ body #aw-navigation.aw-nav { top: calc(var(--homevlad-header-height) + 16px); }
     body.workspace .portal-header, body .aw-top { padding-inline: 9px; }
     body.workspace .portal-account summary > span { display: none; }
 }
+
+.portal-brand .panel-brand-name,
+.aw-brand .panel-brand-name {
+    display: inline-block;
+    max-width: min(28vw, 18rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}

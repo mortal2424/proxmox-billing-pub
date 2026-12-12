@@ -58,7 +58,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
-    <title>Инфраструктура | HomeVlad Cloud</title>
+    <title>Инфраструктура | <?= panelNameHtml() ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">

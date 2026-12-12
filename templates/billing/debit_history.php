@@ -11,6 +11,26 @@ if (!isset($debit_history)) {
             <input type="hidden" name="<?= $name ?>" value="<?= $value ?>">
         <?php endforeach; ?>
         <div class="debit-filters">
+            <label>Дата с
+                <input type="date" name="debits_from" value="<?= $debit_filters['debits_from'] ?>">
+            </label>
+            <label>Дата по
+                <input type="date" name="debits_to" value="<?= $debit_filters['debits_to'] ?>">
+            </label>
+            <label>ВМ или LXC
+                <select name="debits_guest">
+                    <option value="">Все машины</option>
+                    <?php foreach ($debit_guests as $id => $guest):
+                        $type = $guest['vm_type'] === 'lxc' ? 'LXC' : 'ВМ';
+                        $label = "{$guest['hostname']} · $type #{$guest['vm_id']}";
+                        if ($guest['node_name'] !== null) {
+                            $label .= " · {$guest['node_name']}";
+                        }
+                    ?>
+                        <option value="<?= (int) $id ?>"<?= $debit_filters['debits_guest'] === (int) $id ? ' selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
             <label>Период
                 <select name="debits_timeframe">
                     <?php foreach (billingDebitHistoryPeriods() as $key => [$label]): ?>
@@ -42,8 +62,12 @@ if (!isset($debit_history)) {
                 <a class="btn" href="<?= $history_url(['history_tab' => 'debits'] + billingDebitHistoryFilters([])) ?>">Сбросить</a>
             <?php endif; ?>
         </div>
+        <small>Выбранные даты имеют приоритет над периодом. Конечная дата включается целиком.</small>
     </form>
 
+    <?php if (!empty($debit_history['error'])): ?>
+        <p class="debit-empty" role="alert"><?= htmlspecialchars($debit_history['error']) ?></p>
+    <?php else: ?>
     <div class="debit-summary">
         <span>Списано по фильтрам</span>
         <strong><?= formatBillingDebitAmount($debit_history['amount']) ?></strong>
@@ -109,5 +133,6 @@ if (!isset($debit_history)) {
                 <?php endif; ?>
             </nav>
         <?php endif; ?>
+    <?php endif; ?>
     <?php endif; ?>
 </div>

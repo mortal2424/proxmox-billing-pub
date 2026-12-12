@@ -20,6 +20,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-mbstring
       - run: |
           php tools/test-billing-migration-topup.php
+          php tools/test-customer-billing-appearance.php
           php tools/test-telegram-unicode.php
           php tools/test-node-capacity-migration.php
           php tools/test-telegram-message-display.php

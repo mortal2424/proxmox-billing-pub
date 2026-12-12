@@ -10,7 +10,7 @@ $settingsTotp = null;
 try { require_once __DIR__.'/../../includes/account_totp.php'; $settingsTotp = accountTotpRow($pdo,(int)$_SESSION['user']['id']) !== null; } catch(Throwable $error) { error_log('Account settings: TOTP status unavailable'); }
 $settingsTabs = [['profile','fa-user','Профиль'],['security','fa-shield-halved','Безопасность'],['notifications','fa-bell','Уведомления'],['payment','fa-wallet','Оплата']];
 ?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Настройки аккаунта | HomeVlad Cloud</title><?php require __DIR__.'/../../includes/app_head.php'; ?>
+<title>Настройки аккаунта | <?= panelNameHtml() ?></title><?php require __DIR__.'/../../includes/app_head.php'; ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><link rel="stylesheet" href="/css/workspace-settings.css?v=1"><script src="/js/workspace-settings.js?v=1" defer></script>
 </head><body class="workspace workspace-settings">
 <?php require __DIR__.'/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/workspace_sidebar.php'; ?>

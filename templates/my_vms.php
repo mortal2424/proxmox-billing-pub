@@ -30,7 +30,6 @@ $max_ip = 10; // Можно изменить или взять из настро
 // Процент использованных IP
 $ip_percent = round(($ip_count + $container_ip_count) / $max_ip * 100);
 
-$title = "Мои виртуальные машины | HomeVlad Cloud";
 require_once __DIR__ . '/../includes/license_guard.php';
 $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_mib'=>1]);
 $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
@@ -50,7 +49,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
         <link rel="stylesheet" href="/css/cloud-overview.css?v=7">
         <script src="/js/cloud-overview.js?v=3" defer></script>
     <?php endif; ?>
-    <title><?= $workspaceLite ? 'Мои ресурсы | HomeVlad Cloud' : $title ?></title>
+    <title><?= $workspaceLite ? 'Мои ресурсы' : 'Мои виртуальные машины' ?> | <?= panelNameHtml() ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 

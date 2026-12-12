@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/version.php';
+require_once __DIR__ . '/../../includes/panel_appearance.php';
 $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $currentNavPath = '/admin/' . basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
 $currentNavPath = match (basename($currentNavPath)) {
@@ -24,7 +25,7 @@ $navigation = [
 <aside id="aw-navigation" class="aw-nav" aria-label="Навигация администратора">
     <div class="an-heading"><span><i class="fas fa-layer-group" aria-hidden="true"></i> Администрирование</span><button id="an-close" type="button" aria-label="Закрыть меню"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
     <a class="an-overview" href="/admin/" aria-label="Открыть обзор платформы" data-tooltip="Обзор платформы">
-        <span class="an-overview-label">HomeVlad Cloud</span><strong>Центр управления</strong><small>Инфраструктура · клиенты · биллинг</small>
+        <span class="an-overview-label"><?= panelNameHtml() ?></span><strong>Центр управления</strong><small>Инфраструктура · клиенты · биллинг</small>
         <span class="an-summary"><span><i class="fas fa-users" aria-hidden="true"></i> <b data-an-stat="total_users">—</b> клиентов</span><span><i class="fas fa-server" aria-hidden="true"></i> <b data-an-stat="active_vms">—</b> работают</span></span>
     </a>
     <a class="an-create" href="/admin/user_add.php" data-tooltip="Добавить пользователя"><i class="fas fa-user-plus" aria-hidden="true"></i><span>Добавить пользователя</span></a>

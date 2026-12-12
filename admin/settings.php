@@ -12,6 +12,7 @@ if (!isAdmin()) {
 $db = new Database();
 $pdo = $db->getConnection();
 require_once __DIR__ . '/../includes/payment_settings.php';
+require_once __DIR__ . '/../includes/panel_appearance.php';
 
 // Создаем таблицы если не существуют (старый проверенный код)
 safeQuery($pdo, "CREATE TABLE IF NOT EXISTS tariffs (
@@ -124,6 +125,19 @@ $smtpSettings = safeQuery($pdo, "SELECT * FROM smtp_settings ORDER BY id DESC LI
 // Обработка действий
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requirePostCsrf();
+    if (isset($_POST['save_panel_appearance'])) {
+        try {
+            savePanelAppearance($pdo, $_POST['panel_name'] ?? null, ($_POST['allow_layout_switch'] ?? '') === '1');
+            $_SESSION['success'] = 'Настройки интерфейса сохранены';
+        } catch (InvalidArgumentException $e) {
+            $_SESSION['error'] = $e->getMessage();
+        } catch (PDOException $e) {
+            error_log('Could not save panel appearance: ' . $e->getMessage());
+            $_SESSION['error'] = 'Не удалось сохранить настройки интерфейса';
+        }
+        header('Location: /admin/settings.php#appearance', true, 303);
+        exit;
+    }
     try {
         if (isset($_POST['save_payment_settings'])) {
             savePanelPaymentSettings($pdo, $_POST);
@@ -1386,7 +1400,7 @@ require 'admin_header.php';
         <?php unset($_SESSION['error']); ?>
     <?php endif; ?>
 
-    <?php $paymentSettings = panelPaymentSettings($pdo); ?>
+    <?php $paymentSettings = panelPaymentSettings($pdo); $appearance = panelAppearance($pdo); ?>
     <div class="settings-tabs" role="tablist" aria-label="Разделы системных настроек" hidden>
         <button type="button" role="tab" id="settings-tab-payments" aria-controls="settings-panel-payments" aria-selected="false" tabindex="-1">Оплата</button>
         <button type="button" role="tab" id="settings-tab-tariffs" aria-controls="settings-panel-tariffs" aria-selected="false" tabindex="-1">Тарифы</button>
@@ -1396,8 +1410,30 @@ require 'admin_header.php';
         <button type="button" role="tab" id="settings-tab-custom" aria-controls="settings-panel-custom" aria-selected="false" tabindex="-1">Конфигурации</button>
         <button type="button" role="tab" id="settings-tab-telegram" aria-controls="settings-panel-telegram" aria-selected="false" tabindex="-1">Telegram</button>
         <button type="button" role="tab" id="settings-tab-smtp" aria-controls="settings-panel-smtp" aria-selected="false" tabindex="-1">SMTP</button>
+        <button type="button" role="tab" id="settings-tab-appearance" aria-controls="settings-panel-appearance" aria-selected="false" tabindex="-1">Интерфейс</button>
     </div>
     <?php require __DIR__ . '/views/payment-settings.php'; ?>
+    <section class="settings-panel" role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance">
+        <div class="setting-card aw-card">
+            <div class="card-header"><h3><i class="fas fa-palette" aria-hidden="true"></i> Интерфейс панели</h3></div>
+            <div class="card-body">
+                <form method="post">
+                    <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
+                    <div class="form-group">
+                        <label for="panel-name">Название панели</label>
+                        <input class="form-control" id="panel-name" name="panel_name" type="text" maxlength="60" required
+                               value="<?= htmlspecialchars($appearance['name'], ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" name="allow_layout_switch" value="1" aria-describedby="layout-switch-help"<?= $appearance['allow_layout_switch'] ? ' checked' : '' ?>>
+                            Разрешить переключение между новым и старым интерфейсом</label>
+                        <small id="layout-switch-help">Если выключено, личный кабинет открывается в новом интерфейсе.</small>
+                    </div>
+                    <button type="submit" name="save_panel_appearance" value="1" class="btn btn-primary">Сохранить интерфейс</button>
+                </form>
+            </div>
+        </div>
+    </section>
     <section class="settings-panel" role="tabpanel" id="settings-panel-telegram" aria-labelledby="settings-tab-telegram">
     <div class="settings-grid settings-telegram-grid">
         <!-- Telegram Support Bot -->

@@ -1,6 +1,7 @@
+<?php require_once __DIR__ . '/../../includes/panel_appearance.php'; ?>
 <header class="aw-top">
     <button id="aw-navigation-toggle" type="button" aria-controls="aw-navigation" aria-expanded="false" aria-label="Разделы"><i class="fas fa-bars" aria-hidden="true"></i></button>
-    <a href="/admin/" class="aw-brand"><i class="fas fa-cloud" aria-hidden="true"></i> HomeVlad <span>Cloud</span></a>
+    <a href="/admin/" class="aw-brand"><i class="fas fa-cloud" aria-hidden="true"></i> <?= panelAppearance()['name'] === DEFAULT_PANEL_NAME ? 'HomeVlad <span>Cloud</span>' : '<span class="panel-brand-name" title="' . panelNameHtml() . '">' . panelNameHtml() . '</span>' ?></a>
     <span class="aw-mode"><i class="fas fa-layer-group" aria-hidden="true"></i> Рабочая консоль</span>
 
     <label class="aw-search"><i class="fas fa-search" aria-hidden="true"></i><input id="aw-search" type="search" placeholder="<?= !empty($sharedAdminShell) ? 'Найти раздел админки…' : ($operations ? 'Поиск по ресурсам и событиям…' : 'Поиск по ВМ, VMID, IP, владельцу…') ?>" aria-label="Поиск"><kbd>⌘ K</kbd></label>

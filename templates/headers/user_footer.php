@@ -1,6 +1,7 @@
+<?php require_once __DIR__ . '/../../includes/panel_appearance.php'; ?>
 <?php if (!empty($workspaceLite)): ?>
 <footer class="workspace-footer">
-    <a href="/templates/dashboard.php">HomeVlad Cloud</a>
+    <a href="/templates/dashboard.php"><?= panelNameHtml() ?></a>
     <nav aria-label="Помощь с кабинетом">
         <a href="/docs/docs.php">Документация</a>
         <a href="/templates/support.php">Поддержка</a>
@@ -19,8 +20,7 @@
                             <i class="fas fa-cloud"></i>
                         </div>
                         <div class="footer-logo-text">
-                            <span class="footer-logo-title">HomeVlad</span>
-                            <span class="footer-logo-subtitle">Cloud Platform</span>
+                            <span class="footer-logo-title"><?= panelNameHtml() ?></span>
                         </div>
                     </a>
                     <p class="footer-description">
@@ -100,7 +100,7 @@
             <!-- Нижняя часть футера -->
             <div class="footer-bottom">
                 <div class="copyright">
-                    <p>&copy; <?= date('Y') ?> HomeVlad Cloud. Все права защищены.</p>
+                    <p>&copy; <?= date('Y') ?> <?= panelNameHtml() ?>. Все права защищены.</p>
                     <p class="additional-info">
                         <span>ИНН: 1234567890</span>
                         <span>ОГРН: 1234567890123</span>

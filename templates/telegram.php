@@ -540,7 +540,6 @@ if ($workspaceLite) {
     require __DIR__ . '/headers/workspace_telegram.php';
     exit;
 }
-$title = "Telegram Bot | HomeVlad Cloud";
 ?>
 
 <!DOCTYPE html>
@@ -555,7 +554,7 @@ $title = "Telegram Bot | HomeVlad Cloud";
         <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
     <?php endif; ?>
-    <title><?= $title ?></title>
+    <title>Telegram Bot | <?= panelNameHtml() ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 

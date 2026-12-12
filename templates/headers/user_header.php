@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../includes/panel_appearance.php'; ?>
 <!-- Современная шапка с центрированными элементами -->
 <header class="admin-header modern-header centered-header">
     <div class="container">
@@ -8,8 +9,12 @@
                     <i class="fas fa-cloud"></i>
                 </div>
                 <div class="logo-text">
-                    <span class="logo-title">HomeVlad</span>
-                    <span class="logo-subtitle">Cloud Panel</span>
+                    <?php if (panelAppearance()['name'] === DEFAULT_PANEL_NAME): ?>
+                        <span class="logo-title">HomeVlad</span>
+                        <span class="logo-subtitle">Cloud Panel</span>
+                    <?php else: ?>
+                        <span class="logo-title" title="<?= panelNameHtml() ?>"><?= panelNameHtml() ?></span>
+                    <?php endif; ?>
                 </div>
             </a>
 

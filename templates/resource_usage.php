@@ -43,7 +43,7 @@ if ($embedded) {
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Потребление ресурсов | HomeVlad Cloud</title>
+<title>Потребление ресурсов | <?= panelNameHtml() ?></title>
 <?php require __DIR__.'/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css"><link rel="stylesheet" href="/css/themes.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

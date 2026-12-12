@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/version.php';
+require_once __DIR__ . '/../../includes/panel_appearance.php';
 $workspaceCurrent = str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/status/') ? 'status' : basename($_SERVER['SCRIPT_NAME'] ?? '');
 if ($workspaceCurrent === 'resource_usage.php' || ($workspaceCurrent === 'billing.php' && ($_GET['view'] ?? '') === 'usage')) {
     $workspaceCurrent = 'platform-usage';
@@ -8,7 +9,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
     $workspaceCurrent = 'my_vms.php';
 }
 ?>
-<link rel="stylesheet" href="/css/shell-header.css?v=1">
+<link rel="stylesheet" href="/css/shell-header.css?v=2">
 <link rel="stylesheet" href="/css/workspace-shell.css?v=1">
 <header class="portal-header">
     <div class="portal-top">
@@ -18,7 +19,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
         </button>
         <a class="portal-brand" href="/templates/dashboard.php">
             <span class="portal-mark" aria-hidden="true"><i class="fas fa-cloud"></i></span>
-            <span>HomeVlad <small>Cloud</small></span>
+            <span class="panel-brand-name" title="<?= panelNameHtml() ?>"><?= panelAppearance()['name'] === DEFAULT_PANEL_NAME ? 'HomeVlad <small>Cloud</small>' : panelNameHtml() ?></span>
         </a>
         <div class="portal-account">
             <button id="portal-theme" type="button" aria-pressed="false" aria-label="Тёмная тема"><i class="fas fa-moon" aria-hidden="true"></i></button>

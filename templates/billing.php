@@ -39,7 +39,8 @@ $payments_page = filter_var($_GET['payments_page'] ?? 1, FILTER_VALIDATE_INT, ['
 require_once __DIR__ . '/../includes/billing_debit_history.php';
 $debit_filters = billingDebitHistoryFilters($_GET);
 if ($history_tab === 'debits') {
-    $debit_history = loadBillingDebitHistory($pdo, (int) $user_id, $debit_filters);
+    $debit_guests = billingDebitGuests($pdo, (int) $user_id);
+    $debit_history = loadBillingDebitHistory($pdo, (int) $user_id, $debit_filters, $debit_guests);
 }
 $history_payment_query = [
     'payments_timeframe' => $payments_timeframe,
@@ -640,7 +641,7 @@ function generateInvoicePDF($pdo, $user_id, $invoice_number, $amount, $legal_ent
     $dompdf->stream("Счет_$invoice_number.pdf", array("Attachment" => true));
 }
 
-$title = "Биллинг | HomeVlad Cloud";
+$title = "Биллинг | " . panelNameHtml();
 ?>
 <!DOCTYPE html>
 <html lang="ru">

@@ -25,7 +25,7 @@ if ($embedded) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="300">
-<title>Мониторинг | HomeVlad Cloud</title>
+<title>Мониторинг | <?= panelNameHtml() ?></title>
 <?php require __DIR__ . '/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css">
 <link rel="stylesheet" href="/css/themes.css">

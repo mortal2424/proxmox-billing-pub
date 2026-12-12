@@ -1,5 +1,7 @@
 <?php
+require_once __DIR__ . '/../includes/panel_appearance.php';
 $title ??= 'Админ панель | HomeVlad Cloud';
+$title = str_replace(DEFAULT_PANEL_NAME, panelAppearance(($pdo ?? null) instanceof PDO ? $pdo : null)['name'], $title);
 require_once __DIR__ . '/../includes/functions.php';
 $sharedAdminShell = true;
 $adminWorkspacePage = basename($_SERVER['SCRIPT_NAME'] ?? '');
@@ -52,7 +54,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <script src="/admin/js/admin-workspace.js?v=4" defer></script>
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
-    <link rel="stylesheet" href="/css/shell-header.css?v=1">
+    <link rel="stylesheet" href="/css/shell-header.css?v=2">
     <script src="/admin/js/admin-navigation.js?v=1" defer></script>
 </head>
 <body class="admin-workspace-shell admin-cloud-background guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">

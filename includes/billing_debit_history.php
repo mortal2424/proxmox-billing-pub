@@ -11,6 +11,24 @@ function billingDebitHistoryPeriods(): array
     ];
 }
 
+function billingDebitDate(mixed $value): string
+{
+    if (!is_string($value) || !preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)) {
+        return '';
+    }
+    return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $value : '';
+}
+
+function billingDebitGuests(PDO $pdo, int $userId): array
+{
+    $statement = $pdo->prepare("SELECT v.id, v.vm_id, v.vm_type, v.hostname, v.created_at, n.node_name
+        FROM vms v LEFT JOIN proxmox_nodes n ON n.id = v.node_id
+        WHERE v.user_id = ? AND v.vm_type IN ('qemu', 'lxc')
+        ORDER BY v.hostname, v.vm_type, v.vm_id, v.id");
+    $statement->execute([$userId]);
+    return $statement->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+}
+
 function billingDebitHistoryFilters(array $query): array
 {
     $period = $query['debits_timeframe'] ?? 'month';
@@ -19,6 +37,9 @@ function billingDebitHistoryFilters(array $query): array
     $perPage = $query['debits_per_page'] ?? '20';
 
     return [
+        'debits_from' => billingDebitDate($query['debits_from'] ?? null),
+        'debits_to' => billingDebitDate($query['debits_to'] ?? null),
+        'debits_guest' => filter_var($query['debits_guest'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: '',
         'debits_timeframe' => is_string($period) && isset(billingDebitHistoryPeriods()[$period]) ? $period : 'month',
         'debits_balance' => in_array($balance, ['main', 'bonus'], true) ? $balance : '',
         'debits_search' => is_string($search) ? mb_substr(mb_scrub(trim($search), 'UTF-8'), 0, 100, 'UTF-8') : '',
@@ -27,16 +48,60 @@ function billingDebitHistoryFilters(array $query): array
     ];
 }
 
-function loadBillingDebitHistory(PDO $pdo, int $userId, array $filters): array
+function loadBillingDebitHistory(PDO $pdo, int $userId, array $filters, array $guests = []): array
 {
     $where = "WHERE user_id = ? AND type = 'debit'";
     $params = [$userId];
 
-    $interval = billingDebitHistoryPeriods()[$filters['debits_timeframe']][1];
-    if ($interval !== null) {
-        $cutoff = $pdo->query("SELECT DATE_SUB(NOW(), INTERVAL $interval)")->fetchColumn();
-        $where .= ' AND created_at >= ?';
-        $params[] = $cutoff;
+    $from = $filters['debits_from'];
+    $to = $filters['debits_to'];
+    $guestId = $filters['debits_guest'];
+    $error = '';
+    if ($from !== '' && $to !== '' && $from > $to) {
+        $error = 'Дата начала должна быть не позже даты окончания.';
+    } elseif ($guestId !== '' && !isset($guests[$guestId])) {
+        $error = 'Выберите машину из списка своих ресурсов.';
+    }
+    if ($error !== '') {
+        return ['total' => 0, 'amount' => '0', 'page' => 1, 'pages' => 1, 'rows' => [], 'error' => $error];
+    }
+
+    if ($from !== '' || $to !== '') {
+        if ($from !== '') {
+            $where .= ' AND created_at >= ?';
+            $params[] = $from . ' 00:00:00';
+        }
+        if ($to !== '') {
+            $where .= ' AND created_at <= ?';
+            $params[] = $to . ' 23:59:59';
+        }
+    } else {
+        $interval = billingDebitHistoryPeriods()[$filters['debits_timeframe']][1];
+        if ($interval !== null) {
+            $cutoff = $pdo->query("SELECT DATE_SUB(NOW(), INTERVAL $interval)")->fetchColumn();
+            $where .= ' AND created_at >= ?';
+            $params[] = $cutoff;
+        }
+    }
+
+    if ($guestId !== '') {
+        $guest = $guests[$guestId];
+        $recordedId = "CASE WHEN JSON_VALID(metadata) THEN JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.guest_id')) END";
+        $where .= " AND (($recordedId) = ?";
+        $params[] = (string) $guestId;
+
+        // Old transactions have only the guest type and Proxmox VMID in their description.
+        // A reused VMID or a duplicate across nodes must not attach someone else's history.
+        $matchingGuests = array_filter($guests, static fn (array $candidate): bool =>
+            $candidate['vm_id'] == $guest['vm_id'] && $candidate['vm_type'] === $guest['vm_type']
+        );
+        if (count($matchingGuests) === 1 && $guest['created_at'] !== null) {
+            $where .= " OR (($recordedId) IS NULL AND description LIKE ? AND created_at >= ?)";
+            $type = $guest['vm_type'] === 'lxc' ? 'контейнер' : 'ВМ';
+            $params[] = "Списание за $type #{$guest['vm_id']} (%";
+            $params[] = $guest['created_at'];
+        }
+        $where .= ')';
     }
 
     if ($filters['debits_balance'] !== '') {
