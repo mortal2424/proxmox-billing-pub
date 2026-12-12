@@ -67,7 +67,7 @@
     max-width: 100%;
 }
 .workspace-billing .billing-history .history-tabs {
-    display: inline-flex;
+    display: grid;
     padding: 3px;
 }
 .workspace-billing .billing-ledger { min-width: 420px; }

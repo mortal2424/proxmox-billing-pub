@@ -29,8 +29,7 @@ if ($embedded) {
 <?php require __DIR__ . '/../includes/app_head.php'; ?>
 <link rel="stylesheet" href="/css/user-palette.css">
 <link rel="stylesheet" href="/css/themes.css">
-<link rel="stylesheet" href="/css/cabinet-monitoring.css?v=3">
-<link rel="stylesheet" href="/css/service-overview.css?v=<?= (int)filemtime(__DIR__ . '/../css/service-overview.css') ?>">
+<link rel="stylesheet" href="/css/cabinet-monitoring.css?v=4">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
@@ -105,16 +104,9 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f1f6f8; }
             </div>
         </aside>
     </div>
-    <details class="monitor-card monitor-infra">
-        <summary>Состояние инфраструктуры</summary>
-        <div class="hv-overview"><div class="hv-status-stream">
-        <?php $infrastructureOverview = true; require __DIR__ . '/../includes/infrastructure_status.php'; ?>
-        </div></div>
-    </details>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script src="/js/cabinet-monitoring.js?v=3" defer></script>
-<script src="/js/service-overview.js?v=<?= (int)filemtime(__DIR__ . '/../js/service-overview.js') ?>" defer></script>
 <?php if ($workspaceLite && !$embedded): ?></div><?php endif; ?>
 </body>
 </html>

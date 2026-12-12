@@ -17,10 +17,4 @@
 
     search.addEventListener('input', filterPayments);
     status.addEventListener('change', filterPayments);
-
-    const tabs = document.querySelector('.billing-history .history-tabs');
-    tabs?.addEventListener('click', event => {
-        const tab = event.target.closest('[data-tab]');
-        if (tab) document.getElementById('billing-ledger-filters').hidden = tab.dataset.tab !== 'payments';
-    });
 })();

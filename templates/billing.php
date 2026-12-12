@@ -27,21 +27,26 @@ if (($_GET['view'] ?? '') === 'usage') {
     return;
 }
 
-// Параметры фильтрации для истории платежей
+$history_tab = ($_GET['history_tab'] ?? '') === 'debits' ? 'debits' : 'payments';
+$payments_periods = ['day', 'week', 'month', 'year', 'all'];
 $payments_timeframe = $_GET['payments_timeframe'] ?? 'month';
-$payments_per_page = $_GET['payments_per_page'] ?? 20;
-$payments_page = $_GET['payments_page'] ?? 1;
+$payments_timeframe = in_array($payments_timeframe, $payments_periods, true) ? $payments_timeframe : 'month';
+$history_page_sizes = ['10', '20', '50', '100'];
+$payments_per_page = $_GET['payments_per_page'] ?? '20';
+$payments_per_page = in_array($payments_per_page, $history_page_sizes, true) ? (int) $payments_per_page : 20;
+$payments_page = filter_var($_GET['payments_page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
 
-// Параметры фильтрации для истории списаний
-$debits_timeframe = $_GET['debits_timeframe'] ?? 'month';
-$debits_per_page = $_GET['debits_per_page'] ?? 20;
-$debits_page = $_GET['debits_page'] ?? 1;
-
-// Валидация параметров
-$payments_per_page = in_array($payments_per_page, [10, 20, 50, 100]) ? $payments_per_page : 20;
-$debits_per_page = in_array($debits_per_page, [10, 20, 50, 100]) ? $debits_per_page : 20;
-$payments_page = max(1, (int)$payments_page);
-$debits_page = max(1, (int)$debits_page);
+require_once __DIR__ . '/../includes/billing_debit_history.php';
+$debit_filters = billingDebitHistoryFilters($_GET);
+if ($history_tab === 'debits') {
+    $debit_history = loadBillingDebitHistory($pdo, (int) $user_id, $debit_filters);
+}
+$history_payment_query = [
+    'payments_timeframe' => $payments_timeframe,
+    'payments_per_page' => $payments_per_page,
+    'payments_page' => $payments_page,
+];
+$history_query = $history_payment_query + $debit_filters;
 
 // Получаем историю платежей с фильтрацией и пагинацией
 $payments_where = "WHERE user_id = ?";
@@ -73,6 +78,8 @@ $payments_total = $stmt->fetchColumn();
 $payments_total_pages = ceil($payments_total / $payments_per_page);
 
 // Получаем платежи с пагинацией
+$payments_page = min($payments_page, max(1, (int) $payments_total_pages));
+$history_query['payments_page'] = $history_payment_query['payments_page'] = $payments_page;
 $payments_offset = ($payments_page - 1) * $payments_per_page;
 $stmt = $pdo->prepare("
     SELECT * FROM payments
@@ -85,47 +92,9 @@ $payments_params[] = $payments_offset;
 $stmt->execute($payments_params);
 $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Получаем историю списаний с фильтрацией и пагинацией
-$debits_where = "WHERE user_id = ? AND type = 'debit'";
-$debits_params = [$user_id];
-
-// Добавляем фильтр по времени для списаний
-switch ($debits_timeframe) {
-    case 'day':
-        $debits_where .= " AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)";
-        break;
-    case 'week':
-        $debits_where .= " AND created_at >= DATE_SUB(NOW(), INTERVAL 1 WEEK)";
-        break;
-    case 'month':
-        $debits_where .= " AND created_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)";
-        break;
-    case 'year':
-        $debits_where .= " AND created_at >= DATE_SUB(NOW(), INTERVAL 1 YEAR)";
-        break;
-    case 'all':
-        // Без фильтра по времени
-        break;
-}
-
-// Получаем общее количество списаний для пагинации
-$stmt = $pdo->prepare("SELECT COUNT(*) FROM transactions $debits_where");
-$stmt->execute($debits_params);
-$debits_total = $stmt->fetchColumn();
-$debits_total_pages = ceil($debits_total / $debits_per_page);
-
-// Получаем списания с пагинацией
-$debits_offset = ($debits_page - 1) * $debits_per_page;
-$stmt = $pdo->prepare("
-    SELECT * FROM transactions
-    $debits_where
-    ORDER BY created_at DESC
-    LIMIT ? OFFSET ?
-");
-$debits_params[] = $debits_per_page;
-$debits_params[] = $debits_offset;
-$stmt->execute($debits_params);
-$debits = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$history_url = static function (array $overrides = []) use ($history_query): string {
+    return '?' . htmlspecialchars(http_build_query($overrides + $history_query), ENT_QUOTES, 'UTF-8') . '#billing-history-heading';
+};
 
 // Получаем данные юридического лица
 $stmt = $pdo->prepare("SELECT * FROM legal_entity_info LIMIT 1");
@@ -684,7 +653,7 @@ $title = "Биллинг | HomeVlad Cloud";
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
-        <link rel="stylesheet" href="/css/cabinet-library.css?v=2">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=3">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1045,8 +1014,11 @@ $title = "Биллинг | HomeVlad Cloud";
         }
 
         /* История */
-        .history-tabs {
-            display: flex;
+        .billing-history .history-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: min(100%, 25rem);
+            box-sizing: border-box;
             gap: 4px;
             margin-bottom: 20px;
             background: white;
@@ -1060,10 +1032,14 @@ $title = "Биллинг | HomeVlad Cloud";
         }
 
         .history-tab {
-            flex: 1;
-            padding: 12px 16px;
+            display: grid;
+            place-content: center;
+            padding: 8px 6px;
+            min-height: 44px;
+            box-sizing: border-box;
             text-align: center;
-            cursor: pointer;
+            line-height: 1.25;
+            text-decoration: none;
             border-radius: 8px;
             font-weight: 500;
             color: #64748b;
@@ -1081,14 +1057,52 @@ $title = "Биллинг | HomeVlad Cloud";
             box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
         }
 
-        .history-content {
-            display: none;
+        #billing-history-heading { scroll-margin-top: 80px; }
+
+        .debit-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+            align-items: end;
+            gap: 10px;
         }
 
-        .history-content.active {
-            display: block;
-            animation: slideIn 0.3s ease forwards;
+        .debit-filters label { display: grid; gap: 4px; font-size: .875rem; }
+        .debit-filters :is(select, input) {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            min-height: 40px;
+            border: 1px solid var(--workspace-border, #d7e0ea);
+            border-radius: 8px;
+            background: var(--workspace-surface, #fff);
+            color: inherit;
+            padding: 6px 9px;
+            font: inherit;
         }
+        body.dark-theme .debit-filters :is(select, input) { color-scheme: dark; background: var(--workspace-surface, #1e293b); }
+        .debit-filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+        .debit-filter-actions .btn { min-height: 40px; padding: 6px 12px; }
+        .debit-filter-actions a { color: inherit; }
+        .debit-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin: 18px 0 10px; }
+        .debit-summary strong { font-variant-numeric: tabular-nums; }
+        .debit-ledger-scroll { overflow-x: auto; }
+        .debit-ledger { width: 100%; border-collapse: collapse; font-size: .875rem; }
+        .debit-ledger :is(th, td) {
+            padding: 9px;
+            border-bottom: 1px solid var(--workspace-border, rgba(148, 163, 184, .3));
+            text-align: left;
+            vertical-align: top;
+        }
+        .debit-ledger th { background: var(--workspace-table, rgba(148, 163, 184, .12)); }
+        .debit-ledger :is(td, th):last-child { text-align: right; white-space: nowrap; }
+        .debit-ledger td:last-child { font-variant-numeric: tabular-nums; font-weight: 650; }
+        .debit-ledger time { white-space: nowrap; }
+        .debit-ledger td:nth-child(2) { overflow-wrap: anywhere; }
+        .debit-ledger details { margin-top: 5px; }
+        .debit-ledger summary { cursor: pointer; color: var(--mint-text); }
+        .debit-ledger dl { margin: 5px 0 0; }
+        .debit-ledger dd { margin: 0 0 4px; }
+        .debit-empty { margin: 0; padding-block: 16px; }
 
         .history-filters {
             display: flex;
@@ -1142,8 +1156,8 @@ $title = "Биллинг | HomeVlad Cloud";
             border-color: #007b72;
         }
 
-        /* Платежи и списания */
-        .payment-item, .debit-item {
+        /* Платежи */
+        .payment-item {
             background: white;
             border-radius: 12px;
             padding: 16px;
@@ -1155,29 +1169,27 @@ $title = "Биллинг | HomeVlad Cloud";
             transition: all 0.3s ease;
         }
 
-        body.dark-theme .payment-item,
-        body.dark-theme .debit-item {
+        body.dark-theme .payment-item {
             background: rgba(30, 41, 59, 0.7);
         }
 
-        .payment-item:hover, .debit-item:hover {
+        .payment-item:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
             border-color: rgba(13, 148, 136, 0.3);
         }
 
-        .payment-description, .debit-description {
+        .payment-description {
             font-weight: 500;
             color: #172438;
             margin-bottom: 4px;
         }
 
-        body.dark-theme .payment-description,
-        body.dark-theme .debit-description {
+        body.dark-theme .payment-description {
             color: #edf4f7;
         }
 
-        .payment-date, .debit-date {
+        .payment-date {
             font-size: 12px;
             color: #64748b;
         }
@@ -1189,14 +1201,7 @@ $title = "Биллинг | HomeVlad Cloud";
             text-align: right;
         }
 
-        .debit-amount {
-            font-size: 18px;
-            font-weight: 700;
-            color: #ef4444;
-            text-align: right;
-        }
-
-        .payment-status, .debit-balance-type {
+        .payment-status {
             font-size: 12px;
             padding: 4px 8px;
             border-radius: 20px;
@@ -1217,16 +1222,6 @@ $title = "Биллинг | HomeVlad Cloud";
         .status-failed {
             background: rgba(239, 68, 68, 0.1);
             color: #ef4444;
-        }
-
-        .debit-balance-type.main {
-            background: rgba(13, 148, 136, 0.1);
-            color: var(--mint-text);
-        }
-
-        .debit-balance-type.bonus {
-            background: rgba(139, 92, 246, 0.1);
-            color: #8b5cf6;
         }
 
         /* Пагинация */
@@ -1361,56 +1356,6 @@ $title = "Биллинг | HomeVlad Cloud";
 
         .alert i {
             font-size: 20px;
-        }
-
-        /* Детали списания */
-        .debit-tooltip {
-            position: absolute;
-            background: white;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            z-index: 1000;
-            width: 320px;
-            max-width: 400px;
-            min-width: 300px;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-            bottom: 100%;
-            margin-top: 8px;
-        }
-        .debit-item:hover .debit-tooltip {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        .tooltip-header {
-            font-weight: 600;
-            color: #172438;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-        }
-
-        .tooltip-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-
-        .tooltip-icon {
-            margin-right: 6px;
-            color: var(--mint-text);
-            width: 16px;
-        }
-
-        .tooltip-value {
-            font-weight: 500;
-            color: #172438;
         }
 
         /* Модальное окно графиков */
@@ -1635,13 +1580,13 @@ $title = "Биллинг | HomeVlad Cloud";
                 min-width: 0;
             }
 
-            .payment-item, .debit-item {
+            .payment-item {
                 flex-direction: column;
                 gap: 12px;
                 align-items: flex-start;
             }
 
-            .payment-amount, .debit-amount {
+            .payment-amount {
                 text-align: left;
             }
 
@@ -2156,9 +2101,9 @@ $title = "Биллинг | HomeVlad Cloud";
             <?php endif; ?>
             </div>
             <section class="billing-history" aria-labelledby="billing-history-heading">
-                        <header class="billing-history-head">
+            <header class="billing-history-head">
                 <h2 id="billing-history-heading">История операций</h2>
-                <?php if ($workspaceLite): ?>
+                <?php if ($workspaceLite && $history_tab === 'payments'): ?>
                     <div class="billing-ledger-filters" id="billing-ledger-filters">
                         <input type="search" id="billing-payment-search" placeholder="Поиск по платежам" aria-label="Поиск по платежам на этой странице">
                         <select id="billing-payment-status" aria-label="Статус платежа">
@@ -2167,16 +2112,19 @@ $title = "Биллинг | HomeVlad Cloud";
                     </div>
                 <?php endif; ?>
             </header>
-            <div class="history-tabs">
-                <div class="history-tab active" data-tab="payments">История платежей</div>
-                <div class="history-tab" data-tab="debits">История списаний</div>
-            </div>
+            <nav class="history-tabs" aria-label="История операций">
+                <a class="history-tab<?= $history_tab === 'payments' ? ' active' : '' ?>" href="<?= $history_url(['history_tab' => 'payments']) ?>"<?= $history_tab === 'payments' ? ' aria-current="page"' : '' ?>>История платежей</a>
+                <a class="history-tab<?= $history_tab === 'debits' ? ' active' : '' ?>" href="<?= $history_url(['history_tab' => 'debits']) ?>"<?= $history_tab === 'debits' ? ' aria-current="page"' : '' ?>>История списаний</a>
+            </nav>
 
-            <!-- История платежей -->
-            <div class="history-content active" id="payments-history">
+            <?php if ($history_tab === 'payments'): ?>
+            <div id="payments-history">
                 <div class="history-filters">
-                    <form method="get" class="filter-form">
-                        <input type="hidden" name="payments_page" value="1">
+                    <form method="get" action="billing.php#billing-history-heading" class="filter-form">
+                        <input type="hidden" name="history_tab" value="payments">
+                        <?php foreach ($debit_filters as $name => $value): ?>
+                            <input type="hidden" name="<?= $name ?>" value="<?= htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') ?>">
+                        <?php endforeach; ?>
 
                         <div class="filter-group">
                             <label for="payments_timeframe">Период:</label>
@@ -2271,7 +2219,7 @@ $title = "Биллинг | HomeVlad Cloud";
                     <?php if ($payments_total_pages > 1): ?>
                         <div class="pagination">
                             <?php if ($payments_page > 1): ?>
-                                <a href="?payments_page=<?= $payments_page - 1 ?>&payments_timeframe=<?= $payments_timeframe ?>&payments_per_page=<?= $payments_per_page ?>&debits_timeframe=<?= $debits_timeframe ?>&debits_per_page=<?= $debits_per_page ?>&debits_page=<?= $debits_page ?>" class="page-link">
+                                <a href="<?= $history_url(['history_tab' => 'payments', 'payments_page' => $payments_page - 1]) ?>" class="page-link">
                                     <i class="fas fa-chevron-left"></i> Назад
                                 </a>
                             <?php endif; ?>
@@ -2279,7 +2227,7 @@ $title = "Биллинг | HomeVlad Cloud";
                             <span class="page-info">Страница <?= $payments_page ?> из <?= $payments_total_pages ?></span>
 
                             <?php if ($payments_page < $payments_total_pages): ?>
-                                <a href="?payments_page=<?= $payments_page + 1 ?>&payments_timeframe=<?= $payments_timeframe ?>&payments_per_page=<?= $payments_per_page ?>&debits_timeframe=<?= $debits_timeframe ?>&debits_per_page=<?= $debits_per_page ?>&debits_page=<?= $debits_page ?>" class="page-link">
+                                <a href="<?= $history_url(['history_tab' => 'payments', 'payments_page' => $payments_page + 1]) ?>" class="page-link">
                                     Вперед <i class="fas fa-chevron-right"></i>
                                 </a>
                             <?php endif; ?>
@@ -2288,160 +2236,16 @@ $title = "Биллинг | HomeVlad Cloud";
                 <?php endif; ?>
             </div>
 
-            <!-- История списаний -->
-            <div class="history-content" id="debits-history">
-                <div class="history-filters">
-                    <form method="get" class="filter-form">
-                        <input type="hidden" name="debits_page" value="1">
-
-                        <div class="filter-group">
-                            <label for="debits_timeframe">Период:</label>
-                            <select name="debits_timeframe" id="debits_timeframe" onchange="this.form.submit()">
-                                <option value="day" <?= $debits_timeframe === 'day' ? 'selected' : '' ?>>День</option>
-                                <option value="week" <?= $debits_timeframe === 'week' ? 'selected' : '' ?>>Неделя</option>
-                                <option value="month" <?= $debits_timeframe === 'month' ? 'selected' : '' ?>>Месяц</option>
-                                <option value="year" <?= $debits_timeframe === 'year' ? 'selected' : '' ?>>Год</option>
-                                <option value="all" <?= $debits_timeframe === 'all' ? 'selected' : '' ?>>Все время</option>
-                            </select>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="debits_per_page">Показывать по:</label>
-                            <select name="debits_per_page" id="debits_per_page" onchange="this.form.submit()">
-                                <option value="10" <?= $debits_per_page == 10 ? 'selected' : '' ?>>10</option>
-                                <option value="20" <?= $debits_per_page == 20 ? 'selected' : '' ?>>20</option>
-                                <option value="50" <?= $debits_per_page == 50 ? 'selected' : '' ?>>50</option>
-                                <option value="100" <?= $debits_per_page == 100 ? 'selected' : '' ?>>100</option>
-                            </select>
-                        </div>
-                    </form>
-                </div>
-
-                <?php if (empty($debits)): ?>
-                    <div style="text-align: center; padding: 40px 20px; color: #64748b;">
-                        <i class="fas fa-receipt" style="font-size: 48px; margin-bottom: 16px; color: #cbd5e1;"></i>
-                        <p>У вас пока нет списаний</p>
-                    </div>
-                <?php else: ?>
-                    <?php foreach ($debits as $debit): ?>
-                        <div class="debit-item" style="position: relative;">
-                            <div>
-                                <div class="debit-description">
-                                    <?= htmlspecialchars($debit['description']) ?>
-                                </div>
-                                <div class="debit-date">
-                                    <?= date('d.m.Y H:i', strtotime($debit['created_at'])) ?>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="debit-amount">
-                                    -<?= number_format($debit['amount'], 6) ?> ₽
-                                </div>
-                                <div class="debit-balance-type <?= $debit['balance_type'] ?>">
-                                    <?= $debit['balance_type'] === 'main' ? 'Основной баланс' : 'Бонусный баланс' ?>
-                                </div>
-                            </div>
-
-                            <?php if (!empty($debit['metadata'])):
-                                $metadata = json_decode($debit['metadata'], true);
-                                if ($metadata && (isset($metadata['cpu']) || isset($metadata['tariff_name']) || isset($metadata['disk']))): ?>
-                                    <div class="debit-tooltip">
-                                        <div class="tooltip-header">Детализация списания</div>
-
-                                        <?php if (isset($metadata['cpu'])): ?>
-                                            <!-- Показываем для кастомных ВМ -->
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-microchip tooltip-icon"></i> vCPU:</span>
-                                                <span class="tooltip-value">
-                                                    <?= $metadata['cpu'] ?> × <?= number_format($metadata['cpu_price'], 6) ?> ₽
-                                                </span>
-                                            </div>
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-memory tooltip-icon"></i> RAM:</span>
-                                                <span class="tooltip-value">
-                                                    <?= $metadata['memory'] ?>MB × <?= number_format($metadata['memory_price'], 6) ?> ₽
-                                                </span>
-                                            </div>
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-hdd tooltip-icon"></i> SSD:</span>
-                                                <span class="tooltip-value">
-                                                    <?= $metadata['disk'] ?>GB × <?= number_format($metadata['disk_price'], 6) ?> ₽
-                                                </span>
-                                            </div>
-                                        <?php elseif (isset($metadata['tariff_name'])): ?>
-                                            <!-- Показываем для тарифных ВМ -->
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-box tooltip-icon"></i> Тариф:</span>
-                                                <span class="tooltip-value">
-                                                    <?= htmlspecialchars($metadata['tariff_name']) ?>
-                                                </span>
-                                            </div>
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-money-bill-wave tooltip-icon"></i> Стоимость:</span>
-                                                <span class="tooltip-value">
-                                                    <?= number_format($metadata['tariff_price'], 2) ?> ₽/мес
-                                                </span>
-                                            </div>
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-clock tooltip-icon"></i> Списание:</span>
-                                                <span class="tooltip-value">
-                                                    <?= number_format($debit['amount'], 6) ?> ₽/час
-                                                </span>
-                                            </div>
-                                        <?php elseif (isset($metadata['disk'])): ?>
-                                            <!-- Показываем для остановленных ВМ (только диск) -->
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-hdd tooltip-icon"></i> Диск:</span>
-                                                <span class="tooltip-value">
-                                                    <?= $metadata['disk'] ?>GB × <?= number_format($metadata['disk_price'], 6) ?> ₽
-                                                </span>
-                                            </div>
-                                            <div class="tooltip-row">
-                                                <span><i class="fas fa-info-circle tooltip-icon"></i> Статус:</span>
-                                                <span class="tooltip-value">
-                                                    Списание только за диск
-                                                </span>
-                                            </div>
-                                        <?php endif; ?>
-
-                                        <div class="tooltip-row" style="margin-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 6px;">
-                                            <span><i class="fas fa-calculator tooltip-icon"></i> Итого:</span>
-                                            <span class="tooltip-value">
-                                                <?= number_format($debit['amount'], 6) ?> ₽
-                                            </span>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
-                            <?php endif; ?>
-                        </div>
-                    <?php endforeach; ?>
-
-                    <?php if ($debits_total_pages > 1): ?>
-                        <div class="pagination">
-                            <?php if ($debits_page > 1): ?>
-                                <a href="?debits_page=<?= $debits_page - 1 ?>&debits_timeframe=<?= $debits_timeframe ?>&debits_per_page=<?= $debits_per_page ?>&payments_timeframe=<?= $payments_timeframe ?>&payments_per_page=<?= $payments_per_page ?>&payments_page=<?= $payments_page ?>" class="page-link">
-                                    <i class="fas fa-chevron-left"></i> Назад
-                                </a>
-                            <?php endif; ?>
-
-                            <span class="page-info">Страница <?= $debits_page ?> из <?= $debits_total_pages ?></span>
-
-                            <?php if ($debits_page < $debits_total_pages): ?>
-                                <a href="?debits_page=<?= $debits_page + 1 ?>&debits_timeframe=<?= $debits_timeframe ?>&debits_per_page=<?= $debits_per_page ?>&payments_timeframe=<?= $payments_timeframe ?>&payments_per_page=<?= $payments_per_page ?>&payments_page=<?= $payments_page ?>" class="page-link">
-                                    Вперед <i class="fas fa-chevron-right"></i>
-                                </a>
-                            <?php endif; ?>
-                        </div>
-                    <?php endif; ?>
-                <?php endif; ?>
-            </div>
+            <?php else: ?>
+                <?php require __DIR__ . '/billing/debit_history.php'; ?>
+            <?php endif; ?>
             </section>
             </div>
         </div>
     </div>
     <?php if ($workspaceLite): ?></div><?php endif; ?>
 
-    <?php if ($workspaceLite): ?><script src="/js/billing-ledger.js?v=1" defer></script><?php endif; ?>
+    <?php if ($workspaceLite && $history_tab === 'payments'): ?><script src="/js/billing-ledger.js?v=2" defer></script><?php endif; ?>
     <script>
         // Данные для графиков из PHP
         const chartData = {
@@ -2497,25 +2301,6 @@ $title = "Биллинг | HomeVlad Cloud";
             });
 
             <?php endif; ?>
-            // Переключение между вкладками истории
-            const historyTabs = document.querySelectorAll('.history-tab');
-            const historyContents = document.querySelectorAll('.history-content');
-
-            historyTabs.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    // Убираем активный класс у всех вкладок
-                    historyTabs.forEach(t => t.classList.remove('active'));
-                    // Добавляем активный класс текущей вкладке
-                    this.classList.add('active');
-
-                    // Скрываем все контенты
-                    historyContents.forEach(c => c.classList.remove('active'));
-                    // Показываем нужный контент
-                    const tabId = this.dataset.tab;
-                    document.getElementById(`${tabId}-history`).classList.add('active');
-                });
-            });
-
             // Кнопка "Наверх"
             const scrollToTopBtn = document.getElementById('scrollToTop');
 

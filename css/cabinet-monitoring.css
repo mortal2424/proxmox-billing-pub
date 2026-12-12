@@ -22,8 +22,6 @@
 .monitor-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
 .monitor-chart { height: 150px; }
 .monitor-detail h3 { font-size: .95rem; }
-.monitor-infra { margin-top: 16px; }
-.monitor-infra summary { cursor: pointer; }
 @media(max-width: 950px) { .monitor-layout:has(.monitor-detail:not([hidden])) { grid-template-columns: minmax(0,1fr); } }
 
 .monitor-page-heading { margin: 0 0 18px; }
