@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.31",
+  "from": "3.0.0-Pre-release1.30",
+  "source_commit": "1f53a28f5484b88a4f2ee4d8cc641e7d53db8541",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.31\n\nВ истории списаний можно указать даты начала и окончания и выбрать свою ВМ или LXC. Выбранный диапазон включает обе даты, по умолчанию сохраняются последние 30 дней.\nВ системных настройках появилась вкладка «Интерфейс» с названием панели и флажком доступности переключателя между старым и новым оформлением.\n",
+  "files": {
+    "includes/panel_appearance.php": {
+      "before": null,
+      "sha256": "b1574020842458086b8f2dd25ceb912187402abecb032f06588f0a7c76ff048c"
+    },
+    "templates/headers/workspace_preference.php": {
+      "before": "200912899bec739058990871a17770478bd7264915f26a52dc940b6cb439f487",
+      "sha256": "fc2543431e2cfcdc34857f8dfcf047daa85ab4d8f1a6b6b29cd90f9cf0b02c30"
+    },
+    "includes/billing_debit_history.php": {
+      "before": "aea7058ee7aa42ba02d3a2f9ae1a81ffd17cbf0506af5d6e6f5ad1736eb31cd9",
+      "sha256": "3fd585cd9098dc0e7d704786541f91c6539a671d64c4020bb08a3f4e763ebc0e"
+    },
+    "templates/billing.php": {
+      "before": "6e561af7da3e2ae3a0c715eb18365488e206233436b46817c9c46ad2a1874452",
+      "sha256": "b631ae12ddcbf0d66ce82872fdb107277511ec6ced40f1395e6252e89cee7928"
+    },
+    "templates/billing/debit_history.php": {
+      "before": "4f1dd3a00f9ff4d23678821ae4a8a4d8d27e373e0dac80f8956fba07aa070401",
+      "sha256": "f783e4a96eebd988764bd248b6338a0bae89814cd86247d33476d4520efe8ad2"
+    },
+    "admin/admin_header.php": {
+      "before": "1de132d0297353b52bd6c63bf4bc80052fe1f559e1506e48e6b16259484ab612",
+      "sha256": "372781c1866529991c7dc034fc93cffc51bba8e72bb1f1a802cd1a40e1910127"
+    },
+    "admin/cron_charge.php": {
+      "before": "0b9e449df7b6f79d4443257b331d0f179eb1d3418a90815dd2c49445ccb320a1",
+      "sha256": "d998480e6d242ca5ad350ef4bdcb2a46c5b661dbf4474b041a9a3c2fe64cb518"
+    },
+    "admin/settings.php": {
+      "before": "75745b223afc12934c261416f735a37cdcfd9303df3f4195648158a346af6710",
+      "sha256": "08ba1534ec02945be09f516c35f024ab353295f981634e59a03aa9b57c80c174"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "0e43a5f838add4510679d295cccf48314dbe97e45ddddb6fafb3f6af87dee146",
+      "sha256": "f0744c9bdd89121922f9ad805ded205e8db1bb28bec92fd5e440f37bfb60f743"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": "7de9376b51e8802306cef6b7b89f08ed02fc4c6f5ce46beac41b78b175390818",
+      "sha256": "939c749aba585ff7a1ad6e2f6c7b1cd9c6cac805551bfd58266beeb298476715"
+    },
+    "admin/views/workspace-top.php": {
+      "before": "6d953cd9309e9ea8419b5e4cb107e8ee32762717d3a368bb53953e5d56f8b1da",
+      "sha256": "a7b4b0a433c4cb90b5766f1a55ec8b1bbd8fd2c0bd8ff4f3907794e021ccfae8"
+    },
+    "css/shell-header.css": {
+      "before": "1c03e0ff0b133288f076affde35b87d6f612376ac90baa21b6f48194b9e8a9b1",
+      "sha256": "3db5f30e11bd0a9b60290ebbc95fc2a51a55714aff4beb9c2d7aa772c93cb51c"
+    },
+    "docs/docs.php": {
+      "before": "90b59d805a77b81b310db57827b63518fd4b82feaaef2caa2f9fdfcdb1f72a9f",
+      "sha256": "6f95a341043d189221e7f6ad88d6a15b51366bde8c418b58f51dbf046599b02e"
+    },
+    "templates/dashboard.php": {
+      "before": "e1e30d809187ea30dc028aeaf4f3ba92e9f4c30362774eff49ed7a705280b7e5",
+      "sha256": "7f047ab209962f56481462bd9884e9144e400c365d7c0f3672c5b806678d2581"
+    },
+    "templates/dashboard_lite.php": {
+      "before": "f9f55ab6185276dbb84cb22652cc9820d0fd2d0af8edc91af43b2c822715c103",
+      "sha256": "9f6464ba4fc06265a5030207a71276126b27cab3ed151a08dd60c3db67e10323"
+    },
+    "templates/headers/auth_workspace_footer.php": {
+      "before": "e3f64b61cd85586e75b04b435dde9fbe5d31e62fa1fc80852af6ed233aac82bf",
+      "sha256": "f2c3234c9be6bb67abe6228e5fbddd15d5eafb275d8b6214dfda6de0df72811e"
+    },
+    "templates/headers/auth_workspace_head.php": {
+      "before": "3c7db30464045a83494144d32ba8193321deafbad575f310ecf6ec0d7f718e5e",
+      "sha256": "78a34009f3df89255999ef38935475c395cffcd3c565c4e7a60ace8749cc16f4"
+    },
+    "templates/headers/user_footer.php": {
+      "before": "cb08254459d6c780835a2db2695677237e0ba34704f290182a70053300b29c9d",
+      "sha256": "215f3ca57782b4c9e2c575f4a0cdfff81981b75c9efc538b418857bfea71186c"
+    },
+    "templates/headers/user_header.php": {
+      "before": "174b1c6aca73586341e77d2ee9f23aacdb0cb64bd392c26b0816ac75748bc733",
+      "sha256": "747ece3535a7701a0b3d82ddfff208ca2a3d6f0260f04c14f500de37a7137eb1"
+    },
+    "templates/headers/workspace_nav.php": {
+      "before": "b7348afb0c748448b8d11262441e168fd05a1f1eef3408d372cea6e060717b78",
+      "sha256": "7f9a85f5808436c1427305d9ee7c4a462794459adda6c67004282bd184655a90"
+    },
+    "templates/headers/workspace_settings.php": {
+      "before": "b492a442be8e96139e0173eda65a607d6788edc3741af3ac00885813507f1df8",
+      "sha256": "6e388f78fa0ce82382e4da93efc1617aad85712aee747138976acdd6ae4b65f7"
+    },
+    "templates/headers/workspace_switch.php": {
+      "before": "0e070245564b303e279f18d5b38213cbf7d3e8064417ce393ad7c830d8e08608",
+      "sha256": "38a34498b8de88626775bf5ec3f40e24591c39b319b4fb9f00ac59303264d632"
+    },
+    "templates/headers/workspace_telegram.php": {
+      "before": "e6c3a131066463051881b3d2cd75848b12b7accf34639120478918057c70f871",
+      "sha256": "a8c3e4eea23cbd843d8fcc71ed500bf1d0a2816cf17e6ba7f8a3b2debf87c885"
+    },
+    "templates/monitoring.php": {
+      "before": "d3cc8ea8933fc04c3f957d1ccc1c860724bfcccd7e8060955712e24924808402",
+      "sha256": "4ff5e2f28b9df02c5a13c7ff3496144ebbe85b7062019150801dd2706c3e3a48"
+    },
+    "templates/my_vms.php": {
+      "before": "3d518df0c685686c7b8821717eb91bba278bdb846f6a1bd221d4811c8da10b1a",
+      "sha256": "66257aeed66f0a881a2895692a5121862574b8bca2b957d06bc8bbcd389a32fa"
+    },
+    "templates/order_vm.php": {
+      "before": "7fbc15d2bb2b20c3d52c85fd40b7d47fdec35186ac3e381c7d4b284486fbaac0",
+      "sha256": "f5cf1dfe56e9add6818eae3f389681662ec925029666780e02606280702394e1"
+    },
+    "templates/resource_usage.php": {
+      "before": "0b07c918f620606c4d1cb6c00a7dd38700260aa7ec0acd8ef62775ccdf7047a7",
+      "sha256": "87258022b0d612241f07c573879ed5af22ee39868ae44f1ec73cffb3a134424b"
+    },
+    "templates/settings.php": {
+      "before": "12de06e0f284dd1f066b018182d62a49e0e6465d57ff6120f280c445b9d9161a",
+      "sha256": "765bb035922591e21f3fad130f0c56d8bf41c88d566ee81354836f8a61b1298c"
+    },
+    "templates/support.php": {
+      "before": "c90d619195f4f200e5e791a4b0edbdb8b6bd3572ab8075edb04fa3e29d8c545b",
+      "sha256": "00fd9d692accdcccd872b927e7aac195b207cadb1cd3a388ba4b905d97db8e31"
+    },
+    "templates/telegram.php": {
+      "before": "cf164108c1d46712c717c4f41ac4bc682fd00a6b1b4c52738ebcfc98c874bca9",
+      "sha256": "640d5992b5d07bf2b8939f286d173a0bf9478c13c2394694d421a90d04f07016"
+    },
+    "templates/vm_settings.php": {
+      "before": "50b7f61f049f2f850eba0a77b130c10175a4c1c58c3c3ab7462de880e6c8db01",
+      "sha256": "787bb6d9bd06def8122e921daabc6bf3187007c80e85f545abe425927fc6aa7e"
+    },
+    "includes/version.php": {
+      "before": "8260af66d688e7f9ca92af6e5730257353139ae509e0086ffc809b6ab44b3918",
+      "sha256": "768eaab78181d04186cfff8e82e86b339f8acfba1c8615adac1a798de9e8f853"
+    }
+  }
+}
