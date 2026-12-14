@@ -6,3 +6,13 @@ body.admin-workspace-shell .node-hardware { min-width: 235px; max-width: 330px; 
 .node-hardware-state { display: block; margin-top: 4px; color: var(--console-muted,var(--nodes-text-secondary)); font-size: .7rem; }
 #node-hardware-refresh { font: inherit; cursor: pointer; }
 #node-hardware-refresh[aria-busy="true"] { opacity: .6; }
+.node-capacity { min-width: 285px; max-width: 340px; font-variant-numeric: tabular-nums; }
+.node-capacity-policy { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; margin-bottom: 7px; border-radius: 6px; background: var(--console-soft,#edf1f5); color: var(--console-muted,#64748b); font-size: .68rem; font-weight: 600; }
+.node-capacity-policy.enabled { color: var(--ok,#087741); background: var(--ok-bg,#dcf8e8); }
+.node-capacity-line { display: grid; grid-template-columns: 30px 1fr; gap: 2px 8px; margin-top: 5px; font-size: .72rem; }
+.node-capacity-line strong { grid-row: span 2; align-self: start; color: var(--console-ink,#122033); font-size: .7rem; }
+.node-capacity-line > span { color: var(--console-muted,#64748b); }
+.node-capacity-line > span:last-child { color: var(--console-ink,#122033); font-weight: 600; }
+.node-capacity-line.overallocated > span { color: var(--warn,#865008); }
+.node-capacity-note,.node-capacity-state { display: block; margin-top: 7px; color: var(--console-muted,#64748b); font-size: .65rem; line-height: 1.45; }
+.node-capacity-state:empty { display: none; }
