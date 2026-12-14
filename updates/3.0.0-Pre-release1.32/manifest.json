@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "version": "3.0.0-Pre-release1.32",
+  "from": "3.0.0-Pre-release1.31",
+  "source_commit": "7868c6e1be8623974dfb0bbb1f18e8fa68ab471e",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.32\n\nВ список нод добавлены выделенные CPU и RAM, остаток для новых ВМ без переподписки и состояние проверки переподписки каждой ноды.\nРасчёт совпадает с планировщиком, учитывает остановленных QEMU/LXC и свободную RAM хоста. Превышение выделенных ресурсов над лимитом выделено цветом, нулевой остаток показан явно.\nПри выключенной проверке остаток помечен как справочный. При ошибках получения инвентаря отображается «данные недоступны», а не ложные нули; аппаратная конфигурация и доступный статус политики остаются видны. Обновление повторно получает значения и состояние проверки.\nИзменений схемы БД и настроек нод нет.\n",
+  "files": {
+    "admin/css/node-hardware.css": {
+      "before": "475cb85115b9da42c089d03ae424fc34d1535ea3f625bc91406f5f281606bbc5",
+      "sha256": "eb028ea026b62bdf1142f6f2354601d3cd3f51407946d61c52659ee4ea226ebf"
+    },
+    "admin/get_node_hardware.php": {
+      "before": "a1b4af0832ab8ac77c208771ee5a39f5a58c0d4f8e57a14a6888112c09df163a",
+      "sha256": "1188efb92444f1d01855b11fe8b1d1451c9912f0023c986c81a8d73fa47b759e"
+    },
+    "admin/js/node-hardware.js": {
+      "before": "4d27e3eaedf4f225faf98e144041b1e1c1f7087e808f643488e4b0dbaad5003a",
+      "sha256": "8475a8fa2f39ea7f2354e36403060cae1cbf0d9d215dba7d6e4628c49f757e31"
+    },
+    "admin/nodes.php": {
+      "before": "ecfe254bba9a2f1e495147087c6ee2dfd5320e5e9bf23fc1ae647d4d84fb32ef",
+      "sha256": "9600db9e95c7e0b2e046ea5426218f238f0f0faa7484e655cf7a2e48032d7de5"
+    },
+    "includes/node_hardware.php": {
+      "before": "3b8ba834141821f92159d187674e675a834745cab63626037233d2c9dc0af00b",
+      "sha256": "2a2c97ebe8000bfa973b96ef9d26a2c4ff9afeb15d06edfcee41f7a7c5366377"
+    },
+    "includes/version.php": {
+      "before": "768eaab78181d04186cfff8e82e86b339f8acfba1c8615adac1a798de9e8f853",
+      "sha256": "5f5701fa5ea6018adc09efdaade47bfed4223e227cfdb099e9239e1d2c397e4f"
+    }
+  }
+}
