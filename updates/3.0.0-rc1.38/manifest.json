@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.38",
+  "from": "3.0.0-Pre-release1.37",
+  "source_commit": "628db50cfcea3127ed8bb789cd67448adc3c7319",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.38\n\nВнешние сети сгруппированы по именам сетевых пулов. В раскрываемом списке видны ресурсы, порты, ноды, MAC и подтверждённые адреса.\nВ личном кабинете появился раздел «Топология сети» с поиском и фильтром по типу сети. Внешние сегменты на разных нодах показаны отдельно.\nКнопка «Создать L3VPN между зонами» открывает форму выбора нод и показывает причину, если создать тикет пока нельзя.\n\nОбновление с 1.37 без миграции БД.\n",
+  "files": {
+    "includes/external_network.php": {
+      "before": "f8d20e9f98eff3d59b25b940cbfbd33bca1862d2455dc2dad6eeb311d3f2f827",
+      "sha256": "9874307e27f5a27b035d1a2e45612fb75244d8259327a1aa4f6a44c77274493e"
+    },
+    "includes/customer_network_view.php": {
+      "before": null,
+      "sha256": "372be80dfa2e6b6e2ece4a4a2fe42012f60919515ccd8f5e3b2fdfea514e3e5c"
+    },
+    "css/customer-network.css": {
+      "before": null,
+      "sha256": "a926e23697561a6bdd60e836687443e2fe9281215a254e492c72827ef88d9938"
+    },
+    "css/private-networks.css": {
+      "before": "452200b1f84083a51910b16a449fcf3b6779109f1ef7e2465eb342592b19b0f5",
+      "sha256": "027954ab8835a59a7041d43981c355fe63b7f03aa278c3664ba376c5954c35c2"
+    },
+    "js/customer-network.js": {
+      "before": null,
+      "sha256": "3f89d5dd7155f4944899b1f1b4cb6a6191def425df44cbe168e3dd946fbdaa57"
+    },
+    "js/private-networks.js": {
+      "before": "b50dc947a83b3c211e9651e6c5a929e5be7c0208f8ffdd3f47243347ef0848e5",
+      "sha256": "5a4fbfcb8378ccb53298bd55ffbb6c81c0761b87138f70b2831ed9587295bc35"
+    },
+    "templates/network_topology.php": {
+      "before": null,
+      "sha256": "826231ea1a93da84b7fe65749417f378f8bb6e53d5388d6942a028097787e2ec"
+    },
+    "templates/network_view_pagination.php": {
+      "before": null,
+      "sha256": "5040f3c34dedb19956a995b1ff463c5f5b7a43e02ecaf30c2ff25419e9d917d3"
+    },
+    "templates/networks_l3vpn.php": {
+      "before": "1236a32df929226be03f8d1dbf4b283695451682b78bb2a9ad907b51a74fc076",
+      "sha256": "ac7e29f660256384572201746c63118c87b215ad36821a7af3ec331307904e19"
+    },
+    "api/get_external_network.php": {
+      "before": "f704e19ba9d972e56def90ac7eddaec5d19292444283ea222821ddb9bd6be6ef",
+      "sha256": "80fe1ed79c2252582e2532d43c47149b17f4fd2682ea8c5c0fa215a353e00bd6"
+    },
+    "templates/my_networks.php": {
+      "before": "bd1212b032fe077a905a8e59163cef62817e0680592a55d5d9db8a48d16b7100",
+      "sha256": "59b73d98ec21f21bd0774fb74414aef2aa6259fbee425d221d284f787be9fd6e"
+    },
+    "templates/headers/user_sidebar.php": {
+      "before": "64be2e91a1ead6334dd6f129817be5428cc1e82ff83c278d54602f4bddbde8a2",
+      "sha256": "018031b012d4c21b2416ced69aca196f9cdfd16dd031241d049177b1f2a464fa"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "24b1fb658381b85f5089958b7afcf15d534b185e4a8b24bcc37853a76cfa8a01",
+      "sha256": "7e9915e85ae03ece355af3e8edc7342e83e1a298d74c1fb4bb018fedab39408b"
+    },
+    "includes/version.php": {
+      "before": "04cfff5f88a9c62ca3e5654899f393a28fb01da2c468c31a47de116f634345da",
+      "sha256": "d8fbea3ce4fa82fb4e8e08d305443a5c1f8f8e7138d688a99eaca28b4b8ff281"
+    }
+  }
+}
