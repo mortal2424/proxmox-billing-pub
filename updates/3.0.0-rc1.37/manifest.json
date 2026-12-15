@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "version": "3.0.0-rc1.37",
+  "from": "3.0.0-Pre-release1.36",
+  "source_commit": "9eeae4ad356535208f004253d677ad25b853da47",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.37\n\nВ «Мои сети» добавлены фильтрация нод по своим ресурсам, внешний адаптер с MAC и адресами, запрос L3VPN и автоматические технические тикеты. В админке добавлены привязки VLAN и история, подтверждение настройки, очистка нод и освобождение номера после проверки оборудования.\n\nПосле резервного копирования БД примените миграцию в разделе «Межзонные VLAN» либо через php cronjobs/migrate_l3vpn.php --apply. Активация L3VPN требует заранее выделенного диапазона номеров и транков.\n",
+  "files": {
+    "includes/private_networks.php": {
+      "before": "21485144e51740db7aa211b157bf4a078e6ae16630a72dd72d5e965ff31fa43c",
+      "sha256": "c601abd31119178020cf12017a6fd890a3ce5ad4a94f7f335756e5dc287ee1e0"
+    },
+    "includes/l3vpn.php": {
+      "before": null,
+      "sha256": "2466eaa12738104f14ef61043a26132f17512a04d7c7026b0a74ce466b1a3c26"
+    },
+    "templates/networks_l3vpn.php": {
+      "before": null,
+      "sha256": "1236a32df929226be03f8d1dbf4b283695451682b78bb2a9ad907b51a74fc076"
+    },
+    "admin/l3vpn.php": {
+      "before": null,
+      "sha256": "ade40f44c583551a651c2bde9cc334b3ad60201afcb6db0fd59e32f107c090ba"
+    },
+    "admin/views/workspace-navigation.php": {
+      "before": "939c749aba585ff7a1ad6e2f6c7b1cd9c6cac805551bfd58266beeb298476715",
+      "sha256": "e2362de961d743746ab12009fb01082e357b1f6506dfed122385fc176ed11a99"
+    },
+    "api/get_external_network.php": {
+      "before": null,
+      "sha256": "f704e19ba9d972e56def90ac7eddaec5d19292444283ea222821ddb9bd6be6ef"
+    },
+    "cronjobs/cleanup_l3vpn.php": {
+      "before": null,
+      "sha256": "385aba37560954feb87b73e7f84b8f769c19633757b22313db2681726ba2ccbb"
+    },
+    "cronjobs/migrate_l3vpn.php": {
+      "before": null,
+      "sha256": "651f9310c3181d9a7cf8aded5d1a74a6ca5054f707e5591f5786823d476048b3"
+    },
+    "css/private-networks.css": {
+      "before": "44a088de36fd5e85176d961cded78dc7d03e8bbaaa6941ccd81c47ed3007f07c",
+      "sha256": "452200b1f84083a51910b16a449fcf3b6779109f1ef7e2465eb342592b19b0f5"
+    },
+    "docs/development/l3vpn.md": {
+      "before": null,
+      "sha256": "29c1ed441a2e9cf05a59e2d1abe4e6447c6c28432c04ccd7b1cff86d36f96478"
+    },
+    "includes/external_network.php": {
+      "before": null,
+      "sha256": "f8d20e9f98eff3d59b25b940cbfbd33bca1862d2455dc2dad6eeb311d3f2f827"
+    },
+    "includes/guest_order.php": {
+      "before": "684ae968570364a292a054c37d61fc90e437723e7df77f8e157263639ff07c61",
+      "sha256": "549c05fe585b398c88ac358003784f71c6f796be0a4cd5b0f6a23a8e5504dc70"
+    },
+    "includes/private_network_services.php": {
+      "before": "6e89ac5b208a1f44af7e4560aac39a8d5fa092ad6d413dff03c13e38df55fadf",
+      "sha256": "93ec9feae483b2b4f6c1d336070ac2a6adbd981fe5c67f2c621b63c462bdabf0"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "264102d03a9e3f43ed04e711078d6a8bfa2e8e2e97c8dd5d1b5c2d8df8649e65",
+      "sha256": "d769f87a76b69fa4a91dacb68000612f2e1b7ae83804b4c8198ba926910a7d76"
+    },
+    "install/l3vpn.sql": {
+      "before": null,
+      "sha256": "365b73654b4f5eca3b59d07bfea181cf870bc94c8db93022c6ff915bd3e30520"
+    },
+    "install/private-networks.sql": {
+      "before": "8ffc4b2333c409ef9c9209b835c4e907064273900b3efaf813e41db812d7ed1c",
+      "sha256": "9ecc02f1a87b4b99e09b2ef3c1f26f9208621f0bfac9d21736b54331df90df90"
+    },
+    "js/private-networks.js": {
+      "before": "bcf1dc0387b9cda37d2ac4d4c90609e60d489db7426edf55a9f7bbd30520eb4f",
+      "sha256": "b50dc947a83b3c211e9651e6c5a929e5be7c0208f8ffdd3f47243347ef0848e5"
+    },
+    "templates/my_networks.php": {
+      "before": "bccc47c424f3e36143b8f5e2d6072d39e358ceddb30a9505b67f1949c309945d",
+      "sha256": "bd1212b032fe077a905a8e59163cef62817e0680592a55d5d9db8a48d16b7100"
+    },
+    "includes/version.php": {
+      "before": "6ac2d79ee542f3601f665475e0a269f7e05d075f3aade7c3b7c5858e2b6162f3",
+      "sha256": "04cfff5f88a9c62ca3e5654899f393a28fb01da2c468c31a47de116f634345da"
+    }
+  }
+}
