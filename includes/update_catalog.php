@@ -96,7 +96,7 @@ function refreshUpdateCatalogCache(): array
 
 function isUpdateVersion(string $version): bool
 {
-    return preg_match('/^\d+\.\d+\.\d+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/D', $version) === 1;
+    return preg_match('/^\d+\.\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/D', $version) === 1;
 }
 
 function updateReleaseLabel(array $release): string
