@@ -11,9 +11,9 @@ function externalNetworkFields(string $value): array
     return $fields;
 }
 
-function externalNetworkDetails(array $config,array $interfaces): ?array
+function externalNetworkDetails(array $config,array $interfaces,string $slot='net0'): ?array
 {
-    $nic=externalNetworkFields((string)($config['net0']??''));
+    $nic=externalNetworkFields((string)($config[$slot]??''));
     $bridge=$nic['bridge']??'';
     if (!preg_match('/^[A-Za-z0-9_.-]{1,15}$/D',$bridge)) return null;
     $mac='';
@@ -23,7 +23,7 @@ function externalNetworkDetails(array $config,array $interfaces): ?array
             break;
         }
     }
-    $static=externalNetworkFields((string)($config['ipconfig0']??''))+$nic;
+    $static=externalNetworkFields((string)($config['ipconfig'.substr($slot,3)]??''))+$nic;
     $assigned=guestIpAddresses([['inet'=>$static['ip']??'', 'inet6'=>$static['ip6']??'']]);
     foreach ($interfaces as $interface) {
         if (!is_array($interface)) continue;

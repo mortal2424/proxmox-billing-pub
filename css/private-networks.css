@@ -5,3 +5,8 @@
 .pn-vpn-node { margin-block: 6px; }
 .pn-service-settings fieldset { min-width: 0; border: 1px solid var(--border-color,#dbe2ed); border-radius: 8px; padding: 12px; }
 #external-networks .pn-member { overflow-wrap: anywhere; }
+
+.pn-vpn-create > summary { color: var(--mint-text,#076c63); }
+.pn-vpn-create > summary::after { content: '⌄'; margin-inline-start: auto; }
+.pn-vpn-create[open] > summary::after { transform: rotate(180deg); }
+.dark-theme .pn-vpn-create > summary { color: var(--mint-text,#8bd8c8); }

@@ -47,6 +47,7 @@ jobs:
           php tools/test-node-resource-capacity.php
           php tools/test-private-networks.php
           php tools/test-l3vpn.php
+          php tools/test-customer-network-view.php
           php tools/test-private-network-services.php
           python3 tools/test-network-services.py
           php tools/test-node-setup.php

@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__.'/../includes/auth.php';
 require_once __DIR__.'/../includes/db.php';
-require_once __DIR__.'/../includes/private_networks.php';
+require_once __DIR__.'/../includes/customer_network_view.php';
 require_once __DIR__.'/../includes/external_network.php';
 checkAuth();
 $userId=(int)$_SESSION['user']['id'];
@@ -11,7 +11,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 $id=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $pdo=(new Database())->getConnection();
-$query=$pdo->prepare("SELECT n.*,v.vm_id,v.vm_type,v.network,v.status FROM vms v JOIN proxmox_nodes n ON n.id=v.node_id
+$query=$pdo->prepare("SELECT n.*,v.node_id,v.vm_id,v.vm_type,v.network,v.sdn,v.status,n.cluster_id AS zone_id,z.name AS zone_name
+    FROM vms v JOIN proxmox_nodes n ON n.id=v.node_id LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id
     WHERE v.id=? AND v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.vm_type IN ('qemu','lxc')
     AND NOT EXISTS (SELECT 1 FROM vms other_guest WHERE other_guest.id<>v.id AND other_guest.node_id=v.node_id
         AND other_guest.vm_id=v.vm_id AND other_guest.status<>'deleted')");
@@ -23,11 +24,11 @@ try {
     $base='/nodes/'.rawurlencode($guest['node_name']).'/'.$guest['vm_type'].'/'.(int)$guest['vm_id'];
     $config=$api->request('GET',$base.'/config',['current'=>1]);
     if (!is_array($config) || !isset($config['digest'])) throw new RuntimeException('No guest configuration');
-    $bridge=externalNetworkFields((string)($config['net0']??''))['bridge']??'';
+    $privateBridges=[];
     if (privateNetworksReady($pdo)) {
-        $query=$pdo->prepare('SELECT 1 FROM private_networks WHERE node_id=? AND bridge=?');
-        $query->execute([(int)$guest['id'],$bridge]);
-        if ($query->fetchColumn()) { echo '{"private":true}'; exit; }
+        $query=$pdo->prepare('SELECT id,bridge,user_id FROM private_networks WHERE node_id=?');
+        $query->execute([(int)$guest['node_id']]);
+        $privateBridges=array_column($query->fetchAll(PDO::FETCH_ASSOC),null,'bridge');
     }
     $interfaces=[];
     if ($guest['status']==='running') {
@@ -38,7 +39,25 @@ try {
             // The configuration can still contain a statically assigned address.
         }
     }
-    echo json_encode(externalNetworkDetails($config,$interfaces)??['error'=>'Нет данных об основном интерфейсе'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    $pools=customerNetworkPoolIndex($pdo,[(int)$guest['node_id']])[$guest['node_id']]??[];
+    $ports=[]; $privatePorts=[];
+    foreach ($config as $slot=>$value) {
+        if (!preg_match('/^net[0-9]+$/D',(string)$slot) || !is_string($value)) continue;
+        $info=externalNetworkDetails($config,$interfaces,$slot);
+        if (!$info) continue;
+        $bridge=$info['name'];
+        if (isset($privateBridges[$bridge])) {
+            $network=$privateBridges[$bridge];
+            if ((int)$network['user_id']===$userId) $privatePorts[]=$info+['network'=>(int)$network['id'],'slot'=>$slot];
+            continue;
+        }
+        $identity=customerExternalIdentity($pools,$guest,$bridge,$info['vlan']);
+        // Additional adapters are external only if their bridge belongs to a configured pool.
+        if ($slot==='net0' || $identity['mapped']) $ports[]=$identity+$info+['slot'=>$slot];
+    }
+    $primary=externalNetworkDetails($config,$interfaces);
+    $legacy=$primary && !isset($privateBridges[$primary['name']??'']) ? $primary : ['private'=>true];
+    echo json_encode($legacy+['ports'=>$ports,'privatePorts'=>$privatePorts],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
     error_log('Could not read external network for resource '.(int)$id.' class='.get_class($error));
     http_response_code(503);

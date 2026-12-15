@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__.'/../includes/auth.php';
 require_once __DIR__.'/../includes/db.php';
-require_once __DIR__.'/../includes/l3vpn.php';
+require_once __DIR__.'/../includes/customer_network_view.php';
 checkAuth();
 $pdo=(new Database())->getConnection();
 require_once __DIR__.'/headers/workspace_preference.php';
@@ -60,15 +60,10 @@ if ($ready) {
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $m) $members[$m['parent_id']][]=$m;
 }
 $q=$pdo->prepare("SELECT id,node_id,hostname,vm_type,status FROM vms WHERE user_id=? AND status IN ('running','stopped') ORDER BY hostname"); $q->execute([$userId]); $vms=$q->fetchAll(PDO::FETCH_ASSOC);
-$externalPage=filter_input(INPUT_GET,'external_page',FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]])?:1;
-$q=$pdo->prepare("SELECT id,hostname,vm_type,network FROM vms WHERE user_id=? AND status IN ('running','stopped','suspended')
-    AND vm_type IN ('qemu','lxc')
-    ".($ready ? "AND NOT EXISTS (SELECT 1 FROM private_network_members m WHERE m.vm_record_id=vms.id AND m.slot='net0')" : '')."
-    ORDER BY hostname,id LIMIT 11 OFFSET ?");
-$q->bindValue(1,$userId,PDO::PARAM_INT); $q->bindValue(2,($externalPage-1)*10,PDO::PARAM_INT); $q->execute();
-$external=$q->fetchAll(PDO::FETCH_ASSOC);
-$externalMore=count($external)>10;
-if ($externalMore) array_pop($external);
+$networkPage=filter_input(INPUT_GET,'network_page',FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]])
+    ?:filter_input(INPUT_GET,'external_page',FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100000]])?:1;
+$networkView=customerNetworkView($pdo,$userId,$networkPage,$ready,$vpnReady);
+$networkAnchor='#external-networks';
 function pnEscape(mixed $value): string { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
 function pnFields(string $action, int $networkId=0): void { ?>
 <input type="hidden" name="csrf" value="<?= pnEscape($_SESSION['private_network_csrf']) ?>"><input type="hidden" name="action" value="<?= pnEscape($action) ?>"><input type="hidden" name="network_id" value="<?= $networkId ?>">
@@ -80,7 +75,7 @@ function pnFields(string $action, int $networkId=0): void { ?>
 <link rel="stylesheet" href="/css/user-palette.css"><link rel="stylesheet" href="/css/themes.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
-<link rel="stylesheet" href="/css/private-networks.css?v=4">
+<link rel="stylesheet" href="/css/private-networks.css?v=6"><link rel="stylesheet" href="/css/customer-network.css?v=1">
 </head><body<?= $workspaceLite?' class="workspace"':'' ?>>
 <?php if ($workspaceLite): require __DIR__.'/headers/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; else: require __DIR__.'/headers/user_header.php'; require __DIR__.'/headers/user_sidebar.php'; endif; ?>
 <main class="private-networks">
@@ -88,20 +83,14 @@ function pnFields(string $action, int $networkId=0): void { ?>
 <?php if ($error): ?><p class="pn-alert pn-error" role="alert"><?= pnEscape($error) ?></p><?php endif; ?>
 <?php if ($flash): ?><p class="pn-alert" role="status"><?= pnEscape($flash) ?></p><?php endif; ?>
 <div class="pn-info"><i class="fas fa-shield-halved" aria-hidden="true"></i><div><strong>Приватная сеть на одном хосте</strong><p>По умолчанию сеть связывает только ваши ВМ. Включите NAT для выхода в Интернет через Proxmox и DHCP/DNS для автоматических адресов. Сеть с обоими включёнными сервисами доступна как основная при создании ВМ. Дополнительный адаптер сохраняет существующее подключение гостя.</p></div></div>
-<section class="pn-card" id="external-networks"><h2>Внешние сети</h2>
-<?php if (!$external): ?><p class="pn-muted">Внешние подключения не найдены.</p><?php endif; ?>
-<?php foreach ($external as $guest): ?>
-<div class="pn-member" data-external-network="<?= (int)$guest['id'] ?>">
-    <div><strong><?= pnEscape($guest['hostname']) ?> · <?= $guest['vm_type']==='lxc'?'LXC':'ВМ' ?></strong>
-    <small data-network-name><?= pnEscape($guest['network']) ?></small></div>
-    <div><small data-network-mac>MAC: —</small><small data-network-ips>IP: —</small><small data-network-status role="status">Получение данных…</small></div>
-</div>
-<?php endforeach; ?>
-<?php if ($externalPage>1 || $externalMore): ?><nav class="pn-actions" aria-label="Страницы внешних сетей">
-    <?php if ($externalPage>1): ?><a class="pn-button pn-secondary" href="?external_page=<?= $externalPage-1 ?>#external-networks">Назад</a><?php endif; ?>
-    <?php if ($externalMore): ?><a class="pn-button pn-secondary" href="?external_page=<?= $externalPage+1 ?>#external-networks">Далее</a><?php endif; ?>
-</nav><?php endif; ?>
+<section class="pn-card" id="external-networks">
+    <header class="pn-heading"><h2>Внешние сети</h2><a class="pn-button pn-secondary" href="/templates/network_topology.php">Топология сети</a></header>
+    <p data-network-progress class="pn-muted" role="status">Проверяем адаптеры ресурсов…</p>
+    <div data-network-list></div>
+    <noscript>Для просмотра MAC и адресов портов включите JavaScript.</noscript>
+    <?php require __DIR__.'/network_view_pagination.php'; ?>
 </section>
+<script type="application/json" id="customer-network-data"><?= json_encode($networkView,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR) ?></script>
 <?php require __DIR__.'/networks_l3vpn.php'; ?>
 <?php if (!$ready): ?><p class="pn-alert">Администратору необходимо выполнить миграцию изолированных сетей.</p><?php else: ?>
 <div class="pn-layout"><section aria-label="Ваши сети" class="pn-list">
@@ -124,4 +113,4 @@ function pnFields(string $action, int $networkId=0): void { ?>
 <aside><section class="pn-card"><h2>Создать сеть</h2><p class="pn-muted">Выберите хост. Подключать можно только свои ресурсы на этом хосте.</p><form method="post" class="pn-create"><?php pnFields('create'); ?><label for="pn-name">Название</label><input id="pn-name" name="name" maxlength="60" placeholder="Например, База данных" required><label for="pn-node">Нода</label><select id="pn-node" name="node_id" required><option value=""><?= $nodes?'Выберите хост':'Нет нод с вашими ресурсами' ?></option><?php foreach ($nodes as $node): ?><option value="<?= (int)$node['id'] ?>"><?= pnEscape($node['zone'].' · '.$node['node_name']) ?></option><?php endforeach; ?></select><label for="pn-subnet">Подсеть для ручной настройки</label><input id="pn-subnet" name="subnet" value="10.42.0.0/24" required><small>Например, 10.42.0.10/24 и 10.42.0.11/24 внутри ВМ. Шлюз не указывайте. Выберите подсеть, не совпадающую с основной сетью ВМ.</small><button class="pn-button" <?= count($networks)-count($vpnByNetwork)>=10 || !$nodes?'disabled':'' ?>>Создать изолированную сеть</button></form></section><section class="pn-card pn-guide"><h3>Как подключиться</h3><ol><li>Создайте сеть на нужной ноде.</li><li>Выключите ВМ и добавьте её в сеть.</li><li>Запустите ВМ и настройте новый адаптер в ОС.</li><li>Проверьте связь с другой ВМ этой сети.</li></ol><p>Для новой ВМ выберите сеть в форме заказа — планировщик закрепит её за нужной нодой. Подключения к сетям не переносятся между хостами.</p></section></aside></div>
 <?php endif; ?>
 </main><?php if ($workspaceLite): ?></div><?php endif; ?>
-<script src="/js/private-networks.js?v=2" defer></script></body></html>
+<script src="/js/private-networks.js?v=4" defer></script><script src="/js/customer-network.js?v=1" defer></script></body></html>
