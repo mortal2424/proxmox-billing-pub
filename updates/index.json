@@ -2,6 +2,12 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.1",
+      "commit": "dbc29986ca7d5f6fd0a7eeaee86b4c3e42be949d",
+      "sha256": "cc34490a0d8518f99c051698fae587edf612d16d1df9f55c10de91e439cf8cb7",
+      "summary": "HomeVlad v3.0.1.0 · Интерактивный граф топологии сети и маршрутизаторы NAT."
+    },
+    {
       "version": "3.0.0-rc1.38",
       "display_version": "3.0.0-Pre-release1.38",
       "commit": "da8ac2bd7e0228bfa54918cb755279e6f04030e6",
