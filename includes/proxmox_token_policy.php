@@ -24,8 +24,13 @@ function homevladPrivilegeSet($privileges): array
     $result = array_values(array_unique($result)); sort($result); return $result;
 }
 
-function verifyHomevladTokenPermissions(callable $request): array
+function verifyHomevladTokenPermissions(callable $request, array $privateNetworkNodes = []): array
 {
+    $networkPaths=[];
+    foreach ($privateNetworkNodes as $node) {
+        if (!is_string($node) || !preg_match('/^[A-Za-z0-9_.-]+$/D',$node)) throw new InvalidArgumentException('Некорректный список нод изолированных сетей');
+        $networkPaths[]='/nodes/'.$node;
+    }
     $allowed = [];
     foreach (homevladTokenRoles() as $role) $allowed = array_merge($allowed, $role['privileges']);
     $permissions = $request('GET', '/access/permissions', []);
@@ -34,6 +39,7 @@ function verifyHomevladTokenPermissions(callable $request): array
         if (!is_array($grants)) throw new RuntimeException('Некорректный ответ о правах');
         foreach ($grants as $privilege => $enabled) {
             if ($enabled && !in_array($privilege, $allowed, true) &&
+                !($privilege==='Sys.Modify' && in_array($path,$networkPaths,true)) &&
                 !($path === '/storage/hv-ci-snippets' && $privilege === 'Datastore.Allocate')) throw new RuntimeException('У токена обнаружены избыточные права');
         }
     }
@@ -43,7 +49,11 @@ function verifyHomevladTokenPermissions(callable $request): array
             if (empty($atPath[$role['path']][$privilege])) throw new RuntimeException('Не подтверждены необходимые права токена: ' . $privilege);
         }
     }
-    return ['scopes'=>count(homevladTokenRoles()), 'privileges'=>count(array_unique($allowed))];
+    foreach ($networkPaths as $path) {
+        $grants=$request('GET','/access/permissions',['path'=>$path]);
+        if (empty($grants[$path]['Sys.Modify'])) throw new RuntimeException('Не подтверждено управление изолированными сетями на '.$path);
+    }
+    return ['scopes'=>count(homevladTokenRoles())+count($networkPaths), 'privileges'=>count(array_unique($allowed))+($networkPaths?1:0)];
 }
 
 function writeHomevladTokenCandidate(string $path, array $candidate): void

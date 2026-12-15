@@ -23,6 +23,7 @@ jobs:
           php tools/test-customer-billing-appearance.php
           php tools/test-telegram-unicode.php
           php tools/test-node-capacity-migration.php
+          php tools/test-private-network-migration.php
           php tools/test-telegram-message-display.php
         env:
           HOMEVLAD_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;charset=utf8mb4
@@ -43,6 +44,7 @@ jobs:
           php tools/test-node-credentials.php .
           php tools/test-storage-placement.php
           php tools/test-node-resource-capacity.php
+          php tools/test-private-networks.php
           php tools/test-node-capacity-placement.php
           php tools/test-node-hardware.php
           php tools/test-cloud-image-groups.php

@@ -41,7 +41,7 @@ function appliedPlacementSdn(ProxmoxAPI $api, array $interfaces, bool $strict = 
 }
 
 function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool, string $storagePool,
-    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = '', ?callable $clientFactory = null): array
+    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = '', ?callable $clientFactory = null, ?int $requiredNodeId = null): array
 {
     if (!in_array($type, ['qemu', 'lxc'], true) || min($cpu,$ram,$disk) < 1 || $storagePool === '' || $networkPool === '') {
         throw new InvalidArgumentException('Выберите пул сети и пул хранилищ');
@@ -52,6 +52,7 @@ function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool,
     }
     $candidates = [];
     foreach (placementNodes($pdo, $zone) as $node) {
+        if ($requiredNodeId !== null && (int)$node['id'] !== $requiredNodeId) continue;
         $available = $pools[$node['id']] ?? [];
         $storagePoolMembers = $available['storage'][$storagePool] ?? [];
         if (!$storagePoolMembers) continue;

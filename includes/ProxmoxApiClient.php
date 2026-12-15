@@ -14,6 +14,10 @@ final class ProxmoxApiClient
     private ?array $ticket = null;
     private int $ticketExpires = 0;
     private array $taskWarnings = [];
+    private array $responseMetadata = [];
+
+    /** Extra result attributes, e.g. the pending node network diff. Never contains data/auth tickets. */
+    public function responseMetadata(): array { return $this->responseMetadata; }
 
     public function __construct(array $node, private int $timeout = 20)
     {
@@ -146,6 +150,7 @@ final class ProxmoxApiClient
 
     private function exchange(string $method, string $path, array $parameters, array $headers): mixed
     {
+        $this->responseMetadata = [];
         $encoded = http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
         $url = $this->baseUrl . $path;
         if ($method === 'GET' && $encoded !== '') {
@@ -188,6 +193,7 @@ final class ProxmoxApiClient
         if (!is_array($decoded) || !array_key_exists('data', $decoded)) {
             throw new RuntimeException('Некорректный ответ API Proxmox');
         }
+        $this->responseMetadata = array_intersect_key($decoded, ['changes'=>true]);
         return $decoded['data'];
     }
 }

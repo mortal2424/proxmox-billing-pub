@@ -82,6 +82,8 @@ function withGuestOrderRequest(int $userId, array $input, callable $create): arr
         $path = guestOrderRequestPath($userId, $request);
         $state = readGuestOrderRequest($path);
         $parameters = array_intersect_key($input, array_flip(['vm_type','zone_id','hostname','network_pool','storage_pool','tariff_id','install_method','cloud_image','cloud_firmware','iso','template','is_custom','custom_cpu','custom_ram','custom_disk','os_type','os_version']));
+        // Preserve fingerprints of pre-feature requests that had no private network field.
+        if (!empty($input['private_network_id'])) $parameters['private_network_id']=(int)$input['private_network_id'];
         ksort($parameters);
         $fingerprint = hash('sha256', json_encode($parameters, JSON_THROW_ON_ERROR));
         if ($state && $state['state'] !== 'failed' && (isset($state['remote']) || $state['state'] === 'completed')) {

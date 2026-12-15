@@ -39,6 +39,11 @@ try{
  deny(fn()=>prepareHomevladToken($request,array_replace($node,['hostname'=>'other.invalid']),$directory),'Wrong host binding accepted');
  $permissions=function($method,$path,$parameters){$result=[];foreach(homevladTokenRoles()as$role)$result[$role['path']]=array_fill_keys($role['privileges'],1);return isset($parameters['path'])?[$parameters['path']=>$result[$parameters['path']]]:$result;};
  ensure(verifyHomevladTokenPermissions($permissions)['scopes']===4,'Permission verification failed');
+ $withNetworks=function($m,$p,$a)use($permissions){$all=$permissions($m,$p,[]);$all['/nodes/node2']=['Sys.Modify'=>1];return isset($a['path'])?[$a['path']=>$all[$a['path']]??[]]:$all;};
+ ensure(verifyHomevladTokenPermissions($withNetworks,['node2'])['scopes']===5,'Explicit node network privilege denied');
+ deny(fn()=>verifyHomevladTokenPermissions($withNetworks),'Network privilege silently accepted without opt-in');
+ deny(fn()=>verifyHomevladTokenPermissions($withNetworks,['node3']),'Network privilege on another node accepted');
+ deny(fn()=>verifyHomevladTokenPermissions(fn($m,$p,$a)=>['/'=>['Sys.Modify'=>1]],['node2']),'Global network administration accepted');
  deny(fn()=>verifyHomevladTokenPermissions(fn($m,$p,$a)=>['/'=>['Permissions.Modify'=>1]]),'Privilege escalation accepted');
  deny(fn()=>verifyHomevladTokenPermissions(fn($m,$p,$a)=>['/'=>['Sys.Audit'=>1]]),'Missing permissions accepted');
  unlink($directory.'/42.json');

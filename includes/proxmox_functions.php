@@ -12,6 +12,7 @@ require_once __DIR__ . '/cloud_images.php';
 require_once __DIR__ . '/guest_install_image.php';
 require_once __DIR__ . '/guest_order_requests.php';
 require_once __DIR__ . '/billing_schema.php';
+require_once __DIR__ . '/private_networks.php';
 
 class ProxmoxAPI {
     use ProxmoxGuestMutations;
@@ -182,6 +183,25 @@ class ProxmoxAPI {
     private function withNodeCapacityGuard(array $params, callable $operation): mixed {
         return withNodeResourceCapacity($this->pdo,(int)$this->nodeId,$this->nodeName,[$this,'request'],
             (int)($params['cpu'] ?? 1),(int)($params['ram'] ?? 1024),$operation);
+    }
+
+    /** Attach before the billing commit/start, so existing creation rollback covers the NIC too. */
+    private function attachOrderedPrivateNetwork(array $params, int $guestId, int $vmid, string $type): void {
+        $id=(int)($params['private_network_id']??0);
+        if ($id<1) return;
+        $network=privateNetworkOwned($this->pdo,$id,(int)$params['user_id']);
+        if ($network['state']!=='ready' || (int)$network['node_id']!==(int)$this->nodeId) throw new DomainException('Изолированная сеть недоступна на выбранной ноде');
+        $base='/nodes/'.rawurlencode($this->nodeName);
+        $interfaces=privateNetworkInterfaces($this->apiClient,$base);
+        privateNetworkBridgeSafe($interfaces[$network['bridge']]??[],$network);
+        $path=$base.'/'.$type.'/'.$vmid.'/config';
+        $config=$this->apiClient->request('GET',$path);
+        if (empty($config['digest'])) throw new RuntimeException('Не получена версия конфигурации ВМ');
+        $mac='02:'.implode(':',str_split(strtoupper(bin2hex(random_bytes(5))),2));
+        $nic=privateNetworkNic($config,$type,$network['bridge'],$mac);
+        $this->apiClient->requestAndWait('PUT',$path,[$nic['slot']=>$nic['value'],'digest'=>$config['digest']]);
+        privateNetworkMemberSafe($this->apiClient->request('GET',$path),$nic['slot'],$network['bridge'],$mac);
+        $this->pdo->prepare('INSERT INTO private_network_members (network_id,vm_record_id,slot,mac,state) VALUES (?,?,?,?,?)')->execute([$id,$guestId,$nic['slot'],$mac,'ready']);
     }
 
     public function createVM($params) {
@@ -456,6 +476,7 @@ class ProxmoxAPI {
             $this->createBillingRecord($guestId, $vmid, $params);
         }
 
+        $this->attachOrderedPrivateNetwork($params,$guestId,$vmid,'qemu');
         $commitAttempted = true;
         $this->commitGuestBilling($guestId, $vmid, 'qemu');
         $launch = $this->finishGuestCreation($vmid, 'qemu', !$hasIso);
@@ -665,6 +686,7 @@ private function createLicensedLXC($params) {
             $this->createBillingRecord($guestId, $vmid, $params);
         }
 
+        $this->attachOrderedPrivateNetwork($params,$guestId,$vmid,'lxc');
         $commitAttempted = true;
         $this->commitGuestBilling($guestId, $vmid, 'lxc');
         $launch = $this->finishGuestCreation($vmid, 'lxc', true);

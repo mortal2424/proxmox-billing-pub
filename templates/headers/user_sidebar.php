@@ -298,6 +298,7 @@ $vms_percent = $quota['max_vms'] > 0 ? round(($usage['vm_count'] / $quota['max_v
                     </a>
                 </li>
 
+                <li class="sidebar-menu-item <?= $currentPage == 'my_networks.php' ? 'active' : '' ?>"><a href="/templates/my_networks.php" class="sidebar-menu-link"><div class="menu-icon"><i class="fas fa-network-wired"></i></div><span class="menu-text">Мои сети</span></a></li>
                 <li class="sidebar-menu-item <?= $currentPage == 'billing.php' ? 'active' : '' ?>">
                     <a href="/templates/billing.php" class="sidebar-menu-link">
                         <div class="menu-icon">

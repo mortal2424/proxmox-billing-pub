@@ -1970,3 +1970,28 @@ CREATE TABLE IF NOT EXISTS cloud_image_groups (
     label VARCHAR(100) NOT NULL,
     guest_user VARCHAR(32) CHARACTER SET ascii NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS private_networks (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    node_id INT NOT NULL,
+    name VARCHAR(60) NOT NULL,
+    subnet VARCHAR(18) CHARACTER SET ascii NOT NULL,
+    bridge VARCHAR(15) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    marker CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    state VARCHAR(16) NOT NULL DEFAULT 'creating',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY private_node_bridge (node_id,bridge),
+    UNIQUE KEY private_marker (marker),
+    KEY private_owner (user_id,node_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS private_network_members (
+    network_id INT NOT NULL,
+    vm_record_id INT NOT NULL,
+    slot VARCHAR(5) CHARACTER SET ascii NOT NULL,
+    mac CHAR(17) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    state VARCHAR(16) NOT NULL DEFAULT 'attention',
+    PRIMARY KEY (network_id,vm_record_id),
+    UNIQUE KEY private_guest_slot (vm_record_id,slot),
+    UNIQUE KEY private_mac (mac)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -15,6 +15,12 @@ $fixtures=[1=>['status'=>$base+['cpu'=>0.01],'config'=>['cores'=>8,'memory'=>102
 $calls=[];$factory=static function($node)use(&$fixtures,&$calls){return new CapacityFixtureApi($fixtures[$node['id']],$calls);};
 $pick=choosePlacement($db,1,'qemu','net','disk','',2,2048,20,false,'',$factory);
 if($pick['node']['id']!==3)throw new RuntimeException('Planner did not skip CPU-full and RAM-full nodes');
+$pinned=choosePlacement($db,1,'qemu','net','disk','',2,2048,20,false,'',$factory,3);
+if((int)$pinned['node']['id']!==3)throw new RuntimeException('Pinned node ignored');
+$denied=false;
+try { choosePlacement($db,1,'qemu','net','disk','',2,2048,20,false,'',$factory,1); }
+catch (RuntimeException $e) { $denied=true; }
+if(!$denied)throw new RuntimeException('Private network placement escaped its full host');
 $db->exec('UPDATE proxmox_nodes SET enforce_resource_capacity=0 WHERE id=1');
 $calls=[];$pick=choosePlacement($db,1,'lxc','net','disk','',2,2048,20,false,'',$factory);
 if($pick['node']['id']!==1)throw new RuntimeException('Disabled policy changed placement');

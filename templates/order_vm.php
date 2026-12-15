@@ -41,6 +41,13 @@ if ($usage['total_disk'] > $quota['max_disk']) {
 
 // Получаем список нод и тарифов
 $zones = guestOrderZones($pdo, $user_id);
+$orderPrivateNetworks=[];
+$privateOrderZone=0;
+if (privateNetworksReady($pdo)) {
+    $privateQuery=$pdo->prepare("SELECT p.id,p.name,p.subnet,n.node_name,n.cluster_id FROM private_networks p JOIN proxmox_nodes n ON n.id=p.node_id WHERE p.user_id=? AND p.state='ready' ORDER BY p.name");
+    $privateQuery->execute([$user_id]); $orderPrivateNetworks=$privateQuery->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($orderPrivateNetworks as $pn) if ((int)$pn['id']===(int)($_POST['private_network_id']??$_GET['private_network_id']??0)) $privateOrderZone=(int)$pn['cluster_id'];
+}
 
 $requestedVmType = $_POST['vm_type'] ?? $_GET['vm_type'] ?? 'qemu';
 $vmType = in_array($requestedVmType, ['qemu', 'lxc'], true) ? $requestedVmType : 'qemu';
@@ -1265,7 +1272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                         <select name="zone_id" class="form-control" required id="node-select">
                             <option value="">Выберите зону</option>
                             <?php foreach ($zones as $zone): ?>
-                                <option value="<?= (int)$zone['id'] ?>" <?= $zone['id'] == ($_POST['zone_id'] ?? 0) ? 'selected' : '' ?>>
+                                <option value="<?= (int)$zone['id'] ?>" <?= $zone['id'] == ($_POST['zone_id'] ?? $privateOrderZone) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($zone['name'], ENT_QUOTES) ?>
                                 </option>
                             <?php endforeach; ?>
@@ -1531,6 +1538,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                         </select>
                     </div></div>
                         <div><div class="form-group">
+                        <label class="form-label" for="private-network-select">Изолированная сеть (необязательно)</label>
+                        <script src="/js/private-network-order.js?v=1" defer></script>
+                        <select class="form-control" name="private_network_id" id="private-network-select">
+                            <option value="0">Без дополнительной сети</option>
+                            <?php foreach ($orderPrivateNetworks as $pn): ?>
+                            <option value="<?= (int)$pn['id'] ?>" data-zone="<?= (int)$pn['cluster_id'] ?>" <?= (int)($_POST['private_network_id']??$_GET['private_network_id']??0)===(int)$pn['id']?'selected':'' ?>><?= htmlspecialchars($pn['name'].' · '.$pn['node_name'].' · '.$pn['subnet'],ENT_QUOTES) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small class="text-muted">Размещение только на ноде выбранной сети. При нехватке ресурсов другая нода не выбирается. IP дополнительного адаптера задайте внутри ОС; шлюз не нужен. <a href="/templates/my_networks.php">Мои сети</a></small>
                         <label class="form-label">Имя хоста (hostname):</label>
                         <input type="text" name="hostname" class="form-control"
                                value="<?= htmlspecialchars($_POST['hostname'] ?? '') ?>" required

@@ -1,4 +1,74 @@
 <?php
+session_start();
+require_once __DIR__.'/../includes/auth.php';
+require_once __DIR__.'/../includes/db.php';
+require_once __DIR__.'/../includes/private_networks.php';
+checkAuth();
+$pdo=(new Database())->getConnection();
+require_once __DIR__.'/headers/workspace_preference.php';
+$userId=(int)$_SESSION['user']['id'];
+$q=$pdo->prepare('SELECT * FROM users WHERE id=?'); $q->execute([$userId]); $user=$q->fetch(PDO::FETCH_ASSOC);
 header('Cache-Control: no-store');
-header('Location: /templates/my_vms.php', true, 302);
-exit;
+$_SESSION['private_network_csrf']??=bin2hex(random_bytes(32));
+$ready=privateNetworksReady($pdo); $error=null;
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+    try {
+        if (!is_string($_POST['csrf']??null) || !hash_equals($_SESSION['private_network_csrf'],$_POST['csrf'])) throw new DomainException('Форма устарела. Обновите страницу');
+        if (!$ready) throw new DomainException('Раздел ещё не настроен администратором');
+        $action=$_POST['action']??'';
+        if ($action==='create') createPrivateNetwork($pdo,$userId,(int)($_POST['node_id']??0),(string)($_POST['name']??''),(string)($_POST['subnet']??''));
+        else privateNetworkMutate($pdo,$userId,(int)($_POST['network_id']??0),(string)$action,(int)($_POST['vm_id']??0));
+        $_SESSION['private_network_flash']='Изменения сохранены';
+        header('Location: /templates/my_networks.php',true,303); exit;
+    } catch (Throwable $e) {
+        error_log('Customer private network operation failed user='.$userId.' class='.get_class($e));
+        $error=$e instanceof PDOException?'Не удалось сохранить данные. Проверьте результат перед повтором':$e->getMessage();
+    }
+}
+$flash=$_SESSION['private_network_flash']??null; unset($_SESSION['private_network_flash']);
+$nodes=$pdo->prepare('SELECT n.id,n.node_name,z.name AS zone FROM proxmox_nodes n JOIN proxmox_clusters z ON z.id=n.cluster_id WHERE n.is_active=1 AND n.available_for_users=1 AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0 AND '.ZONE_ACCESS_FILTER.' ORDER BY z.name,n.node_name'); $nodes->execute([$userId]); $nodes=$nodes->fetchAll(PDO::FETCH_ASSOC);
+$networks=[]; $members=[];
+if ($ready) {
+    $q=$pdo->prepare('SELECT p.*,n.node_name,z.name AS zone FROM private_networks p LEFT JOIN proxmox_nodes n ON n.id=p.node_id LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id WHERE p.user_id=? ORDER BY p.id DESC'); $q->execute([$userId]); $networks=$q->fetchAll(PDO::FETCH_ASSOC);
+    $q=$pdo->prepare('SELECT m.*,v.hostname,v.status,v.vm_type,v.vm_id,p.id AS parent_id FROM private_network_members m JOIN private_networks p ON p.id=m.network_id LEFT JOIN vms v ON v.id=m.vm_record_id AND v.user_id=p.user_id WHERE p.user_id=? ORDER BY m.vm_record_id'); $q->execute([$userId]);
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $m) $members[$m['parent_id']][]=$m;
+}
+$q=$pdo->prepare("SELECT id,node_id,hostname,vm_type,status FROM vms WHERE user_id=? AND status IN ('running','stopped') ORDER BY hostname"); $q->execute([$userId]); $vms=$q->fetchAll(PDO::FETCH_ASSOC);
+function pnEscape(mixed $value): string { return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8'); }
+function pnFields(string $action, int $networkId=0): void { ?>
+<input type="hidden" name="csrf" value="<?= pnEscape($_SESSION['private_network_csrf']) ?>"><input type="hidden" name="action" value="<?= pnEscape($action) ?>"><input type="hidden" name="network_id" value="<?= $networkId ?>">
+<?php }
+?>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои сети | <?= panelNameHtml() ?></title>
+<?php require __DIR__.'/../includes/app_head.php'; ?>
+<link rel="stylesheet" href="/css/user-palette.css"><link rel="stylesheet" href="/css/themes.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
+<link rel="stylesheet" href="/css/private-networks.css?v=1">
+</head><body<?= $workspaceLite?' class="workspace"':'' ?>>
+<?php if ($workspaceLite): require __DIR__.'/headers/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; else: require __DIR__.'/headers/user_header.php'; require __DIR__.'/headers/user_sidebar.php'; endif; ?>
+<main class="private-networks">
+<header class="pn-heading"><div><h1>Мои сети</h1><p>Приватная связь между вашими ВМ на одном хосте.</p></div><span class="pn-count"><?= count($networks) ?> / 10 сетей</span></header>
+<?php if ($error): ?><p class="pn-alert pn-error" role="alert"><?= pnEscape($error) ?></p><?php endif; ?>
+<?php if ($flash): ?><p class="pn-alert" role="status"><?= pnEscape($flash) ?></p><?php endif; ?>
+<div class="pn-info"><i class="fas fa-shield-halved" aria-hidden="true"></i><div><strong>Изолировано на уровне хоста</strong><p>У сети нет внешних портов, DHCP, NAT и шлюза. Дополнительный адаптер связывает только подключённые к сети ВМ. Основное подключение ВМ сохраняется. IP назначьте вручную внутри ОС из указанной подсети, без шлюза. Для полной изоляции гостя от Интернета отдельно отключите его основной интерфейс в ОС.</p></div></div>
+<?php if (!$ready): ?><p class="pn-alert">Администратору необходимо выполнить миграцию изолированных сетей.</p><?php else: ?>
+<div class="pn-layout"><section aria-label="Ваши сети" class="pn-list">
+<?php if (!$networks): ?><div class="pn-card pn-empty"><i class="fas fa-network-wired" aria-hidden="true"></i><h2>Объедините свои серверы</h2><p>Создайте сеть на ноде с вашими ВМ. Для подключения существующей ВМ сначала выключите её.</p></div><?php endif; ?>
+<?php foreach ($networks as $network): $connected=$members[$network['id']]??[]; $memberIds=array_column($connected,'vm_record_id'); $isReady=$network['state']==='ready'; ?>
+<article class="pn-card"><header class="pn-heading"><div><h2><i class="fas fa-network-wired" aria-hidden="true"></i> <?= pnEscape($network['name']) ?></h2><p><?= pnEscape($network['zone']??'Зона недоступна') ?> · <?= pnEscape($network['node_name']??'Нода недоступна') ?></p></div><span class="pn-badge<?= $isReady?'':' pn-warning' ?>"><?= $isReady?'Готова':'Требует проверки' ?></span></header>
+<dl class="pn-details"><div><dt>Подсеть</dt><dd><code><?= pnEscape($network['subnet']) ?></code></dd></div><div><dt>Подключений</dt><dd><?= count($connected) ?></dd></div><div><dt>Доступ</dt><dd>Только ваши ВМ</dd></div></dl>
+<?php if (!$isReady): ?><p class="pn-alert">Операция на хосте не подтверждена. Обратитесь в поддержку и укажите ID сети <?= (int)$network['id'] ?>. Панель сохранила запись для проверки.</p><?php endif; ?>
+<h3>Подключённые ресурсы</h3>
+<?php if (!$connected): ?><p class="pn-muted">Пока нет подключений.</p><?php endif; ?>
+<?php foreach ($connected as $m): ?><div class="pn-member"><div><strong><?= pnEscape($m['hostname']??'Ресурс удалён из панели') ?></strong><small><?= pnEscape($m['slot']) ?> · <?= pnEscape($m['mac']) ?><?= $m['state']==='ready'?'':' · требуется проверка подключения' ?></small></div><?php if ($m['hostname']!==null && $isReady): ?><form method="post"><?php pnFields('detach',(int)$network['id']); ?><input type="hidden" name="vm_id" value="<?= (int)$m['vm_record_id'] ?>"><button class="pn-button pn-secondary" <?= $m['status']!=='stopped'?'disabled title="Сначала выключите ВМ"':'' ?>>Отключить</button></form><?php endif; ?></div><?php endforeach; ?>
+<?php if ($isReady): ?>
+<form method="post" class="pn-attach"><?php pnFields('attach',(int)$network['id']); ?><label for="pn-vm-<?= (int)$network['id'] ?>">Подключить существующую ВМ</label><div class="pn-inline"><select id="pn-vm-<?= (int)$network['id'] ?>" name="vm_id" required><option value="">Выберите выключенную ВМ</option><?php foreach ($vms as $vm): if ((int)$vm['node_id']!==(int)$network['node_id'] || in_array($vm['id'],$memberIds)) continue; ?><option value="<?= (int)$vm['id'] ?>" <?= $vm['status']!=='stopped'?'disabled':'' ?>><?= pnEscape($vm['hostname'].' · '.strtoupper($vm['vm_type']).($vm['status']==='stopped'?'':' · сначала выключите')) ?></option><?php endforeach; ?></select><button class="pn-button">Подключить</button></div></form>
+<footer class="pn-actions"><a class="pn-button pn-secondary" href="/templates/order_vm.php?private_network_id=<?= (int)$network['id'] ?>">Создать ресурс в сети</a><form method="post" data-confirm="Удалить пустую изолированную сеть? Действие необратимо."><?php pnFields('delete',(int)$network['id']); ?><button class="pn-button pn-danger">Удалить сеть</button></form></footer>
+<?php endif; ?></article>
+<?php endforeach; ?></section>
+<aside><section class="pn-card"><h2>Создать сеть</h2><p class="pn-muted">Выберите хост. Подключать можно только свои ресурсы на этом хосте.</p><form method="post" class="pn-create"><?php pnFields('create'); ?><label for="pn-name">Название</label><input id="pn-name" name="name" maxlength="60" placeholder="Например, База данных" required><label for="pn-node">Нода</label><select id="pn-node" name="node_id" required><option value="">Выберите хост</option><?php foreach ($nodes as $node): ?><option value="<?= (int)$node['id'] ?>"><?= pnEscape($node['zone'].' · '.$node['node_name']) ?></option><?php endforeach; ?></select><label for="pn-subnet">Подсеть для ручной настройки</label><input id="pn-subnet" name="subnet" value="10.42.0.0/24" required><small>Например, 10.42.0.10/24 и 10.42.0.11/24 внутри ВМ. Шлюз не указывайте. Выберите подсеть, не совпадающую с основной сетью ВМ.</small><button class="pn-button" <?= count($networks)>=10?'disabled':'' ?>>Создать изолированную сеть</button></form></section><section class="pn-card pn-guide"><h3>Как подключиться</h3><ol><li>Создайте сеть на нужной ноде.</li><li>Выключите ВМ и добавьте её в сеть.</li><li>Запустите ВМ и настройте новый адаптер в ОС.</li><li>Проверьте связь с другой ВМ этой сети.</li></ol><p>Для новой ВМ выберите сеть в форме заказа — планировщик закрепит её за нужной нодой. Подключения к сетям не переносятся между хостами.</p></section></aside></div>
+<?php endif; ?>
+</main><?php if ($workspaceLite): ?></div><?php endif; ?>
+<script src="/js/private-networks.js?v=1" defer></script></body></html>

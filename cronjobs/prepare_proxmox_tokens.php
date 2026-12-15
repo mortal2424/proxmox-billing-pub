@@ -26,7 +26,8 @@ try{
   }
   $api=new ProxmoxApiClient($candidate);
   if(!$api->usesToken()||($candidate['username']??'')!==HOMEVLAD_SERVICE_USER.'!homevlad-node-'.(int)$node['id'].'-v1')throw new RuntimeException('Неожиданная учётная запись кандидата');
-  $policy=verifyHomevladTokenPermissions(fn($method,$path,$params)=>$api->request($method,$path,$params));
+  $networkNodes=preg_split('/[\s,]+/',trim(getenv('HOMEVLAD_PRIVATE_NETWORK_NODES')?:''),-1,PREG_SPLIT_NO_EMPTY);
+  $policy=verifyHomevladTokenPermissions(fn($method,$path,$params)=>$api->request($method,$path,$params),$networkNodes);
   $api->request('GET','/nodes/'.rawurlencode($node['node_name']).'/status');
   $api->request('GET','/nodes/'.rawurlencode($node['node_name']).'/qemu');
   $api->request('GET','/nodes/'.rawurlencode($node['node_name']).'/lxc');
