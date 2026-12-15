@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.37",
+      "display_version": "3.0.0-Pre-release1.37",
+      "commit": "ba6c6c195463e5e1d13f7540aa8abcdbc1b51d38",
+      "sha256": "fb6741de82876fe09f25885b4a57f21232f17c985339d892f14af1b94898b67b",
+      "summary": "Ноды с ресурсами клиента, внешние адаптеры, межзонные VLAN и технические тикеты."
+    },
+    {
       "version": "3.0.0-rc1.31",
       "display_version": "3.0.0-Pre-release1.31",
       "commit": "567de6285ddb827d6e79a4a6d201ac07495493cb",
