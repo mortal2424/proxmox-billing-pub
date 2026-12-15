@@ -78,7 +78,7 @@ function performGuestOrder(int $user_id, array $input): array
             if ($privateNetworkId>0) {
                 $privateNetwork=privateNetworkOwned($pdo,$privateNetworkId,$user_id);
                 $privateNode=privateNetworkNode($pdo,(int)$privateNetwork['node_id'],$user_id);
-                if ($privateNetwork['state']!=='ready' || (int)$privateNode['cluster_id']!==$zoneId) throw new DomainException('Выберите готовую изолированную сеть в выбранной зоне');
+                if ($privateNetwork['state']!=='ready' || (!empty($privateNetwork['transport_port']) && ($privateNetwork['vpn_state']??null)!=='active') || (int)$privateNode['cluster_id']!==$zoneId) throw new DomainException('Выберите готовую изолированную сеть в выбранной зоне');
                 if ($privatePrimary) {
                     if (!privateNetworkIsPrimaryReady($privateNetwork)) throw new DomainException('Для основной сети включите NAT и DHCP/DNS');
                     privateNetworkServiceRpc($privateNode,$privateNetwork,'status');

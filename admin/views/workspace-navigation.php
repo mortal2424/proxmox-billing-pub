@@ -15,7 +15,7 @@ $currentNavPath = match (basename($currentNavPath)) {
 };
 $navigation = [
     'Обзор' => [['Дашборд','/admin/','fa-gauge-high'],['Мониторинг','/admin/monitoring.php','fa-chart-line']],
-    'Инфраструктура' => [['Управление ВМ','/admin/proxmox.php','fa-server'],['Ноды и зоны','/admin/nodes.php','fa-layer-group'],['Образы ОС','/admin/image.php','fa-compact-disc'],['Административные ВМ','/admin/vms.php','fa-box']],
+    'Инфраструктура' => [['Управление ВМ','/admin/proxmox.php','fa-server'],['Ноды и зоны','/admin/nodes.php','fa-layer-group'],['Межзонные VLAN','/admin/l3vpn.php','fa-network-wired'],['Образы ОС','/admin/image.php','fa-compact-disc'],['Административные ВМ','/admin/vms.php','fa-box']],
     'Клиенты' => [['Пользователи','/admin/users.php','fa-users'],['Квоты','/admin/quotas.php','fa-sliders']],
     'Биллинг' => [['Платежи','/admin/payments.php','fa-wallet']],
     'Поддержка' => [['Тикеты','/admin/ticket.php','fa-ticket'],['Документация','/docs/docs.php','fa-book'],['Категории документации','/admin/docs_categories.php','fa-folder']],

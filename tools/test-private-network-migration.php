@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../includes/private_networks.php';
+require __DIR__.'/../includes/l3vpn.php';
 $dsn=getenv('HOMEVLAD_TEST_MYSQL_DSN');
 if (!$dsn || str_contains($dsn,'dbname=')) { fwrite(STDERR,"Set isolated HOMEVLAD_TEST_MYSQL_DSN without dbname\n"); exit(2); }
 $p=new PDO($dsn,getenv('HOMEVLAD_TEST_MYSQL_USER'),getenv('HOMEVLAD_TEST_MYSQL_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
@@ -16,5 +16,15 @@ try {
     if ((int)$p->query('SELECT COUNT(*) FROM private_networks')->fetchColumn()!==1 || $p->query('SELECT state FROM private_network_members')->fetchColumn()!=='ready') throw new RuntimeException('Migration not idempotent');
     $blocked=false; try { $p->exec("INSERT INTO private_network_members VALUES(1,11,'net1','02:AA:BB:CC:DD:EE','ready')"); } catch (PDOException $e) { $blocked=true; }
     if (!$blocked) throw new RuntimeException('Duplicate MAC allowed');
+    $p->exec('DROP TABLE l3vpn_history, l3vpn_nodes, l3vpn_networks');
+    $p->exec('ALTER TABLE private_networks DROP COLUMN transport_port');
+    if (l3vpnReady($p)) throw new RuntimeException('Legacy schema reported ready');
+    l3vpnMigrate($p);
+    l3vpnMigrate($p);
+    if (!l3vpnReady($p) || (int)$p->query('SELECT COUNT(*) FROM private_networks WHERE transport_port IS NULL')->fetchColumn()!==1 ||
+        $p->query('SELECT state FROM private_network_members')->fetchColumn()!=='ready') {
+        throw new RuntimeException('L3VPN migration did not retain existing data');
+    }
+    echo "PASS MariaDB legacy L3VPN migration and second run\n";
     echo "PASS MariaDB schema, Unicode, retained state, idempotence and unique MAC reservations\n";
 } finally { $p->exec("DROP DATABASE `$schema`"); }

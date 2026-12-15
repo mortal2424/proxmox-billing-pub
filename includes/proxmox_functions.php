@@ -190,7 +190,7 @@ class ProxmoxAPI {
         $id=(int)($params['private_network_id']??0);
         if ($id<1) return;
         $network=privateNetworkOwned($this->pdo,$id,(int)$params['user_id']);
-        if ($network['state']!=='ready' || (int)$network['node_id']!==(int)$this->nodeId) throw new DomainException('Изолированная сеть недоступна на выбранной ноде');
+        if ($network['state']!=='ready' || (!empty($network['transport_port']) && ($network['vpn_state']??null)!=='active') || (int)$network['node_id']!==(int)$this->nodeId) throw new DomainException('Изолированная сеть недоступна на выбранной ноде');
         $base='/nodes/'.rawurlencode($this->nodeName);
         $interfaces=privateNetworkInterfaces($this->apiClient,$base);
         privateNetworkBridgeSafe($interfaces[$network['bridge']]??[],$network);

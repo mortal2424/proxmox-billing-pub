@@ -55,7 +55,9 @@ function configurePrivateNetworkServices(PDO $pdo, int $userId, int $id, bool $n
 {
     $network=privateNetworkOwned($pdo,$id,$userId);
     withGuestOperationLocks(['user:'.$userId,'private-network-node:'.$network['node_id']],function()use($pdo,$userId,$id,$nat,$dhcp){
-        $network=privateNetworkOwned($pdo,$id,$userId);$node=privateNetworkNode($pdo,(int)$network['node_id'],$userId);
+        $network=privateNetworkOwned($pdo,$id,$userId);
+        if (!empty($network['transport_port'])) throw new DomainException('Для межзонной сети маршрутизацию и DHCP настраивает администратор');
+        $node=privateNetworkNode($pdo,(int)$network['node_id'],$userId);
         if($network['state']!=='ready')throw new DomainException('Сеть требует проверки');
         $api=new ProxmoxApiClient($node);$base='/nodes/'.rawurlencode($node['node_name']);
         privateNetworkBridgeSafe(privateNetworkInterfaces($api,$base)[$network['bridge']]??[],$network);
