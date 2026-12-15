@@ -2,7 +2,7 @@
 require __DIR__.'/../includes/zone_placement.php';
 final class CapacityFixtureApi extends ProxmoxAPI {
     public function __construct(private array $fixture, public array &$calls){}
-    public function request($method,$path,array $parameters=[]){$this->calls[]=$path;if(str_ends_with($path,'/status'))return $this->fixture['status'];if(str_ends_with($path,'/qemu'))return [['vmid'=>100,'status'=>'stopped']];if(str_ends_with($path,'/lxc'))return [];if(str_ends_with($path,'/config'))return $this->fixture['config'];if(str_ends_with($path,'/network'))return [['iface'=>'vmbr0','type'=>'bridge','active'=>1]];if(str_ends_with($path,'/storage'))return [['storage'=>'local-lvm','active'=>1,'enabled'=>1,'content'=>'images,rootdir','avail'=>100*1073741824,'total'=>200*1073741824]];throw new RuntimeException('Unexpected fixture request');}
+    public function request($method,$path,array $parameters=[]){$this->calls[]=$path;if(str_ends_with($path,'/status'))return $this->fixture['status'];if(str_ends_with($path,'/qemu'))return [['vmid'=>100,'status'=>'stopped']];if(str_ends_with($path,'/lxc'))return [];if(str_ends_with($path,'/config'))return $this->fixture['config'];if(str_ends_with($path,'/network'))return [['iface'=>'vmbr0','type'=>'bridge','active'=>1],['iface'=>'vmbr123456789','type'=>'bridge','active'=>1]];if(str_ends_with($path,'/storage'))return [['storage'=>'local-lvm','active'=>1,'enabled'=>1,'content'=>'images,rootdir','avail'=>100*1073741824,'total'=>200*1073741824]];throw new RuntimeException('Unexpected fixture request');}
 }
 $db=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $db->exec('CREATE TABLE proxmox_clusters(id INT,is_active INT,maintenance_mode INT,max_vms_per_node INT,load_balancing_threshold INT)');
@@ -21,6 +21,8 @@ $denied=false;
 try { choosePlacement($db,1,'qemu','net','disk','',2,2048,20,false,'',$factory,1); }
 catch (RuntimeException $e) { $denied=true; }
 if(!$denied)throw new RuntimeException('Private network placement escaped its full host');
+$primary=choosePlacement($db,1,'qemu','private:42','disk','',2,2048,20,false,'',$factory,3,'vmbr123456789');
+if ((int)$primary['node']['id']!==3 || $primary['network']!=='vmbr123456789')throw new RuntimeException('Private primary network needs an external network pool or wrong host selected');
 $db->exec('UPDATE proxmox_nodes SET enforce_resource_capacity=0 WHERE id=1');
 $calls=[];$pick=choosePlacement($db,1,'lxc','net','disk','',2,2048,20,false,'',$factory);
 if($pick['node']['id']!==1)throw new RuntimeException('Disabled policy changed placement');

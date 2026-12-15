@@ -197,6 +197,14 @@ class ProxmoxAPI {
         $path=$base.'/'.$type.'/'.$vmid.'/config';
         $config=$this->apiClient->request('GET',$path);
         if (empty($config['digest'])) throw new RuntimeException('Не получена версия конфигурации ВМ');
+        if (!empty($params['private_network_primary'])) {
+            if (!privateNetworkIsPrimaryReady($network)) throw new DomainException('NAT и DHCP/DNS основной сети недоступны');
+            if (!preg_match('/(?:^|,)(?:virtio|hwaddr)=([A-Fa-f0-9:]{17})(?:,|$)/',(string)($config['net0']??''),$match)) throw new RuntimeException('Не получен MAC основного адаптера');
+            $mac=strtoupper($match[1]);
+            if (!preg_match('/(?:^|,)bridge='.preg_quote($network['bridge'],'/').'(?:,|$)/',$config['net0'])) throw new DomainException('Основной адаптер не подключён к выбранной сети');
+            $this->pdo->prepare('INSERT INTO private_network_members (network_id,vm_record_id,slot,mac,state) VALUES (?,?,?,?,?)')->execute([$id,$guestId,'net0',$mac,'ready']);
+            return;
+        }
         $mac='02:'.implode(':',str_split(strtoupper(bin2hex(random_bytes(5))),2));
         $nic=privateNetworkNic($config,$type,$network['bridge'],$mac);
         $this->apiClient->requestAndWait('PUT',$path,[$nic['slot']=>$nic['value'],'digest'=>$config['digest']]);
@@ -303,6 +311,10 @@ class ProxmoxAPI {
                 'cipassword' => $params['password'],
                 'serial0' => 'socket',
             ];
+            if (!empty($params['private_network_dns'])) {
+                if (!filter_var($params['private_network_dns'],FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)) throw new InvalidArgumentException('Некорректный DNS приватной сети');
+                $cloudConfig['nameserver']=$params['private_network_dns'];
+            }
             if ($firmware === 'ovmf') {
                 $cloudConfig['efidisk0'] = "$storage:0,efitype=4m,pre-enrolled-keys=0";
             }
@@ -643,8 +655,9 @@ private function createLicensedLXC($params) {
         $this->execSSHCommand($netCmd);
 
         // Настройка DNS серверов (Яндекс DNS)
-        $dnsServers = "77.88.8.88 77.88.8.2";
-        $dnsCmd = "pct set {$vmid} --nameserver '{$dnsServers}'";
+        $dnsServers = $params['private_network_dns']??"77.88.8.88 77.88.8.2";
+        if (isset($params['private_network_dns']) && !filter_var($dnsServers,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)) throw new InvalidArgumentException('Некорректный DNS приватной сети');
+        $dnsCmd = "pct set {$vmid} --nameserver ".escapeshellarg($dnsServers);
         error_log("[LXC Creation] Setting DNS: {$dnsCmd}");
         $this->execSSHCommand($dnsCmd);
 

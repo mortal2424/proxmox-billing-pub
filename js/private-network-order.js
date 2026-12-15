@@ -3,6 +3,9 @@
     const network = document.getElementById('private-network-select');
     if (!zone || !network) return;
     const refresh = () => {
+        const primary=document.getElementById('network-select');
+        network.disabled=Boolean(primary?.value.startsWith('private:'));
+        if(network.disabled)network.value='0';
         for (const option of network.options) {
             if (!option.dataset.zone) continue;
             option.disabled = option.dataset.zone !== zone.value;
@@ -11,5 +14,6 @@
         }
     };
     zone.addEventListener('change', refresh);
+    document.getElementById('network-select')?.addEventListener('change',refresh);
     refresh();
 })();

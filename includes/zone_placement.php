@@ -42,8 +42,9 @@ function appliedPlacementSdn(ProxmoxAPI $api, array $interfaces, bool $strict = 
 }
 
 function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool, string $storagePool,
-    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = '', ?callable $clientFactory = null, ?int $requiredNodeId = null): array
+    string $media, int $cpu, int $ram, int $disk, bool $windows = false, string $cloudImage = '', ?callable $clientFactory = null, ?int $requiredNodeId = null, ?string $privateBridge = null): array
 {
+    if ($privateBridge!==null && ($requiredNodeId===null || !preg_match('/^vmbr[0-9]{9}$/D',$privateBridge))) throw new InvalidArgumentException('Некорректная приватная сеть размещения');
     if (!in_array($type, ['qemu', 'lxc'], true) || min($cpu,$ram,$disk) < 1 || $storagePool === '' || $networkPool === '') {
         throw new InvalidArgumentException('Выберите пул сети и пул хранилищ');
     }
@@ -57,7 +58,7 @@ function choosePlacement(PDO $pdo, int $zone, string $type, string $networkPool,
         $available = $pools[$node['id']] ?? [];
         $storagePoolMembers = $available['storage'][$storagePool] ?? [];
         if (!$storagePoolMembers) continue;
-        $bridges = $available['network'][$networkPool] ?? [];
+        $bridges = $privateBridge===null?($available['network'][$networkPool] ?? []):[$privateBridge];
         if (!$bridges) continue;
         try {
             $api = $clientFactory !== null ? $clientFactory($node,$pdo) : placementClient($node, $pdo);

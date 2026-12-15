@@ -52,6 +52,13 @@ try {
             error_log('Zone options unavailable for node ' . (int)$node['id']);
         }
     }
+    if (privateNetworksReady($pdo) && privateNetworkServicesSchema($pdo)['ready']) {
+        $private=$pdo->prepare("SELECT p.id,p.name,p.node_id,p.subnet FROM private_networks p JOIN proxmox_nodes n ON n.id=p.node_id WHERE p.user_id=? AND n.cluster_id=? AND p.state='ready' AND p.nat_enabled=1 AND p.dhcp_enabled=1 AND p.services_state='ready'");
+        $private->execute([$userId,$zone]);$eligible=array_column($nodes,'id');
+        foreach ($private->fetchAll(PDO::FETCH_ASSOC) as $network) if (in_array($network['node_id'],$eligible)) {
+            $id='private:'.$network['id'];$result['network'][$id]=['id'=>$id,'label'=>$network['name'].' · NAT + DHCP/DNS · '.$network['subnet']];
+        }
+    }
     if ($type === 'lxc') {
         $labels = array_count_values(array_column($result['media'], 'label'));
         foreach ($result['media'] as &$entry) {

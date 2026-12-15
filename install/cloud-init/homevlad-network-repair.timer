@@ -1,0 +1,10 @@
+[Unit]
+Description=Check HomeVlad gateway bridge attachments
+
+[Timer]
+OnBootSec=30
+OnUnitActiveSec=30
+Unit=homevlad-network-repair.service
+
+[Install]
+WantedBy=timers.target

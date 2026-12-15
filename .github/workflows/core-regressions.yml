@@ -46,6 +46,8 @@ jobs:
           php tools/test-storage-placement.php
           php tools/test-node-resource-capacity.php
           php tools/test-private-networks.php
+          php tools/test-private-network-services.php
+          python3 tools/test-network-services.py
           php tools/test-node-setup.php
           php tools/test-node-capacity-placement.php
           php tools/test-node-hardware.php

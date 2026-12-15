@@ -70,11 +70,19 @@ function performGuestOrder(int $user_id, array $input): array
             $installMethod = $input['install_method'] ?? 'iso';
             $zoneId = (int)($input['zone_id'] ?? 0);
             $privateNetworkId=(int)($input['private_network_id']??0);
+            $privatePrimary=false;
+            if (preg_match('/^private:([1-9][0-9]*)$/D',(string)($input['network_pool']??''),$selectedPrivate)) {
+                $privateNetworkId=(int)$selectedPrivate[1];$privatePrimary=true;
+            }
             $privateNetwork=null;
             if ($privateNetworkId>0) {
                 $privateNetwork=privateNetworkOwned($pdo,$privateNetworkId,$user_id);
                 $privateNode=privateNetworkNode($pdo,(int)$privateNetwork['node_id'],$user_id);
                 if ($privateNetwork['state']!=='ready' || (int)$privateNode['cluster_id']!==$zoneId) throw new DomainException('Выберите готовую изолированную сеть в выбранной зоне');
+                if ($privatePrimary) {
+                    if (!privateNetworkIsPrimaryReady($privateNetwork)) throw new DomainException('Для основной сети включите NAT и DHCP/DNS');
+                    privateNetworkServiceRpc($privateNode,$privateNetwork,'status');
+                }
             }
             $hostname = trim($input['hostname'] ?? '');
             $password = $input['password'] ?? '';
@@ -241,7 +249,7 @@ function performGuestOrder(int $user_id, array $input): array
             $media = $vmType === 'qemu' ? ($fromCloud ? '' : (string)($input['iso'] ?? '')) : (string)$template;
             [$creationResult, $node] = withGuestOperationLocks(['placement-zone:' . $zoneId], function () use (
                 $pdo, $zoneId, $vmType, $networkPool, $storagePool, $media, $total_cpu, $total_ram, $total_disk,
-                $osType, $hostname, $password, $generatedPassword, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware, $input, $privateNetwork
+                $osType, $hostname, $password, $generatedPassword, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware, $input, $privateNetwork, $privatePrimary
             ) {
                 if (!zoneAllowsUser($pdo, $zoneId, $user_id)) {
                     throw new Exception('Зона доступности недоступна');
@@ -252,13 +260,15 @@ function performGuestOrder(int $user_id, array $input): array
                 ]);
                 if ($reason !== null) throw new DomainException($reason);
                 $placement = choosePlacement($pdo, $zoneId, $vmType, $networkPool, $storagePool,
-                    $media, (int)$total_cpu, (int)$total_ram, (int)$total_disk, $osType === 'windows', $cloudKey, null, $privateNetwork===null?null:(int)$privateNetwork['node_id']);
+                    $media, (int)$total_cpu, (int)$total_ram, (int)$total_disk, $osType === 'windows', $cloudKey, null, $privateNetwork===null?null:(int)$privateNetwork['node_id'], $privatePrimary?$privateNetwork['bridge']:null);
                 $node = $placement['node'];
                 $proxmoxApi = placementClient($node, $pdo);
                 $network = $placement['network'];
                 $storage = $placement['storage'];
                 $vmParams = [
                     'private_network_id' => $privateNetwork===null?0:(int)$privateNetwork['id'],
+                    'private_network_primary' => $privatePrimary,
+                    'private_network_dns' => $privatePrimary?substr($privateNetwork['subnet'],0,strrpos($privateNetwork['subnet'],'.')).'.1':null,
                     'order_request' => $input['order_request'] ?? null,
                     'vm_type' => $vmType,
                     'hostname' => $hostname,

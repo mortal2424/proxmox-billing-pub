@@ -732,8 +732,9 @@ try {
             background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.5), transparent);
         }
     </style>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/vm-settings-workspace.css?v=1"><script src="/js/vm-settings-layout.js?v=1" defer></script><?php endif; ?>
 </head>
-<body<?= $workspaceLite ? ' class="workspace"' : '' ?>>
+<body<?= $workspaceLite ? ' class="workspace vm-settings-page"' : '' ?>>
     <?php if ($workspaceLite): ?>
         <?php require __DIR__ . '/headers/workspace_nav.php'; ?>
     <?php else: ?>
@@ -757,10 +758,11 @@ try {
             <div class="page-header">
                 <div class="workspace-title">
                     <h1 class="page-title">
-                    <i class="fas fa-cog"></i> Настройки <?= $vm['vm_type'] === 'qemu' ? 'Виртуальной машины' : 'Контейнера' ?> #<?= $vm['vm_id'] ?>
+                    <i class="fas fa-cog"></i> <?= $workspaceLite?htmlspecialchars($vm['hostname'],ENT_QUOTES):('Настройки '.($vm['vm_type']==='qemu'?'Виртуальной машины':'Контейнера').' #'.(int)$vm['vm_id']) ?>
                     <small><?= htmlspecialchars($vm['name'] ?? '') ?></small>
                 </h1>
                     <p>Образ: <strong style="overflow-wrap: anywhere"><?= htmlspecialchars(guestInstallImageLabel($vm), ENT_QUOTES, 'UTF-8') ?></strong></p>
+                    <?php if ($workspaceLite): ?><p class="vm-settings-summary">#<?= (int)$vm['vm_id'] ?> · <?= (int)$vm['cpu'] ?> vCPU · <?= round($vm['ram']/1024,2) ?> ГиБ RAM · <?= (int)$vm['disk'] ?> ГиБ SSD · <?= htmlspecialchars($vm['node_name']) ?></p><?php endif; ?>
                     <p>IP <strong id="guest-ip"><?= htmlspecialchars($vm['ip_address'] ?: 'Пока не определён') ?></strong>
                         <small id="guest-ip-source"><?= $vm['ip_address'] ? 'Последний известный' : '' ?></small>
                     </p>
@@ -784,6 +786,7 @@ try {
                 </div>
             <?php endif; ?>
 
+            <?php if ($workspaceLite): ?><div class="vm-settings-toolbar"><a href="/templates/my_vms.php">← Мои ресурсы</a><label for="vm-settings-layout">Вид настроек <select id="vm-settings-layout"><option value="tabs">Вкладки</option><option value="sections">Разделы слева</option><option value="form">Единая форма</option></select></label></div><div class="vm-settings-shell"><nav class="vm-settings-navigation" aria-label="Разделы настроек ВМ"></nav><?php endif; ?>
             <div class="settings-grid">
                 <section class="settings-card" id="guest-password">
                     <div class="card-header"><h5><i class="fas fa-key"></i> Доступ к гостю</h5></div>
@@ -820,7 +823,7 @@ try {
                 </section>
 
                 <!-- Блок изменения ресурсов -->
-                <div class="settings-card">
+                <div class="settings-card" id="resources-section">
                     <div class="card-header">
                         <h5><i class="fas fa-sliders-h"></i> Изменение ресурсов</h5>
                     </div>
@@ -896,9 +899,9 @@ try {
 
                 <!-- Блок удаления VM -->
                 <?php if (!empty($vm['admin_managed'])): ?>
-                <div class="settings-card"><div class="card-header"><h5><i class="fas fa-shield-halved"></i> Административная ВМ</h5></div><div class="card-body"><p>ВМ добавлена из административного списка. Удаление из личного кабинета запрещено. Списания за неё не начисляются.</p></div></div>
+                <div class="settings-card" id="guest-safety"><div class="card-header"><h5><i class="fas fa-shield-halved"></i> Административная ВМ</h5></div><div class="card-body"><p>ВМ добавлена из административного списка. Удаление из личного кабинета запрещено. Списания за неё не начисляются.</p></div></div>
                 <?php else: ?>
-                <div class="settings-card danger">
+                <div class="settings-card danger" id="guest-safety">
                     <div class="card-header">
                         <h5><i class="fas fa-trash-alt"></i> Удаление <?= $vm['vm_type'] === 'qemu' ? 'Виртуальной машины' : 'Контейнера' ?></h5>
                     </div>
@@ -917,6 +920,7 @@ try {
                 </div>
                 <?php endif; ?>
             </div>
+            <?php if ($workspaceLite): ?></div><?php endif; ?>
         </div>
     </div>
     <?php if ($workspaceLite): ?></div><?php endif; ?>

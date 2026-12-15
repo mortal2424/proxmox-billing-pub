@@ -1532,8 +1532,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                         </select>
                     </div></div>
                         <div><div class="form-group">
-                        <label class="form-label" for="network-select">Пул сети:</label>
-                        <select name="network_pool" class="form-control" required id="network-select">
+                        <label class="form-label" for="network-select">Основная сеть:</label>
+                        <select name="network_pool" class="form-control" required id="network-select" data-selected="<?= htmlspecialchars((string)($_POST['network_pool']??$_GET['network_pool']??''),ENT_QUOTES) ?>">
                             <option value="">Выберите пул</option>
                         </select>
                     </div></div>
@@ -1726,6 +1726,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                                 option.dataset.minimum = value.minimum_disk;
                             }
                             select.add(option);
+                        }
+                        if (key==='network' && select.dataset.selected) {
+                            select.value=select.dataset.selected;
+                            if(select.selectedIndex===-1)select.selectedIndex=0;
+                            select.dataset.selected='';
+                            select.dispatchEvent(new Event('change'));
                         }
                     }
                     if (fields.cloud) {

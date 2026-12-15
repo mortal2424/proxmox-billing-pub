@@ -2,6 +2,7 @@
 require_once __DIR__.'/ProxmoxApiClient.php';
 require_once __DIR__.'/guest_operation_lock.php';
 require_once __DIR__.'/zone_access.php';
+require_once __DIR__.'/private_network_services.php';
 
 function privateNetworksReady(PDO $pdo): bool
 {
@@ -122,6 +123,8 @@ function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, 
         try {
             $api->request('POST',$base.'/network',privateNetworkBridgeParameters($network));
             privateNetworkApply($api,$base,$network,false);
+            privateNetworkServiceRpc($node,$network,'configure',false,false);
+            $pdo=(new Database())->getConnection();
             $pdo->prepare("UPDATE private_networks SET state='ready' WHERE id=?")->execute([$id]);
         } catch (Throwable $e) {
             // Retain the reservation on uncertain outcomes. Never revert somebody else's pending changes.
@@ -176,6 +179,8 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
                     }
                 }
             }
+            privateNetworkServiceRpc($node,$network,'remove');
+            $pdo=(new Database())->getConnection();
             $pdo->prepare("UPDATE private_networks SET state='deleting' WHERE id=?")->execute([$networkId]);
             try {
                 $api->request('DELETE',$base.'/network/'.$network['bridge']);
@@ -207,6 +212,7 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
                 $pdo->prepare("UPDATE private_network_members SET state='ready' WHERE network_id=? AND vm_record_id=?")->execute([$network['id'],$vm['id']]);
             } else {
                 if (!$member) throw new DomainException('Подключение не найдено');
+                if ($member['slot']==='net0') throw new DomainException('Это основной интерфейс ВМ. Его нельзя отключить из раздела сетей');
                 if (isset($config[$member['slot']])) {
                     privateNetworkMemberSafe($config,$member['slot'],$network['bridge'],$member['mac']);
                     $api->requestAndWait('PUT',$guest.'/config',['delete'=>$member['slot'],'digest'=>$config['digest']]);

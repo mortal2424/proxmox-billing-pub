@@ -1,0 +1,11 @@
+[Unit]
+Description=Repair HomeVlad gateway bridge attachments
+After=network-online.target pve-cluster.service
+Before=pve-guests.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/homevlad-node-setup/network-services.py repair
+
+[Install]
+WantedBy=multi-user.target

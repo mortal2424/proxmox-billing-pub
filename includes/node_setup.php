@@ -38,7 +38,7 @@ function performNodeSetup(PDO $pdo, int $id): void
             $process=proc_open($command,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
             if (!is_resource($process)) throw new RuntimeException('Не удалось запустить подготовку');
             fclose($pipes[0]); stream_set_blocking($pipes[1],false); stream_set_blocking($pipes[2],false);
-            $output=''; $deadline=microtime(true)+150; $exit=-1;
+            $output=''; $deadline=microtime(true)+300; $exit=-1;
             try {
                 do {
                     $output.=stream_get_contents($pipes[1]); stream_get_contents($pipes[2]);
@@ -56,6 +56,7 @@ function performNodeSetup(PDO $pdo, int $id): void
             if ($exit!==0) throw new RuntimeException('Подготовка не выполнена. Проверьте установку bootstrap-скрипта, SSH-доступ и доверенный ключ хоста');
             $result=json_decode(trim($output),true,16,JSON_THROW_ON_ERROR);
             if (($result['node']??'')!==$node['node_name'] || ($result['token']??'')!==$node['username'] || empty($result['ready'])) throw new RuntimeException('Нода не подтвердила настройку');
+            if(empty($result['network_services']))throw new RuntimeException('Обновите bootstrap-скрипты ноды до текущей версии панели и повторите настройку NAT/DHCP');
             $candidate=$node;
             if (isset($result['secret'])) {
                 if (!is_string($result['secret']) || !preg_match('/^[A-Za-z0-9_.~=-]{1,255}$/D',$result['secret'])) throw new RuntimeException('Некорректный результат подготовки API');

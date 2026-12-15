@@ -1,0 +1,15 @@
+[Unit]
+Description=HomeVlad private DHCP and DNS %i
+Requires=homevlad-network@%i.service
+After=homevlad-network@%i.service
+Before=pve-guests.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/homevlad-node-setup/network-services.py dns %i
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
