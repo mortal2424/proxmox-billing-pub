@@ -1,0 +1,116 @@
+{
+  "version": "3.0.0-Pre-release1.35",
+  "from": "3.0.0-Pre-release1.34",
+  "source_commit": "b2d19b03adda3bcb963c113f60c196bad3ac12ef",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.35\n\nNAT на Proxmox и DHCP/DNS dnsmasq для приватных сетей с независимыми переключателями. Изолированные шлюзы допускают одинаковые подсети разных сетей. Подготовка ноды устанавливает dnsmasq-base, iptables и systemd units без глобального DHCP-сервиса.\nПриватная сеть с NAT и DHCP/DNS доступна как основная сеть заказа ВМ. Проверяются владелец, нода и состояние сервисов; основной адаптер получает DHCP, второй адаптер не дублируется.\nНовая страница настроек ВМ: вкладки, разделы слева и единая форма. Вид выбирается пользователем и запоминается в браузере; переключение сохраняет введённые данные и существующие действия форм.\nДля обновления требуется migrate_private_network_services.php --apply и обновление bootstrap-скриптов на нодах с повторной подготовкой. См. docs/development/private-network-services.md.\n",
+  "files": {
+    "admin/setup_node.php": {
+      "before": "45532f1b20be0dcc5390a191bf57abc9d226959f0862788579c2a48e3f73bbb8",
+      "sha256": "102b0546b670461798668c26c7c1d2266d21f9d65117755dc4e467c8d7e42950"
+    },
+    "cronjobs/migrate_private_network_services.php": {
+      "before": null,
+      "sha256": "895b0bcf242932729eccc7e2537c1a0a02ef31df22ee461a51b3c23c48969e58"
+    },
+    "css/private-networks.css": {
+      "before": "ca9d215c05bd4e471c31f7f1972ced73286cc4b5d2ca0bf9df31739720b642db",
+      "sha256": "bf999f8422834a9e05fed75fc335577a61b1500026eb1ef9f71554aef2a68017"
+    },
+    "css/vm-settings-workspace.css": {
+      "before": null,
+      "sha256": "4464532483efb54f3c8ca8ff94a2cf7f156e65e45faf74bc72bdaab0c6af0336"
+    },
+    "includes/guest_order.php": {
+      "before": "c106b2c6fa2dca99a72d8f9c4316b0c5f90dc86dc5bf05c03f22d75499bb6063",
+      "sha256": "684ae968570364a292a054c37d61fc90e437723e7df77f8e157263639ff07c61"
+    },
+    "includes/node_setup.php": {
+      "before": "7785893ba3c00230e7aac12425a13bd50a232dc77195fe7e248550179d7abfe1",
+      "sha256": "90d87c6d04a7417c07db2d62e793bc13ec941aacdee01ecf94960cb21fac7c6b"
+    },
+    "includes/private_network_services.php": {
+      "before": null,
+      "sha256": "6e89ac5b208a1f44af7e4560aac39a8d5fa092ad6d413dff03c13e38df55fadf"
+    },
+    "includes/private_networks.php": {
+      "before": "3b088707633ef5095ffe3c35c57dee95a52313567ef1e04b664625709a36ae51",
+      "sha256": "21485144e51740db7aa211b157bf4a078e6ae16630a72dd72d5e965ff31fa43c"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "cfa75f4f69af6037f30c27115aa57eeedf8254124b44b662ee2d4801ca71312a",
+      "sha256": "264102d03a9e3f43ed04e711078d6a8bfa2e8e2e97c8dd5d1b5c2d8df8649e65"
+    },
+    "includes/version.php": {
+      "before": "a16e7b71a807a87335fb881b4e28ab02a69410d4bd0ffaa73e77d8363d8396f6",
+      "sha256": "4f126949aac6c4a8c81f68c6a7f537f68d366e8f2ca6e922953eb72ad5dc14fc"
+    },
+    "includes/zone_placement.php": {
+      "before": "e7e6f93dc08ab78f9373475e07c5c0c1448d73a50bf4b4842640af3c6adaddc6",
+      "sha256": "ee245cf7af82c9d105427ffd750d1639dded7cc9839d9cf6cfdf852eef1db63c"
+    },
+    "install/cloud-init/homevlad-dnsmasq@.service": {
+      "before": null,
+      "sha256": "b2cfc087ed74b8f72c03168772791b5d82f8b242f6cdaf2d4f6f6a9aeae3009f"
+    },
+    "install/cloud-init/homevlad-network-repair.service": {
+      "before": null,
+      "sha256": "4369202886d0fac5fa1605eee944564d0f031b030be00084f9ed3f68f8010899"
+    },
+    "install/cloud-init/homevlad-network-repair.timer": {
+      "before": null,
+      "sha256": "184069aa68c0add8ff2345e6bf0c17c7b244b68c9732f9d22080e2754ad772e3"
+    },
+    "install/cloud-init/homevlad-network@.service": {
+      "before": null,
+      "sha256": "09de69e1754c991022a7ff31510934ea771642987c00cdc5e12a97202248f740"
+    },
+    "install/cloud-init/install-network-services.sh": {
+      "before": null,
+      "sha256": "0ab8f123bccf508cf0a5351eb376766ba7be0c4ec6c02fe89234070e374cc526"
+    },
+    "install/cloud-init/install-node-setup-access.sh": {
+      "before": "07729633982525c5d426865126561a442540b654e65e5165d5dfdb009b2fcebb",
+      "sha256": "59b3aafc62fbb7dcf2726d534e80340b24acc582fda34dddc8a487cbffadf22d"
+    },
+    "install/cloud-init/network-services.py": {
+      "before": null,
+      "sha256": "8c6129ccd8b3a2e21552a0ffc66b67a84c9404efdcf81da5ca9c52c24ef5fc0c"
+    },
+    "install/cloud-init/node-setup-command.sh": {
+      "before": "a7ce67b2e71974f53489e9a5d6a91636c4676ff5ea06a9b10c3f4bc733dea83e",
+      "sha256": "df138510d6d85350f437f09c4c3c3e097f62af90ce3f3c9aeea7e1ca3e0d58af"
+    },
+    "install/cloud-init/prepare-existing-node.sh": {
+      "before": "a6d0939599e430983b2b4168cdf2d0e7e61c2258578930d0cb61532aef597520",
+      "sha256": "adfaec221b188889c8d47f6e1f4692d7e54422033df02e5db5e8aed45ae3dadc"
+    },
+    "install/private-networks.sql": {
+      "before": "f4b6872c13a86b537e107d112c4929973e9874e3b228e534385611c4cd745335",
+      "sha256": "8ffc4b2333c409ef9c9209b835c4e907064273900b3efaf813e41db812d7ed1c"
+    },
+    "js/private-network-order.js": {
+      "before": "f29a77a2e2f72fb7eb2eef480f3333af2d4820e1c942e139a50a64f134403912",
+      "sha256": "63ba6998ec659145ab05af414314c689528d86575501af0c4b83c5f65977ab0f"
+    },
+    "js/vm-settings-layout.js": {
+      "before": null,
+      "sha256": "5fdd9943b41f707848f1738f594891d54543af32747aad4b3a0c572109a91561"
+    },
+    "templates/get_zone_placement.php": {
+      "before": "4e358b887a26e95f3620d0065e7f4eeb014a9765a3c4aadf84431d46392ad699",
+      "sha256": "b505c6ff84d8504bf7881cdacee600a92088b3dac7100e8101137389d5ddc5c6"
+    },
+    "templates/my_networks.php": {
+      "before": "cd27eef7659481a4b85af454a3d04c140287d59fa867e6f4848e8806b6b31aee",
+      "sha256": "7b2cfdb1dc78c07da95a7649893667abfc239bfc599b8b5716ea56f80b487652"
+    },
+    "templates/order_vm.php": {
+      "before": "613eb6b9a512c690ed029056f762839acc8e86d030ddaeeeaacc47671aae231f",
+      "sha256": "d920a9550b690c755926ec164a87359d7df010c22b4efa18dff167877980b0c7"
+    },
+    "templates/vm_settings.php": {
+      "before": "25ca2fe6ad3f49ae06b9af17dcce5f0dbda5c8322644d3837f6a8a234b212761",
+      "sha256": "d04097389765073b866411e5f3d882b6b033aa8ec75450fdf62cfedacecb4401"
+    }
+  }
+}
