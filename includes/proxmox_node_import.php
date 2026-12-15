@@ -19,8 +19,8 @@ function registerUnpreparedNode(PDO $pdo, array $connection): int
                 $q=$pdo->prepare('SELECT id FROM proxmox_nodes WHERE cluster_id=? AND is_cluster_master=1'); $q->execute([$connection['cluster_id']]);
                 if ($q->fetchColumn()) throw new DomainException('В зоне уже есть главная нода');
             }
-            $q=$pdo->prepare("INSERT INTO proxmox_nodes(cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,available_for_users,enforce_resource_capacity,setup_state) VALUES(?,?,?,?,22,'',?,?,?,?,1,?,'pending')");
-            $q->execute([$connection['cluster_id'],$name,$host,$port,encryptNodePassword(''),$connection['is_active'],$connection['description'],$master,$connection['enforce_resource_capacity']]);
+            $q=$pdo->prepare("INSERT INTO proxmox_nodes(cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,available_for_users,enforce_resource_capacity,setup_state) VALUES(?,?,?,?,22,'',?,?,?,?,?,?,'pending')");
+            $q->execute([$connection['cluster_id'],$name,$host,$port,encryptNodePassword(''),$connection['is_active'],$connection['description'],$master,(int)($connection['available_for_users']??true),$connection['enforce_resource_capacity']]);
             $id=(int)$pdo->lastInsertId();
             $pdo->prepare('UPDATE proxmox_nodes SET username=? WHERE id=?')->execute(['homevlad-billing@pve!homevlad-node-'.$id.'-v1',$id]);
             $pdo->commit(); return $id;

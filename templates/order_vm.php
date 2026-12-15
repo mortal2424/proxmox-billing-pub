@@ -1547,8 +1547,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                             <?php endforeach; ?>
                         </select>
                         <small class="text-muted">Размещение только на ноде выбранной сети. При нехватке ресурсов другая нода не выбирается. IP дополнительного адаптера задайте внутри ОС; шлюз не нужен. <a href="/templates/my_networks.php">Мои сети</a></small>
-                        <label class="form-label">Имя хоста (hostname):</label>
-                        <input type="text" name="hostname" class="form-control"
+                        </div></div><div class="order-access" style="grid-column: 1 / -1; min-width: 0"><div class="form-group">
+                        <label class="form-label" for="order-hostname">Имя хоста (hostname):</label>
+                        <input type="text" name="hostname" id="order-hostname" class="form-control"
                                value="<?= htmlspecialchars($_POST['hostname'] ?? '') ?>" required
                                placeholder="myvm" pattern="[a-z0-9\-]+"
                                title="Только латинские буквы (a-z), цифры (0-9) и дефисы">

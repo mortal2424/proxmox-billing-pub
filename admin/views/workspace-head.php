@@ -11,7 +11,7 @@ $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
     <title><?= $h($workspaceTitle) ?> | <?= panelNameHtml() ?></title>
     <?php require_once __DIR__ . '/../../includes/favicon_head.php'; ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
+    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=3">
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
     <link rel="stylesheet" href="/css/shell-header.css?v=2">

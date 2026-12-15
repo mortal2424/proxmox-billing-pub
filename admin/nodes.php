@@ -38,7 +38,7 @@ $activeNodes = count(array_filter($nodes, function($node) {
 $inactiveNodes = $totalNodes - $activeNodes;
 
 $title = "Ноды и зоны доступности | HomeVlad Cloud";
-$adminHeadContent = '<link rel="stylesheet" href="/admin/css/node-hardware.css?v=2"><script src="/admin/js/node-hardware.js?v=2" defer></script>';
+$adminHeadContent = '<link rel="stylesheet" href="/admin/css/node-hardware.css?v=3"><script src="/admin/js/node-hardware.js?v=2" defer></script>';
 require 'admin_header.php';
 require_once __DIR__ . '/../includes/license_guard.php';
 $zoneBlock = homevladLicenseBlockReason($pdo, ['zones'=>1]);
@@ -940,12 +940,12 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                     </div>
                                 </td>
                                 <td class="node-hardware" data-node-hardware="<?= (int)$node['id'] ?>"><strong class="node-hardware-model" data-hardware-model>Модель CPU: —</strong><div class="node-hardware-details"><span><i class="fas fa-microchip" aria-hidden="true"></i><span data-hardware-cores>Ядер: — · потоков: —</span></span><span><i class="fas fa-memory" aria-hidden="true"></i><span data-hardware-memory>RAM: —</span></span></div><small class="node-hardware-state" role="status">Получаем конфигурацию…</small></td>
-                                <td class="node-capacity">
-                                    <span class="node-capacity-policy <?= !empty($node['enforce_resource_capacity']) ? 'enabled' : '' ?>" data-node-policy><i class="fas <?= !empty($node['enforce_resource_capacity']) ? 'fa-circle-check' : 'fa-circle-pause' ?>" aria-hidden="true"></i><span>Проверка: <?= !empty($node['enforce_resource_capacity']) ? 'включена' : 'выключена' ?></span></span>
+                                <td class="node-capacity"><details class="node-capacity-disclosure"><summary>
+                                    <span class="node-capacity-policy <?= !empty($node['enforce_resource_capacity']) ? 'enabled' : '' ?>" data-node-policy><i class="fas <?= !empty($node['enforce_resource_capacity']) ? 'fa-circle-check' : 'fa-circle-pause' ?>" aria-hidden="true"></i><span>Проверка: <?= !empty($node['enforce_resource_capacity']) ? 'включена' : 'выключена' ?></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="node-capacity-content">
                                     <div class="node-capacity-line" data-capacity-cpu><strong>CPU</strong><span data-capacity-cpu-allocated>Выделено: —</span><span data-capacity-cpu-available>Для новых ВМ: —</span></div>
                                     <div class="node-capacity-line" data-capacity-memory><strong>RAM</strong><span data-capacity-memory-allocated>Выделено: —</span><span data-capacity-memory-available>Для новых ВМ: —</span></div>
                                     <small class="node-capacity-note" data-capacity-note><?= !empty($node['enforce_resource_capacity']) ? 'Остаток без переподписки CPU и RAM.' : 'Остаток без переподписки справочный: проверка выключена.' ?></small>
-                                    <small class="node-capacity-state" data-capacity-state role="status">Получаем выделенные ресурсы…</small>
+                                    <small class="node-capacity-state" data-capacity-state role="status">Получаем выделенные ресурсы…</small></div></details>
                                 </td>
                                 <td><?= htmlspecialchars($node['hostname']) ?></td>
                                 <td><?= $node['api_port'] ?></td>

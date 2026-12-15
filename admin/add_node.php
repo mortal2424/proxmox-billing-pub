@@ -30,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
         $username = trim($_POST['api_token_id'] ?? '');
         $password = is_string($_POST['api_token_secret'] ?? null) ? $_POST['api_token_secret'] : '';
         $is_active = isset($_POST['is_active']) ? 1 : 0;
+        $available_for_users = isset($_POST['available_for_users']) ? 1 : 0;
         $description = trim($_POST['description'] ?? '');
         $is_cluster_master = isset($_POST['is_cluster_master']) ? 1 : 0;
         $enforce_resource_capacity = isset($_POST['enforce_resource_capacity']) ? 1 : 0;
@@ -40,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
         if (empty($hostname)) throw new Exception("Адрес сервера обязателен");
 
         $connection = compact('cluster_id', 'node_name', 'hostname', 'api_port', 'username', 'password',
-            'is_active', 'description', 'is_cluster_master', 'enforce_resource_capacity');
+            'is_active', 'description', 'is_cluster_master', 'enforce_resource_capacity', 'available_for_users');
         if ($username==='' && $password==='') {
             $id=registerUnpreparedNode($pdo,$connection);
             $_SESSION['success']='Нода зарегистрирована. Нажмите «Произвести настройку ноды»: API-токен будет создан автоматически через ограниченный SSH-доступ';
@@ -838,7 +839,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
                             <span class="checkmark"></span>
                             <span class="checkbox-label">Активная нода <span class="checkbox-hint">Нода будет использоваться для создания новых ВМ</span></span>
                         </label>
-                                                <label class="checkbox-container">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="available_for_users" id="availableForUsers" <?= $_SERVER['REQUEST_METHOD'] !== 'POST' || isset($_POST['available_for_users']) ? 'checked' : '' ?>>
+                            <span class="checkmark"></span>
+                            <span class="checkbox-label">Доступна пользователям <span class="checkbox-hint">Показывать ноду при создании изолированных сетей и разрешать размещение новых пользовательских ВМ после подготовки ноды. Применяется к новым найденным нодам.</span></span>
+                        </label>
+                        <label class="checkbox-container">
                             <input type="checkbox" name="enforce_resource_capacity" id="enforceResourceCapacity" <?= isset($_POST['enforce_resource_capacity']) ? 'checked' : '' ?> <?= !$capacitySchemaReady ? 'disabled' : '' ?>>
                             <span class="checkmark"></span>
                             <span class="checkbox-label">Не допускать переподписку CPU и RAM <span class="checkbox-hint">Перед размещением суммируются CPU и RAM всех ВМ и контейнеров, включая остановленные. Если нового ресурса не хватает хотя бы по одному лимиту, нода пропускается. Лимит CPU — число логических процессоров ноды (потоков). По умолчанию выключено. Применяется к новым нодам, найденным при добавлении.</span></span>

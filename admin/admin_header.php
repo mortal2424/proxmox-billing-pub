@@ -33,7 +33,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <link rel="stylesheet" href="/css/themes.css">
     <?= $adminHeadContent ?? '' ?>
     <link rel="stylesheet" href="/admin/css/customer-palette.css?v=1">
-    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
+    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=3">
     <link rel="stylesheet" href="/admin/css/admin-shared.css?v=2">
     <?php if ($recordListPage || $recordFormPage || $maintenancePage): ?>
         <link rel="stylesheet" href="/admin/css/admin-records.css?v=2">
