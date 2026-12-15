@@ -1,0 +1,68 @@
+{
+  "version": "3.0.0-Pre-release1.36",
+  "from": "3.0.0-Pre-release1.35",
+  "source_commit": "7e7233b74af3cad5aea792337e02a621be15de4d",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.36\n\nОбъединены возможности 1.35: NAT на Proxmox, DHCP/DNS через dnsmasq, выбор приватной основной сети и три вида настроек ВМ.\nВид настроек переключается тремя иконками; «Мои ресурсы» оформлена рядом с «Обновить».\nСетевые сервисы и подробные ресурсы нод сворачиваются по стрелке. Состояние сервисов и проверки переподписки видно в заголовке.\nИсправлены шапка админки и размещение полей имени хоста/пароля в заказе ВМ.\n«Доступна пользователям» добавлена в создание и редактирование ноды, включая регистрацию без API-токена.\nREADME содержит пошаговую настройку SSH bootstrap, нод, пулов, переподписки, NAT/DHCP/DNS, административных ВМ и диагностики.\nПри переходе с версии до 1.35 нужны миграции приватных сетей/подготовки/сервисов и обновление bootstrap каждой ноды. См. README и docs/development/private-network-services.md.\n",
+  "files": {
+    "admin/add_node.php": {
+      "before": "a14e284cf5ed4c864c14ee4d334fc956e8ea25671fcd5ba5b2306e32648e4e8a",
+      "sha256": "36e7a885cb692f8187a1c3c6bdc4915c4e032334ea91d7465e7b82616c29a954"
+    },
+    "admin/admin_header.php": {
+      "before": "774d77cdd7ab8246044799208597d0fbe1190a987d25a2f0067134222a4b9c1c",
+      "sha256": "6e812f9efa11b7baf664976808b4019bd761fc4c5673429093ad5c1faf310599"
+    },
+    "admin/css/admin-workspace.css": {
+      "before": "6983b7fd7f1a3805f9e3953b65af08df0ea42abf51ab663f2deff0dcb8f7d0e3",
+      "sha256": "c00427675e12d3faa43f2f1a73a5bd9af9c928b30d1e979a63a5789773e7323e"
+    },
+    "admin/css/node-hardware.css": {
+      "before": "eb028ea026b62bdf1142f6f2354601d3cd3f51407946d61c52659ee4ea226ebf",
+      "sha256": "0a1a382ebbabdaffca7d3227766672332f1722a87370d73823fd39f83b1a6085"
+    },
+    "admin/edit_node.php": {
+      "before": "a15436c9f12b3a882ca14ec6efc5ff71ccaca7775ba209cc72be11fbaf0fcaf2",
+      "sha256": "768c08c4c7b78c37389fbc4da1d7347dd8c4a8a19bf79ae6aed9c9a9dbeb7b1d"
+    },
+    "admin/nodes.php": {
+      "before": "f5ddb2229be438fea463e131cbe5625b324d523467cb9cc9887babe0481e5f1f",
+      "sha256": "a5e14fcdfdb3ffc422074bc00dbfd1d17ecf7885f63bbe85c8e8eaae2a3a2a35"
+    },
+    "admin/views/workspace-head.php": {
+      "before": "f0744c9bdd89121922f9ad805ded205e8db1bb28bec92fd5e440f37bfb60f743",
+      "sha256": "e7c509d618e8343247cff0f02bc32f6ddd1516dc27e584ee78c80be035a84898"
+    },
+    "css/private-networks.css": {
+      "before": "bf999f8422834a9e05fed75fc335577a61b1500026eb1ef9f71554aef2a68017",
+      "sha256": "44a088de36fd5e85176d961cded78dc7d03e8bbaaa6941ccd81c47ed3007f07c"
+    },
+    "css/vm-settings-workspace.css": {
+      "before": "4464532483efb54f3c8ca8ff94a2cf7f156e65e45faf74bc72bdaab0c6af0336",
+      "sha256": "7912c12c6f1ca4ec46417fb30481d5e0633d10e5fef48288a9398f2e40e6553e"
+    },
+    "includes/proxmox_node_import.php": {
+      "before": "15fc04059d1532e42611a1b767228ce63044367fef3af0357e98aee91e1e6a5b",
+      "sha256": "313680b8fc9249a7a4cdefe7363a3065e995a9a1938e4dae4301a8a2e3617f3a"
+    },
+    "includes/version.php": {
+      "before": "4f126949aac6c4a8c81f68c6a7f537f68d366e8f2ca6e922953eb72ad5dc14fc",
+      "sha256": "6ac2d79ee542f3601f665475e0a269f7e05d075f3aade7c3b7c5858e2b6162f3"
+    },
+    "js/vm-settings-layout.js": {
+      "before": "5fdd9943b41f707848f1738f594891d54543af32747aad4b3a0c572109a91561",
+      "sha256": "d17f6b6a1fc93c88068f685aef0ccf9dfc8be2593cb474d6de700f2f8ef373aa"
+    },
+    "templates/my_networks.php": {
+      "before": "7b2cfdb1dc78c07da95a7649893667abfc239bfc599b8b5716ea56f80b487652",
+      "sha256": "bccc47c424f3e36143b8f5e2d6072d39e358ceddb30a9505b67f1949c309945d"
+    },
+    "templates/order_vm.php": {
+      "before": "d920a9550b690c755926ec164a87359d7df010c22b4efa18dff167877980b0c7",
+      "sha256": "efb2cb392a6b9268e1bcf0106307999c2b9776134e82e405c3c960371d8ea0b7"
+    },
+    "templates/vm_settings.php": {
+      "before": "d04097389765073b866411e5f3d882b6b033aa8ec75450fdf62cfedacecb4401",
+      "sha256": "7b0c7aee3400d2da55846599096bc05db43dba46afee0a73b7e48ababa3dfd3d"
+    }
+  }
+}
