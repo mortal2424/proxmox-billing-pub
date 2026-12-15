@@ -2,6 +2,13 @@
   "format": 1,
   "releases": [
     {
+      "version": "3.0.0-rc1.38",
+      "display_version": "3.0.0-Pre-release1.38",
+      "commit": "da8ac2bd7e0228bfa54918cb755279e6f04030e6",
+      "sha256": "ea674212a82f5f0c0e2947c110234ac919f279afb53f2c5bb3ab28a1968f7703",
+      "summary": "Внешние сетевые пулы с портами, схема подключений и видимая форма L3VPN."
+    },
+    {
       "version": "3.0.0-rc1.37",
       "display_version": "3.0.0-Pre-release1.37",
       "commit": "ba6c6c195463e5e1d13f7540aa8abcdbc1b51d38",
