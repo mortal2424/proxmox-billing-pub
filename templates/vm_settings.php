@@ -732,7 +732,7 @@ try {
             background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.5), transparent);
         }
     </style>
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/vm-settings-workspace.css?v=1"><script src="/js/vm-settings-layout.js?v=1" defer></script><?php endif; ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/vm-settings-workspace.css?v=2"><script src="/js/vm-settings-layout.js?v=2" defer></script><?php endif; ?>
 </head>
 <body<?= $workspaceLite ? ' class="workspace vm-settings-page"' : '' ?>>
     <?php if ($workspaceLite): ?>
@@ -768,6 +768,7 @@ try {
                     </p>
                 </div>
                 <div class="header-actions">
+                    <?php if ($workspaceLite): ?><a class="btn-refresh vm-resources-button" href="/templates/my_vms.php"><i class="fas fa-arrow-left" aria-hidden="true"></i> Мои ресурсы</a><?php endif; ?>
                     <button class="btn-refresh" onclick="window.location.reload()">
                         <i class="fas fa-sync-alt"></i> Обновить
                     </button>
@@ -786,7 +787,12 @@ try {
                 </div>
             <?php endif; ?>
 
-            <?php if ($workspaceLite): ?><div class="vm-settings-toolbar"><a href="/templates/my_vms.php">← Мои ресурсы</a><label for="vm-settings-layout">Вид настроек <select id="vm-settings-layout"><option value="tabs">Вкладки</option><option value="sections">Разделы слева</option><option value="form">Единая форма</option></select></label></div><div class="vm-settings-shell"><nav class="vm-settings-navigation" aria-label="Разделы настроек ВМ"></nav><?php endif; ?>
+            <?php if ($workspaceLite): ?>
+            <div class="vm-settings-toolbar"><div id="vm-settings-layout" class="vm-layout-switch" role="group" aria-label="Вид настроек">
+                <button type="button" data-layout="tabs" title="Горизонтальные вкладки" aria-label="Горизонтальные вкладки" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v5M15 4v5"/></svg></button>
+                <button type="button" data-layout="sections" title="Разделы слева" aria-label="Разделы слева" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M3 9h6M3 14h6"/></svg></button>
+                <button type="button" data-layout="form" title="Единая форма" aria-label="Единая форма" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h10"/></svg></button>
+            </div></div><div class="vm-settings-shell"><nav class="vm-settings-navigation" aria-label="Разделы настроек ВМ"></nav><?php endif; ?>
             <div class="settings-grid">
                 <section class="settings-card" id="guest-password">
                     <div class="card-header"><h5><i class="fas fa-key"></i> Доступ к гостю</h5></div>
