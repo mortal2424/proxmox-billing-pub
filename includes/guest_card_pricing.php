@@ -16,6 +16,7 @@ function annotateGuestCardPrices(PDO $pdo, array &$guests): void
     foreach ($guests as &$guest) {
         $guest['billing_period'] = 'hour';
         $guest['current_price'] = null;
+        if (!empty($guest['admin_managed'])) { $guest['current_price']=0.0; continue; }
         $prefix = $guest['vm_type'] === 'lxc' ? 'price_per_hour_lxc_' : 'price_per_hour_';
         if (in_array($guest['status'], ['stopped', 'suspended'], true)) {
             $guest['current_price'] = round((float)$guest['disk'] * $rates[$prefix . 'disk'] * 0.1, 6);

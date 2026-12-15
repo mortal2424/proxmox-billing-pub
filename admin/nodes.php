@@ -935,6 +935,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                 <td>
                                     <div style="display: flex; flex-direction: column;">
                                         <strong><?= htmlspecialchars($node['node_name']) ?></strong>
+                                        <small><?= ($node['setup_state']??'pending')==='ready'?'Настроена':'Требуется настройка' ?></small>
                                         <small style="color: var(--nodes-text-muted);">ID: <?= $node['id'] ?></small>
                                     </div>
                                 </td>
@@ -962,6 +963,7 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                 </td>
                                 <td>
                                     <div class="btn-group">
+                                        <a href="setup_node.php?id=<?= (int)$node['id'] ?>" class="btn-icon btn-edit" title="Произвести настройку ноды" aria-label="Произвести настройку ноды"><i class="fas fa-screwdriver-wrench"></i></a>
                                         <button onclick="showNodeInfo(<?= $node['id'] ?>)" class="btn-icon btn-info" title="Информация">
                                             <i class="fas fa-info-circle"></i>
                                         </button>

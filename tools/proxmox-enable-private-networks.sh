@@ -18,6 +18,6 @@ case "$role_state" in
 esac
 pvesh get "/nodes/$node/status" --output-format json >/dev/null
 pveum user token list homevlad-billing@pve --output-format json | python3 -c 'import json,sys; name=sys.argv[1].split("!",1)[1]; rows=[r for r in json.load(sys.stdin) if r["tokenid"]==name]; assert len(rows)==1 and rows[0].get("privsep",0), "Expected existing privilege-separated token"' "$token"
-pveum acl modify "/nodes/$node" --users homevlad-billing@pve --roles "$role" --propagate 0
-pveum acl modify "/nodes/$node" --tokens "$token" --roles "$role" --propagate 0
+pveum acl modify "/nodes/$node" --users homevlad-billing@pve --roles "$role,HomeVladAuditV1" --propagate 0
+pveum acl modify "/nodes/$node" --tokens "$token" --roles "$role,HomeVladAuditV1" --propagate 0
 echo "Enabled private bridge management only at /nodes/$node for $token"

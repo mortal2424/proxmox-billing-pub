@@ -88,10 +88,11 @@ function withNodeResourceCapacity(PDO $pdo, int $nodeId, string $nodeName, calla
 {
     if ($nodeId < 1) throw new InvalidArgumentException('Некорректная нода');
     return withGuestOperationLocks(['placement-node:'.$nodeId], static function() use ($pdo,$nodeId,$nodeName,$request,$cpu,$ramMiB,$operation) {
-        $find=$pdo->prepare('SELECT node_name,enforce_resource_capacity FROM proxmox_nodes WHERE id=?');
+        $find=$pdo->prepare('SELECT * FROM proxmox_nodes WHERE id=?');
         $find->execute([$nodeId]);
         $node=$find->fetch(PDO::FETCH_ASSOC);
         if (!$node) throw new RuntimeException('Нода больше недоступна');
+        if (isset($node['setup_state']) && $node['setup_state']!=='ready') throw new DomainException('Сначала произведите настройку выбранной ноды');
         if ($node['node_name'] !== $nodeName) throw new RuntimeException('Настройки ноды изменились. Повторите заказ');
         assertNodeResourceCapacity($node,$request,$cpu,$ramMiB);
         return $operation();

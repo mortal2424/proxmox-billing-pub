@@ -41,13 +41,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
 
         $connection = compact('cluster_id', 'node_name', 'hostname', 'api_port', 'username', 'password',
             'is_active', 'description', 'is_cluster_master', 'enforce_resource_capacity');
+        if ($username==='' && $password==='') {
+            $id=registerUnpreparedNode($pdo,$connection);
+            $_SESSION['success']='Нода зарегистрирована. Нажмите «Произвести настройку ноды»: API-токен будет создан автоматически через ограниченный SSH-доступ';
+            header('Location: setup_node.php?id='.$id,true,303); exit;
+        }
         $members = discoverProxmoxMembers(new ProxmoxApiClient($connection), $node_name);
         $result = importProxmoxMembers($pdo, $connection, $members);
         $_SESSION['success'] = sprintf('Найдено нод: %d. Добавлено: %d.', count($members), $result['added']);
         if ($result['skipped']) {
             $_SESSION['error'] = 'Проверьте отдельный адрес и доступ API для нод: ' . implode(', ', $result['skipped']);
         }
-        header("Location: nodes.php");
+        $_SESSION['success'].=' Перед размещением ВМ обязательно произведите настройку каждой новой ноды.';
+        header('Location: '.(!empty($result['added_ids'])?'setup_node.php?id='.(int)$result['added_ids'][0]:'nodes.php'));
         exit;
     } catch (Exception $e) {
         $_SESSION['error'] = $e->getMessage();
@@ -818,8 +824,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['add_node']) || isset
                     <div class="form-section-header"><h2><i class="fas fa-plug"></i> Параметры подключения</h2></div>
                     <div class="form-section-body">
                         <div class="form-group"><label class="form-label">API порт</label><input type="number" name="api_port" class="form-input" value="8006" id="apiPort" min="1" max="65535"><span class="form-hint">Порт API Proxmox</span></div>
-                        <div class="form-group"><label class="form-label" for="apiTokenId">ID API-токена</label><input type="text" name="api_token_id" class="form-input" id="apiTokenId" placeholder="billing@pve!homevlad" required autocomplete="off"></div>
-                        <div class="form-group"><label class="form-label" for="apiTokenSecret">Секрет API-токена</label><input type="password" name="api_token_secret" class="form-input" id="apiTokenSecret" required autocomplete="new-password"><span class="form-hint">Панель проверит токен и добавит участников кластера в выбранную зону. Недоступные участники добавляются выключенными.</span></div>
+                        <div class="form-group"><label class="form-label" for="apiTokenId">ID API-токена (необязательно)</label><input type="text" name="api_token_id" class="form-input" id="apiTokenId" placeholder="homevlad-billing@pve!homevlad-node-N-v1" autocomplete="off"></div>
+                        <div class="form-group"><label class="form-label" for="apiTokenSecret">Секрет API-токена</label><input type="password" name="api_token_secret" class="form-input" id="apiTokenSecret" autocomplete="new-password"><span class="form-hint">Оставьте оба поля пустыми для автоматического создания токена кнопкой «Произвести настройку ноды». Нужен предварительно установленный ограниченный SSH-доступ. Если указать существующий токен, панель проверит его и обнаружит участников кластера.</span></div>
                     </div>
                 </div>
 

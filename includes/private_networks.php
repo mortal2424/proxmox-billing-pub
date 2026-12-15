@@ -22,6 +22,7 @@ function privateNetworkNode(PDO $pdo, int $nodeId, int $userId): array
     $q=$pdo->prepare('SELECT n.* FROM proxmox_nodes n JOIN proxmox_clusters z ON z.id=n.cluster_id WHERE n.id=? AND n.is_active=1 AND n.available_for_users=1 AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0');
     $q->execute([$nodeId]); $node=$q->fetch(PDO::FETCH_ASSOC);
     if (!$node || !zoneAllowsUser($pdo,(int)$node['cluster_id'],$userId)) throw new DomainException('Нода недоступна');
+    if (isset($node['setup_state']) && $node['setup_state']!=='ready') throw new DomainException('Нода ещё не подготовлена администратором');
     return $node;
 }
 
@@ -97,7 +98,7 @@ function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, 
         if ((int)$q->fetchColumn()>=10) throw new DomainException('Достигнут лимит: 10 сетей на аккаунт');
         $api=new ProxmoxApiClient($node); $base='/nodes/'.rawurlencode($node['node_name']);
         $permissions=$api->request('GET','/access/permissions',['path'=>$base]);
-        if (empty($permissions[$base]['Sys.Modify'])) throw new DomainException('На ноде не разрешено управление изолированными сетями. Обратитесь в поддержку');
+        if (!isset($permissions[$base]['Sys.Modify'])) throw new DomainException('На ноде не разрешено управление изолированными сетями. Обратитесь в поддержку');
         $interfaces=privateNetworkInterfaces($api,$base);
         $bridge='vmbr'.random_int(100000000,999999999);
         if (isset($interfaces[$bridge])) throw new RuntimeException('Совпадение имени моста. Повторите создание');

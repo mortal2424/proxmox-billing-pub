@@ -38,7 +38,7 @@ function verifyHomevladTokenPermissions(callable $request, array $privateNetwork
     foreach ($permissions as $path => $grants) {
         if (!is_array($grants)) throw new RuntimeException('Некорректный ответ о правах');
         foreach ($grants as $privilege => $enabled) {
-            if ($enabled && !in_array($privilege, $allowed, true) &&
+            if (!in_array($privilege, $allowed, true) &&
                 !($privilege==='Sys.Modify' && in_array($path,$networkPaths,true)) &&
                 !($path === '/storage/hv-ci-snippets' && $privilege === 'Datastore.Allocate')) throw new RuntimeException('У токена обнаружены избыточные права');
         }
@@ -51,7 +51,7 @@ function verifyHomevladTokenPermissions(callable $request, array $privateNetwork
     }
     foreach ($networkPaths as $path) {
         $grants=$request('GET','/access/permissions',['path'=>$path]);
-        if (empty($grants[$path]['Sys.Modify'])) throw new RuntimeException('Не подтверждено управление изолированными сетями на '.$path);
+        if (!isset($grants[$path]['Sys.Modify'])) throw new RuntimeException('Не подтверждено управление изолированными сетями на '.$path);
     }
     return ['scopes'=>count(homevladTokenRoles())+count($networkPaths), 'privileges'=>count(array_unique($allowed))+($networkPaths?1:0)];
 }

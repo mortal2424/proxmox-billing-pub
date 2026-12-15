@@ -4,13 +4,14 @@ require_once __DIR__ . '/proxmox_functions.php';
 require_once __DIR__ . '/cloud_images.php';
 require_once __DIR__ . '/storage_placement.php';
 require_once __DIR__ . '/node_resource_capacity.php';
+require_once __DIR__ . '/node_setup.php';
 
 function placementNodes(PDO $pdo, int $zone): array
 {
     $query = $pdo->prepare('SELECT n.*,z.max_vms_per_node,z.load_balancing_threshold FROM proxmox_nodes n JOIN proxmox_clusters z ON z.id=n.cluster_id
         WHERE z.id=? AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0 AND n.is_active=1 AND n.available_for_users=1 ORDER BY n.id');
     $query->execute([$zone]);
-    return $query->fetchAll(PDO::FETCH_ASSOC);
+    return array_values(array_filter($query->fetchAll(PDO::FETCH_ASSOC),'nodePreparedForPlacement'));
 }
 
 function placementPoolEntries(PDO $pdo, int $zone): array

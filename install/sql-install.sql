@@ -579,6 +579,9 @@ CREATE TABLE `proxmox_nodes` (
   `last_check` timestamp NULL DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
   `enforce_resource_capacity` tinyint(1) NOT NULL DEFAULT 0,
+  `setup_state` varchar(16) NOT NULL DEFAULT 'pending',
+  `setup_message` varchar(255) DEFAULT NULL,
+  `setup_at` datetime DEFAULT NULL,
   `available_for_users` tinyint(1) DEFAULT 1,
   `is_cluster_master` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Флаг главной ноды кластера',
   `ip` varchar(45) DEFAULT NULL
@@ -986,6 +989,8 @@ CREATE TABLE `vms` (
   `last_charged_at` timestamp NULL DEFAULT current_timestamp(),
   `ip_address` varchar(255) DEFAULT NULL COMMENT 'IP адрес виртуальной машины',
   `installation_image` varchar(320) DEFAULT NULL,
+  `admin_managed` tinyint(1) NOT NULL DEFAULT 0,
+  `source_admin_vm_id` int DEFAULT NULL,
   `os_version` varchar(20) DEFAULT NULL COMMENT 'Версия операционной системы (например: 6.x, 11, 2022)',
   `vm_type` enum('qemu','lxc') NOT NULL DEFAULT 'qemu' COMMENT 'Тип виртуальной машины (KVM или LXC)'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Виртуальные машины Proxmox';

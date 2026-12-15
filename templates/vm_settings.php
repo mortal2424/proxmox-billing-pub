@@ -895,6 +895,9 @@ try {
                 </div>
 
                 <!-- Блок удаления VM -->
+                <?php if (!empty($vm['admin_managed'])): ?>
+                <div class="settings-card"><div class="card-header"><h5><i class="fas fa-shield-halved"></i> Административная ВМ</h5></div><div class="card-body"><p>ВМ добавлена из административного списка. Удаление из личного кабинета запрещено. Списания за неё не начисляются.</p></div></div>
+                <?php else: ?>
                 <div class="settings-card danger">
                     <div class="card-header">
                         <h5><i class="fas fa-trash-alt"></i> Удаление <?= $vm['vm_type'] === 'qemu' ? 'Виртуальной машины' : 'Контейнера' ?></h5>
@@ -912,6 +915,7 @@ try {
                         </form>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

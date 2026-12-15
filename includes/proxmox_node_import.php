@@ -2,6 +2,32 @@
 require_once __DIR__ . '/license_guard.php';
 require_once __DIR__ . '/ProxmoxApiClient.php';
 
+function registerUnpreparedNode(PDO $pdo, array $connection): int
+{
+    $host=$connection['hostname']; $name=$connection['node_name']; $port=(int)$connection['api_port'];
+    if ((!filter_var($host,FILTER_VALIDATE_IP) && !filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)) || $host[0]==='-' ||
+        !preg_match('/^[A-Za-z0-9_.-]{1,50}$/D',$name) || $port<1 || $port>65535) throw new InvalidArgumentException('Некорректное подключение ноды');
+    return homevladLicensedMutation($pdo,['nodes'=>1],function()use($pdo,$connection,$host,$name,$port){
+        $pdo->beginTransaction();
+        try {
+            $q=$pdo->prepare('SELECT id FROM proxmox_clusters WHERE id=? AND is_active=1 FOR UPDATE'); $q->execute([$connection['cluster_id']]);
+            if (!$q->fetchColumn()) throw new DomainException('Выберите активную зону');
+            $q=$pdo->prepare('SELECT id FROM proxmox_nodes WHERE (hostname=? AND api_port=?) OR (cluster_id=? AND node_name=?) FOR UPDATE'); $q->execute([$host,$port,$connection['cluster_id'],$name]);
+            if ($q->fetchColumn()) throw new DomainException('Нода уже зарегистрирована');
+            $master=(int)!empty($connection['is_cluster_master']);
+            if ($master) {
+                $q=$pdo->prepare('SELECT id FROM proxmox_nodes WHERE cluster_id=? AND is_cluster_master=1'); $q->execute([$connection['cluster_id']]);
+                if ($q->fetchColumn()) throw new DomainException('В зоне уже есть главная нода');
+            }
+            $q=$pdo->prepare("INSERT INTO proxmox_nodes(cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,available_for_users,enforce_resource_capacity,setup_state) VALUES(?,?,?,?,22,'',?,?,?,?,1,?,'pending')");
+            $q->execute([$connection['cluster_id'],$name,$host,$port,encryptNodePassword(''),$connection['is_active'],$connection['description'],$master,$connection['enforce_resource_capacity']]);
+            $id=(int)$pdo->lastInsertId();
+            $pdo->prepare('UPDATE proxmox_nodes SET username=? WHERE id=?')->execute(['homevlad-billing@pve!homevlad-node-'.$id.'-v1',$id]);
+            $pdo->commit(); return $id;
+        } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack();throw $e; }
+    });
+}
+
 function discoverProxmoxMembers(ProxmoxApiClient $client, string $entryNode): array
 {
     if (!$client->usesToken()) throw new InvalidArgumentException('Укажите ID и секрет API-токена');
@@ -90,6 +116,7 @@ function importProxmoxMembers(PDO $db, array $connection, array $members): array
             (cluster_id,node_name,hostname,api_port,ssh_port,username,password,is_active,description,is_cluster_master,last_check,status,available_for_users,enforce_resource_capacity)
             VALUES (?,?,?,?,22,?,?,?,?,?,NOW(),?,?,?)');
         $count = 0;
+        $addedIds=[];
         foreach ($hosts as $name => $hostname) {
             foreach ($existing as $node) {
                 $sameEndpoint = strcasecmp($node['hostname'], $hostname) === 0 &&
@@ -116,9 +143,10 @@ function importProxmoxMembers(PDO $db, array $connection, array $members): array
                 $secret,(int)($connection['is_active'] && $status === 'online'),$connection['description'],(int)$master,
                 $status,(int)(!$refresh && ($connection['available_for_users'] ?? true)),(int)(!$refresh && !empty($connection['enforce_resource_capacity']))]);
             ++$count;
+            $addedIds[]=(int)$db->lastInsertId();
         }
         $db->commit();
-        return ['added' => $count, 'skipped' => $skipped];
+        return ['added' => $count, 'skipped' => $skipped, 'added_ids'=>$addedIds];
     } catch (Throwable $error) {
         if ($db->inTransaction()) $db->rollBack();
         throw $error;

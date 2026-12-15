@@ -41,6 +41,8 @@ try{
  ensure(verifyHomevladTokenPermissions($permissions)['scopes']===4,'Permission verification failed');
  $withNetworks=function($m,$p,$a)use($permissions){$all=$permissions($m,$p,[]);$all['/nodes/node2']=['Sys.Modify'=>1];return isset($a['path'])?[$a['path']=>$all[$a['path']]??[]]:$all;};
  ensure(verifyHomevladTokenPermissions($withNetworks,['node2'])['scopes']===5,'Explicit node network privilege denied');
+ $nonPropagating=function($m,$p,$a)use($withNetworks){$result=$withNetworks($m,$p,$a);if(isset($result['/nodes/node2']))$result['/nodes/node2']['Sys.Modify']=0;return $result;};
+ ensure(verifyHomevladTokenPermissions($nonPropagating,['node2'])['scopes']===5,'Non-propagating privilege treated as denial');
  deny(fn()=>verifyHomevladTokenPermissions($withNetworks),'Network privilege silently accepted without opt-in');
  deny(fn()=>verifyHomevladTokenPermissions($withNetworks,['node3']),'Network privilege on another node accepted');
  deny(fn()=>verifyHomevladTokenPermissions(fn($m,$p,$a)=>['/'=>['Sys.Modify'=>1]],['node2']),'Global network administration accepted');

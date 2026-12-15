@@ -2,6 +2,7 @@
 require_once __DIR__ . '/license_guard.php';
 require_once __DIR__.'/ProxmoxGuestApi.php';
 require_once __DIR__.'/guest_operation_lock.php';
+require_once __DIR__.'/admin_guest_import.php';
 
 trait ProxmoxGuestMutations
 {
@@ -189,6 +190,7 @@ trait ProxmoxGuestMutations
     public function deleteVm($vmid,$type)
     {
         return $this->guestMutation($vmid,(string)$type,function($vm,$api)use($vmid,$type){
+            assertGuestCanBeDeleted($vm);
             $links = $this->pdo->query("
                 SELECT COLUMN_NAME, REFERENCED_COLUMN_NAME
                 FROM information_schema.KEY_COLUMN_USAGE

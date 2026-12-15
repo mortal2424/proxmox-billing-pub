@@ -12,7 +12,7 @@ $selectedKind = is_string($_GET['kind'] ?? null) && isset($kindLabels[$_GET['kin
 $selectedResource = is_string($_GET['resource'] ?? null) && isset($labels[$_GET['resource']]) ? $_GET['resource'] : '';
 $query = $pdo->prepare("SELECT v.vm_type,v.cpu,v.ram,v.disk,v.status,v.is_custom,t.price AS tariff_price
     FROM vms v LEFT JOIN tariffs t ON t.id=v.tariff_id
-    WHERE v.user_id=? AND v.status IN ('running','stopped','suspended')");
+    WHERE v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.admin_managed=0");
 $query->execute([(int)$user_id]);
 $groups = resourceUsageBreakdown($query->fetchAll(PDO::FETCH_ASSOC), guestResourceRates($pdo), $periods[$selectedPeriod][1]);
 $costSum = static fn(array $rows): float => array_sum(array_column($rows, 'cost'));

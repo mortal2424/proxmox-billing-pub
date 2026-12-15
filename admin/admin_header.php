@@ -9,7 +9,7 @@ $finishingPage = in_array($adminWorkspacePage, [
     'vms.php', 'vm_add.php', 'vm_stats.php', 'docs_categories.php', 'docs_editor.php',
     'legal_info.php', 'monitoring.php', 'node_placement_pools.php', 'backup_restore.php',
 ], true);
-$servicePage = in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php'], true);
+$servicePage = in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php', 'setup_node.php'], true);
 $maintenancePage = in_array($adminWorkspacePage, ['settings.php', 'image.php', 'quotas.php', 'backup.php'], true);
 $recordListPage = in_array($adminWorkspacePage, [
     'users.php', 'nodes.php', 'payments.php', 'ticket.php',

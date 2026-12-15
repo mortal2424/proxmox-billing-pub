@@ -15,6 +15,7 @@ $db = new Database();
 $pdo = $db->getConnection();
 require_once __DIR__ . '/../includes/node_admin_guard.php';
 requireNodeAdministrator($pdo);
+require_once __DIR__.'/../includes/node_setup.php';
 require_once __DIR__ . '/../includes/node_resource_capacity.php';
 $capacitySchemaReady = nodeCapacityPolicySchema($pdo)['ready'];
 
@@ -165,6 +166,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
 
             // Если пароль не пустой, обновляем его
+            if ($hostname!==$node['hostname'] || $node_name!==$node['node_name'] || $api_port!==(int)$node['api_port'] || $username!==$node['username'] || $password!=='') {
+                $sql_parts[]="setup_state = 'pending'";
+                $sql_parts[]='setup_at = NULL';
+            }
             $sql_parts = [];
             $params = [];
 
@@ -1238,6 +1243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </form>
                         <form method="POST" class="action-buttons" style="margin-top: 10px;">
                             <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($_SESSION['node_csrf'], ENT_QUOTES) ?>">
+                            <a href="setup_node.php?id=<?= (int)$node['id'] ?>" class="form-btn form-btn-secondary"><i class="fas fa-screwdriver-wrench"></i> Произвести настройку ноды</a>
                             <button type="submit" name="refresh_cluster_members" value="1" class="form-btn form-btn-secondary">
                                 <i class="fas fa-sync-alt" aria-hidden="true"></i> Обновить список нод
                             </button>

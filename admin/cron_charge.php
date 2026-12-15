@@ -47,7 +47,7 @@ $vms = $pdo->query("
     FROM vms v
     JOIN users u ON u.id = v.user_id
     LEFT JOIN tariffs t ON t.id = v.tariff_id
-    WHERE v.status IN ('running', 'stopped', 'suspended')
+    WHERE v.status IN ('running', 'stopped', 'suspended') AND v.admin_managed=0
 ")->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($vms as $vm) {

@@ -4,6 +4,7 @@ require_once '../includes/db.php';
 require_once '../includes/auth.php';
 require_once '../includes/proxmox_functions.php';
 require_once 'admin_functions.php';
+require_once '../includes/admin_guest_import.php';
 
 if (!isAdmin()) {
     header('Location: /login/login.php');
@@ -61,10 +62,15 @@ try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requirePostCsrf();
     try {
+        if (isset($_POST['add_to_cabinet'])) {
+            addAdministrativeGuestToCabinet($pdo,(int)($_POST['vm_id']??0),(int)$_SESSION['user']['id']);
+            $_SESSION['success']='ВМ добавлена в личный кабинет администратора. Удаление из ЛК запрещено; списания не начисляются';
+            header('Location: vms.php',true,303); exit;
+        }
         if (isset($_POST['delete_vm'])) {
             $vmId = (int)$_POST['vm_id'];
-            safeQuery($pdo, "DELETE FROM vms_admin WHERE id = ?", [$vmId]);
-            $_SESSION['success'] = "Административная ВМ успешно удалена";
+            removeAdministrativeGuestRegistration($pdo,$vmId);
+            $_SESSION['success'] = "ВМ удалена из административного списка панели. ВМ в Proxmox и её запись в ЛК сохранены";
             header("Location: vms.php");
             exit;
         }
@@ -1038,6 +1044,7 @@ require 'admin_header.php';
                         <?php endif; ?>
                         <td>
                             <div class="vm-actions">
+                                <form method="POST" class="vm-action-form"><input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>"><input type="hidden" name="vm_id" value="<?= (int)$vm['id'] ?>"><button type="submit" name="add_to_cabinet" class="vm-action-btn vm-action-edit" title="Добавить ВМ в ЛК Администратора" aria-label="Добавить ВМ в ЛК Администратора"><i class="fas fa-user-plus" aria-hidden="true"></i></button></form>
                                 <?php if ($vm['status'] === 'running'): ?>
                                     <form method="POST" class="vm-action-form" onsubmit="return showActionConfirmation('stop', <?= $vm['vm_id'] ?>)">
                                         <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
@@ -1082,7 +1089,7 @@ require 'admin_header.php';
                                 <form method="POST" class="vm-action-form" onsubmit="return confirmDelete(<?= $vm['id'] ?>, '<?= htmlspecialchars($vm['hostname']) ?>')">
                                     <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
                                     <input type="hidden" name="vm_id" value="<?= $vm['id'] ?>">
-                                    <button type="submit" name="delete_vm" class="vm-action-btn vm-action-delete" title="Удалить">
+                                    <button type="submit" name="delete_vm" class="vm-action-btn vm-action-delete" title="Удалить из панели" aria-label="Удалить из панели">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
@@ -1636,7 +1643,7 @@ function showActionConfirmation(action, vmId) {
 
 // Подтверждение удаления ВМ
 function confirmDelete(vmId, vmName) {
-    return confirm(`Вы уверены, что хотите удалить административную ВМ #${vmId} (${vmName})?`);
+    return confirm(`Удалить ВМ #${vmId} (${vmName}) из административного списка панели? ВМ в Proxmox, её диски и запись в ЛК останутся без изменений.`);
 }
 
 // Обновить список ВМ

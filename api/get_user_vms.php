@@ -17,7 +17,7 @@ try {
         SELECT 
             v.id, v.vm_id, v.vm_type, v.hostname, v.cpu, v.ram, v.disk, v.status, 
             v.created_at, v.node_id, v.ip_address, v.os_version, $imageColumn,
-            t.name as tariff_name, t.price AS tariff_price, v.is_custom, 
+            t.name as tariff_name, t.price AS tariff_price, v.is_custom, v.admin_managed,
             n.node_name
         FROM vms v
         LEFT JOIN tariffs t ON t.id = v.tariff_id
