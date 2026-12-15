@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     set_time_limit(180);
     try { performNodeSetup($pdo,$id); $_SESSION['success']='Настройка ноды завершена. API, сети и Cloud-Init проверены'; header('Location: setup_node.php?id='.$id,true,303); exit; }
     catch (Throwable $e) { $error=$e instanceof PDOException?'Требуется миграция настройки нод':$e->getMessage(); }
-    $q->execute([$id]); $node=$q->fetch(PDO::FETCH_ASSOC);
+    $pdo=(new Database())->getConnection(); $q=$pdo->prepare('SELECT * FROM proxmox_nodes WHERE id=?'); $q->execute([$id]); $node=$q->fetch(PDO::FETCH_ASSOC);
 }
 $title='Подготовка ноды'; require __DIR__.'/admin_header.php';
 require __DIR__.'/admin_sidebar.php';
