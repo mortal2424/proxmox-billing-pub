@@ -1,0 +1,164 @@
+{
+  "version": "3.0.0-Pre-release1.34",
+  "from": "3.0.0-Pre-release1.33",
+  "source_commit": "128c9d85e8a2d85ca15d1458e8c754e04de19be2",
+  "changelog": "HomeVlad Cloud 3.0.0-Pre-release1.34\n\nИзолированные пользовательские сети в пределах одного хоста: создание моста без uplink, дополнительные адаптеры QEMU/LXC, проверка владельца и ноды, удаление только пустой сети. Сеть из заказа закрепляет размещение за её нодой.\nОбязательная подготовка нод: кнопка в админке, ограниченный SSH bootstrap-доступ, автоматическое создание отсутствующего API-токена, проверка прав и Cloud-Init snippet. Новые ресурсы не размещаются на неподготовленных нодах.\nИконка добавления административной ВМ в ЛК администратора. Импорт не изменяет гипервизор; списания и удаление из ЛК запрещены. Удаление административной регистрации переименовано в «Удалить из панели» и не удаляет ВМ в Proxmox или запись ЛК.\nТребуются миграции create_private_networks.php --apply и migrate_node_setup.php --apply, затем настройка каждой ноды. Инструкции в docs/development/node-setup.md и private-networks.md.\n",
+  "files": {
+    "admin/add_node.php": {
+      "before": "4e46d7b24be202236bfe36898cfba1fd9a8a1d21e6a112898d3817fa8cbfea96",
+      "sha256": "a14e284cf5ed4c864c14ee4d334fc956e8ea25671fcd5ba5b2306e32648e4e8a"
+    },
+    "admin/admin_header.php": {
+      "before": "372781c1866529991c7dc034fc93cffc51bba8e72bb1f1a802cd1a40e1910127",
+      "sha256": "774d77cdd7ab8246044799208597d0fbe1190a987d25a2f0067134222a4b9c1c"
+    },
+    "admin/cron_charge.php": {
+      "before": "d998480e6d242ca5ad350ef4bdcb2a46c5b661dbf4474b041a9a3c2fe64cb518",
+      "sha256": "484b4af27f578d623e5c0200e18d8bda015bbf5c8fcecc5680605fab740ef00f"
+    },
+    "admin/edit_node.php": {
+      "before": "c459e4b58b6b1e3515f46c84ecf2a43e62ab8dc8176d0652ed5241736032293e",
+      "sha256": "a15436c9f12b3a882ca14ec6efc5ff71ccaca7775ba209cc72be11fbaf0fcaf2"
+    },
+    "admin/nodes.php": {
+      "before": "9600db9e95c7e0b2e046ea5426218f238f0f0faa7484e655cf7a2e48032d7de5",
+      "sha256": "f5ddb2229be438fea463e131cbe5625b324d523467cb9cc9887babe0481e5f1f"
+    },
+    "admin/setup_node.php": {
+      "before": null,
+      "sha256": "45532f1b20be0dcc5390a191bf57abc9d226959f0862788579c2a48e3f73bbb8"
+    },
+    "admin/vms.php": {
+      "before": "089c535966870294650d47d686f7a85b53b0b782f04311481113212b7870c3a0",
+      "sha256": "f92f4e0daeb2daf0a13085ec03e531cb9a31127b81a770b7dcc57775f9bd2be7"
+    },
+    "api/get_user_vms.php": {
+      "before": "b46d69190c8d010a74d8fc9524fc9ff3ceae2b41d5468ac20a151119c804ece5",
+      "sha256": "aec8cc7e3eb74a50bbc5c660664ff49c7024503b6bdf595a2dd8e663e7ad93d3"
+    },
+    "cronjobs/create_private_networks.php": {
+      "before": null,
+      "sha256": "65847b3a5690d4e292198c3fb7238d5fa602913c4e5730eeecf004d808d9a746"
+    },
+    "cronjobs/migrate_node_setup.php": {
+      "before": null,
+      "sha256": "a2296a1d936b029ca0a720823ca45cb6f3646fd89a7c129e77d656f557fe0968"
+    },
+    "cronjobs/prepare_proxmox_tokens.php": {
+      "before": "a7e84e6a24d4e4066a73d8e24d346f119003f03b61f0d683b41e093545e17bcf",
+      "sha256": "88f0ba60616fcbc69684576461ec34cbe5b09895ceb07f6b6e68200ef2203e81"
+    },
+    "css/private-networks.css": {
+      "before": null,
+      "sha256": "ca9d215c05bd4e471c31f7f1972ced73286cc4b5d2ca0bf9df31739720b642db"
+    },
+    "includes/ProxmoxApiClient.php": {
+      "before": "47ea0397243dd36001c297060bbdff6552a9c405cbdc86c362737483dbb8b62f",
+      "sha256": "3fd41b86f2230bee9171886b32bbde76bfb2e32859b3966b40f85e0a6c9cb69f"
+    },
+    "includes/admin_guest_import.php": {
+      "before": null,
+      "sha256": "68308064bce43360abc4d4711bd56b8f690959133e490b0ca1ef436617789e8e"
+    },
+    "includes/guest_card_pricing.php": {
+      "before": "b7266b9b51f053cb656650ea047ae0bcb4e3717c1c3c73324487d926366c03b0",
+      "sha256": "729649c3fbdb2b5a275b363239a671d16dfd51d6500f309e8c6844035ce71efc"
+    },
+    "includes/guest_mutations.php": {
+      "before": "dc70abdb396779a2489f55e9497a9cd8a93b08b4692b56668e36eddbcefe1462",
+      "sha256": "7347c4ca419e231868572b220a04f997c5d1271db6148260b4d383d7eef3ee9e"
+    },
+    "includes/guest_order.php": {
+      "before": "abe241d3f82d53815b53a7b81b20e8c02197f59c78d8102292fba31e80b17503",
+      "sha256": "c106b2c6fa2dca99a72d8f9c4316b0c5f90dc86dc5bf05c03f22d75499bb6063"
+    },
+    "includes/guest_order_requests.php": {
+      "before": "683a75f798da1ffa466c8947f0b1ba2cdf7f97ba88cabbeede0e0a9aa539b1c8",
+      "sha256": "14230032ebeda293aba4c41561c1b827f9a2938366b44585bfb34963720cdd01"
+    },
+    "includes/node_resource_capacity.php": {
+      "before": "b6336c19aaff30884a4ea3924a0db51a0f598c24b89a371c859578e55e462eb9",
+      "sha256": "c0eadbe86b7c8aa05cce1deae0e356d5f9156695a35244a9649f2ecbb7098ddd"
+    },
+    "includes/node_setup.php": {
+      "before": null,
+      "sha256": "7785893ba3c00230e7aac12425a13bd50a232dc77195fe7e248550179d7abfe1"
+    },
+    "includes/node_setup_schema.php": {
+      "before": null,
+      "sha256": "68f22c950a291a633a52ca1f6bcb023745c2064560bdaa3c04b1fd2d168ed517"
+    },
+    "includes/private_networks.php": {
+      "before": null,
+      "sha256": "3b088707633ef5095ffe3c35c57dee95a52313567ef1e04b664625709a36ae51"
+    },
+    "includes/proxmox_functions.php": {
+      "before": "1946b17382af6ecccd89f42381ef2d91bb037be391c3c60a8a2dff7958c38a84",
+      "sha256": "cfa75f4f69af6037f30c27115aa57eeedf8254124b44b662ee2d4801ca71312a"
+    },
+    "includes/proxmox_node_import.php": {
+      "before": "52b6516d73f623333838a0e65c71f47bcdd6ad83b8d06e4bddc2d3d1fd9fb76c",
+      "sha256": "15fc04059d1532e42611a1b767228ce63044367fef3af0357e98aee91e1e6a5b"
+    },
+    "includes/proxmox_token_policy.php": {
+      "before": "33aecce36c00e9b24b0d606a4d13a8506377590b6b10c8009e7158153f57a3d3",
+      "sha256": "e4e97a543c83dafa4166e72407ddcdb4949632c6daa349617f6783581ee2b417"
+    },
+    "includes/version.php": {
+      "before": "77e046884d7f0906d42a384ed20f1e309f2c6b54464ce5f17f0539a42ac872a7",
+      "sha256": "a16e7b71a807a87335fb881b4e28ab02a69410d4bd0ffaa73e77d8363d8396f6"
+    },
+    "includes/zone_placement.php": {
+      "before": "26e6da8e6aa1e3352bf8d567a403fc0e56dffb5ef0830f51d16ebf4caa62283d",
+      "sha256": "e7e6f93dc08ab78f9373475e07c5c0c1448d73a50bf4b4842640af3c6adaddc6"
+    },
+    "install/cloud-init/install-node-setup-access.sh": {
+      "before": null,
+      "sha256": "07729633982525c5d426865126561a442540b654e65e5165d5dfdb009b2fcebb"
+    },
+    "install/cloud-init/node-setup-command.sh": {
+      "before": null,
+      "sha256": "a7ce67b2e71974f53489e9a5d6a91636c4676ff5ea06a9b10c3f4bc733dea83e"
+    },
+    "install/cloud-init/prepare-existing-node.sh": {
+      "before": null,
+      "sha256": "a6d0939599e430983b2b4168cdf2d0e7e61c2258578930d0cb61532aef597520"
+    },
+    "install/private-networks.sql": {
+      "before": null,
+      "sha256": "f4b6872c13a86b537e107d112c4929973e9874e3b228e534385611c4cd745335"
+    },
+    "js/private-network-order.js": {
+      "before": null,
+      "sha256": "f29a77a2e2f72fb7eb2eef480f3333af2d4820e1c942e139a50a64f134403912"
+    },
+    "js/private-networks.js": {
+      "before": null,
+      "sha256": "bcf1dc0387b9cda37d2ac4d4c90609e60d489db7426edf55a9f7bbd30520eb4f"
+    },
+    "templates/headers/user_sidebar.php": {
+      "before": "94e9fca03a77fecbfb26e8b78170f6f56c93dd68bd516e5d62ddbe0d61ad9d2d",
+      "sha256": "64be2e91a1ead6334dd6f129817be5428cc1e82ff83c278d54602f4bddbde8a2"
+    },
+    "templates/headers/workspace_links.php": {
+      "before": "813f1d719f8453fa01538ce36c06227e22658c36fd9d662a11eae0c36df89cfc",
+      "sha256": "24b1fb658381b85f5089958b7afcf15d534b185e4a8b24bcc37853a76cfa8a01"
+    },
+    "templates/my_networks.php": {
+      "before": "ab008a644b6ac44f4b01c8de38e3558562d44dd9676fea859688fec6a88849a5",
+      "sha256": "cd27eef7659481a4b85af454a3d04c140287d59fa867e6f4848e8806b6b31aee"
+    },
+    "templates/order_vm.php": {
+      "before": "f5cf1dfe56e9add6818eae3f389681662ec925029666780e02606280702394e1",
+      "sha256": "613eb6b9a512c690ed029056f762839acc8e86d030ddaeeeaacc47671aae231f"
+    },
+    "templates/resource_usage.php": {
+      "before": "87258022b0d612241f07c573879ed5af22ee39868ae44f1ec73cffb3a134424b",
+      "sha256": "aa5ebb1868477da85109952c496fd67b11194d59b3ef7152c902f70206e3ed51"
+    },
+    "templates/vm_settings.php": {
+      "before": "787bb6d9bd06def8122e921daabc6bf3187007c80e85f545abe425927fc6aa7e",
+      "sha256": "25ca2fe6ad3f49ae06b9af17dcce5f0dbda5c8322644d3837f6a8a234b212761"
+    }
+  }
+}
