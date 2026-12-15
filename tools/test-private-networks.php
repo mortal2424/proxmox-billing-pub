@@ -5,6 +5,8 @@ function pnReject(callable $fn): void { try { $fn(); } catch (DomainException|In
 foreach (['10.42.0.0/24','172.16.2.0/24','172.31.255.0/24','192.168.1.0/24'] as $cidr) pnAssert(privateNetworkSubnet($cidr)===$cidr);
 foreach (['8.8.8.0/24','172.32.0.0/24','10.42.0.1/24','10.256.0.0/24','10.42.0.0/16','10.42.0.0/24,gw=1.2.3.4'] as $cidr) pnReject(fn()=>privateNetworkSubnet($cidr));
 $network=['bridge'=>'vmbr123456789','marker'=>str_repeat('a',32)];
+$parameters=privateNetworkBridgeParameters($network);
+pnAssert($parameters['type']==='bridge' && !isset($parameters['bridge_ports'],$parameters['address'],$parameters['gateway']));
 $bridge=['iface'=>$network['bridge'],'type'=>'bridge','comments'=>'HomeVlad private '.$network['marker'], 'bridge_ports'=>'none','active'=>1];
 privateNetworkBridgeSafe($bridge,$network);
 foreach (['gateway'=>'10.42.0.1','address'=>'10.42.0.1','address6'=>'fe80::1','bridge_ports'=>'eno1','comments'=>'other tenant','active'=>0,'type'=>'OVSBridge','iface'=>'vmbr0'] as $key=>$value) pnReject(fn()=>privateNetworkBridgeSafe(array_replace($bridge,[$key=>$value]),$network));

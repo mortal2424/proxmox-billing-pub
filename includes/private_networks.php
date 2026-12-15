@@ -87,6 +87,13 @@ function privateNetworkApply(ProxmoxApiClient $api, string $base, array $network
     }
 }
 
+function privateNetworkBridgeParameters(array $network): array
+{
+    // Proxmox writes "bridge-ports none" itself. Passing the string "none" as a
+    // port would ask Proxmox to find a physical interface literally named none.
+    return ['iface'=>$network['bridge'],'type'=>'bridge','autostart'=>1,'comments'=>'HomeVlad private '.$network['marker']];
+}
+
 /** No user supplied bridge names, NIC strings, node API addresses or MACs are accepted. */
 function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, string $subnet): void
 {
@@ -106,7 +113,7 @@ function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, 
         $pdo->prepare('INSERT INTO private_networks (user_id,node_id,name,subnet,bridge,marker,state) VALUES (?,?,?,?,?,?,?)')->execute([$userId,$nodeId,$name,$subnet,$bridge,$marker,'creating']);
         $id=(int)$pdo->lastInsertId(); $network=privateNetworkOwned($pdo,$id,$userId);
         try {
-            $api->request('POST',$base.'/network',['iface'=>$bridge,'type'=>'bridge','autostart'=>1,'bridge_ports'=>'none','comments'=>'HomeVlad private '.$marker]);
+            $api->request('POST',$base.'/network',privateNetworkBridgeParameters($network));
             privateNetworkApply($api,$base,$network,false);
             $pdo->prepare("UPDATE private_networks SET state='ready' WHERE id=?")->execute([$id]);
         } catch (Throwable $e) {
