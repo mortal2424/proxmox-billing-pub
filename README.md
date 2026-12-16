@@ -1,5 +1,70 @@
 # HomeVlad Cloud · Proxmox Billing
 
+## Быстрая установка на Ubuntu 24.04 LTS
+
+Для нового сервера. Если панель уже работает, переходите к [обновлению Docker](#обновление-docker). Нужны домен и email. Направьте DNS-запись A на сервер, проверьте AAAA при наличии IPv6. Откройте входящие TCP 80 и 443. Оба порта должны быть свободны. Выполняйте шаги в Bash по порядку. Если команда завершилась с ошибкой, устраните её перед следующим шагом.
+
+### 1. Установите Git и Docker
+
+Войдите по SSH. Перейдите в оболочку администратора.
+
+```bash
+sudo -i
+```
+
+Если Git, OpenSSL, curl и Docker с Compose v2 уже установлены, переходите к шагу 2. Команды используют [репозиторий Docker для Ubuntu](https://docs.docker.com/engine/install/ubuntu/).
+
+```bash
+apt-get update
+apt-get install -y ca-certificates curl git openssl
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+docker compose version
+```
+
+### 2. Скачайте панель и задайте настройки
+
+```bash
+git clone --branch main https://github.com/mortal2424/proxmox-billing-pub.git /opt/homevlad
+cd /opt/homevlad
+bash docker/setup.sh
+```
+
+Введите домен без `https://` и email. Скрипт создаст `.env` с уникальными паролями БД и отдельными ключами Proxmox и 2FA. Существующий файл он не перезапишет. Сохраните защищённую копию вне сервера.
+
+### 3. Запустите панель и проверьте HTTPS
+
+```bash
+cd /opt/homevlad
+docker compose up -d --build
+docker compose ps -a
+DOMAIN=$(sed -n 's/^DOMAIN=//p' .env)
+curl -fsS --retry 20 --retry-delay 3 --retry-connrefused "https://$DOMAIN/login/login.php" -o /dev/null && echo "HTTPS работает"
+```
+
+Панель создаёт БД и применяет миграции. Завершение `init-ssl` с кодом 0 нормально. Если HTTPS не прошёл проверку, посмотрите `docker compose logs --tail=100 init-ssl apache nginx`. При отказе Let's Encrypt создаётся самоподписанный сертификат. До входа исправьте DNS и установите доверенный сертификат по [инструкции ниже](#установка-в-docker).
+
+### 4. Создайте первого администратора
+
+```bash
+cd /opt/homevlad
+bash docker/first-admin.sh
+printf 'Вход: https://%s/login/login.php\n' "$(sed -n 's/^DOMAIN=//p' .env)"
+```
+
+Нажмите Enter для выбора почты из `.env` или введите другую. Дважды введите пароль длиной 12–72 байта. Ввод скрыт. Команда работает только до создания первого администратора. Веб-установщик остаётся закрытым.
+
+### 5. Подключите Proxmox
+
+Войдите по ссылке из предыдущего шага. В админке создайте зону, добавьте ноду, настройте доверие TLS и служебный токен. Выполните настройку ноды, укажите сетевой пул и хранилище, добавьте тариф и образ. Проверьте создание тестовой ВМ. Параметры подключения зависят от вашей инфраструктуры.
+
+[Подробная настройка](#что-понадобится) · [Обновление Docker](#обновление-docker) · [Проекты](#проекты-в-личном-кабинете) · [Релизы](https://github.com/mortal2424/proxmox-billing-pub/releases/latest)
+
 ## v3.0.1.1 · Проекты и управление ресурсами
 
 - [Проекты](#проекты-в-личном-кабинете) разделяют доступ к ВМ, контейнерам и сетям. В разделе управления можно найти и переименовать проект, пригласить участника, назначить роль и перенести связанные ресурсы.
@@ -7,7 +72,9 @@
 - Добавлены операции с дополнительными дисками, синхронизация состояния гостей, сетевой граф, поддержка MikroTik CHR и настройка IPv4 для L3VPN через гостевой агент.
 - Обновлены графики и мобильная навигация в кабинете и админке.
 
-### Переход с v3.0.1.0
+### Переход с v3.0.1.0 без Docker
+
+В Docker из актуальной ветки main эти миграции выполняются автоматически при запуске. Для контейнеров используйте [обновление Docker](#обновление-docker).
 
 Сначала сохраните файлы экземпляра и резервную копию БД. На время обновления остановите фоновые задачи и закройте доступ к панели. После размещения исходников с сохранением локальной конфигурации выполните из корня панели для MariaDB (замените ИМЯ_БД).
 
@@ -442,29 +509,7 @@ bash /path/to/release/install/cloud-init/install-node-setup-access.sh /path/to/p
 
 ## Установка в Docker
 
-Понадобятся Git, Docker с Compose v2, домен с DNS-записью на сервер и доступные входящие порты 80 и 443. Для выпуска сертификата Let's Encrypt порт 80 должен быть свободен на время запуска `init-ssl`.
-
-```sh
-git clone --branch main https://github.com/mortal2424/proxmox-billing-pub.git
-cd proxmox-billing-pub
-cp .env.example .env
-chmod 600 .env
-mkdir -p webroot uploads logs backups docker/proxmox-tls
-openssl rand -base64 32
-```
-
-1. В `.env` укажите `DOMAIN` без схемы и порта, `EMAIL`, имя БД и пользователя. Замените примеры паролей в `DB_PASSWORD` и `MYSQL_ROOT_PASSWORD` уникальными значениями. Добавьте `PROXMOX_NODE_KEY`, как описано в разделе о шифровании.
-2. Запустите стек и проверьте журналы.
-
-   ```sh
-   docker compose config --quiet
-   docker compose up -d --build
-   docker compose ps
-   docker compose logs --tail=100 init-ssl apache nginx
-   ```
-
-3. Apache автоматически импортирует схему в пустую БД и создаёт `includes/config.php`. Откройте `https://<ваш-домен>/admin/create_admin.php` и создайте первого администратора. Ограничьте доступ к этому маршруту на время первичной настройки и закройте его после создания аккаунта.
-4. В админке добавьте узлы Proxmox, настройте тарифы и проверьте доступ к API и запуск консоли. Сбор метрик и списания уже настроены через cron внутри контейнера Apache.
+Выполните [первые пять шагов](#быстрая-установка-на-ubuntu-2404-lts). Скрипт `docker/setup.sh` запускается только на новой установке. При ручном заполнении `.env` используйте `.env.example`, отдельные случайные пароли БД и два разных значения `openssl rand -base64 32` для `PROXMOX_NODE_KEY` и `BILLING_TOTP_KEY`. Оставьте `HOMEVLAD_ENABLE_INSTALL=0` и создайте администратора через `bash docker/first-admin.sh`.
 
 При неудачной выдаче сертификата `init-ssl` создаёт самоподписанный сертификат. Перед публичным запуском убедитесь, что Nginx обслуживает домен с доверенным сертификатом, и проверьте процедуру его продления. Nginx читает сертификаты из тома `ssl-certs`, а Certbot хранит данные продления отдельно. Обновлённые файлы должны попасть в том, после чего Nginx должен перечитать конфигурацию.
 
@@ -504,26 +549,20 @@ docker compose logs --tail=100 apache nginx
 
 ### Обновление Docker
 
-Из существующего каталога установки сохраните резервные копии БД, загруженных файлов и конфигурации. Пример дампа из штатного контейнера БД:
+Для работающей установки с v3.0.1.0 и новее используйте прежний каталог и имя Compose-проекта. Сохраните резервную копию томов `db_data`, `panel-private`, `ssl-certs`, файлов `.env`, `uploads`, `backups` и приватных настроек вне сервера. Оставьте прежние ключи. Убедитесь, что в домашнем каталоге есть место для дампа. Запланируйте краткое окно обслуживания.
 
-```sh
-mkdir -p backups
-(umask 077; docker compose exec -T db sh -c \
-  'MYSQL_PWD="$MYSQL_PASSWORD" mariadb-dump --single-transaction -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
-  > "backups/pre-update-$(date +%F-%H%M%S).sql")
-```
-
-Проверьте, что команда завершилась успешно и дамп содержит схему и данные. Скопируйте `.env`, каталоги `uploads` и `backups` в защищённое хранилище за пределами сайта. Сохраните прежний `PROXMOX_NODE_KEY` и прежнее имя Compose-проекта, чтобы стек использовал тот же том БД.
-
-```sh
-git switch main
-git pull --ff-only origin main
-docker compose config --quiet
-docker compose up -d --build
+```bash
+cd /opt/homevlad
+git pull --ff-only origin main && bash docker/update.sh
 docker compose ps
+docker compose logs --tail=60 apache
 ```
 
-Образ Apache собирается из исходников текущего коммита main. Инициализация пропускает полный импорт для БД с существующими таблицами и перед запуском Apache добавляет отсутствующий столбец доступа к тестовым зонам. Для старой БД, созданной до появления пулов размещения, выполните после сборки `docker compose exec --user www-data apache php cronjobs/create_node_placement_pools.php`. Команда сохраняет существующие пулы и добавляет недостающие элементы схемы. Для сохранения данных оставляйте том `db_data` на месте. После пересборки повторите проверки из предыдущего раздела. Проверьте, что сохранились существующие ноды, тарифы и архивы, а в разделе «Обновления» отображается ожидаемая версия. Для контейнерной установки исходники, конфигурацию Nginx и службы обновляйте пересборкой из актуального `main`. Изменения файлов внутри контейнера исчезнут при его пересоздании.
+Если путь установки другой, замените `/opt/homevlad`. Скрипт пересобирает Apache и Nginx, переносит ключ старого контейнера в постоянный том, останавливает Apache и сохраняет дамп БД и копию `.env` в закрытый каталог `$HOME/homevlad-update-…`. Чтобы выбрать другую директорию, задайте существующий `HOMEVLAD_DUMP_DIR` вне сайта. После успешного дампа скрипт пересоздаёт Apache, ждёт готовности и пересоздаёт Nginx. БД и тома сохраняются.
+
+При старте контейнера панель блокирует одновременные миграции, проверяет журнал `homevlad_schema_migrations`, применяет недостающие шаги и проверяет схему. Новые SQL-файлы требуют регистрации в `docker/migrate.php`. Полная схема импортируется только в пустую БД. Если проверка не прошла, Apache и cron не запускаются. Смотрите `docker compose logs --tail=100 apache`. Исправьте причину и выполните `docker compose up -d --no-deps apache`. При необходимости восстановите совместимую пару образа и БД из резервной копии. Не применяйте `docker compose down -v` для обновления.
+
+После обновления проверьте вход, ноды, баланс и ресурсы. Для проверки версии выполните команду ниже.
 
 Для перехода на Pre-release1.1 сохраните том MariaDB, каталоги `uploads` и `backups`, имя Compose-проекта, `PROXMOX_NODE_KEY` и приватные файлы лицензии и VNC. Для установки конкретного выпуска перед пересборкой можно выполнить `git switch --detach v2.5.1-Pre-release1.1`.
 

@@ -1,1 +1,3 @@
 /.docker-private/
+/.env
+/includes/config.php

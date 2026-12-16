@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
 # Cron does not inherit the container environment. Share only this non-secret setting.
 backup_db_local=0
@@ -24,7 +24,7 @@ echo "⏳ Waiting for database connection..."
 
 MAX_TRIES=30
 COUNT=0
-until mysql -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --ssl=0 -e "SELECT 1" &>/dev/null; do
+until MYSQL_PWD="$DB_PASSWORD" mysql -h"$DB_HOST" -u"$DB_USER" --ssl=0 -e "SELECT 1" &>/dev/null; do
     COUNT=$((COUNT+1))
     if [ $COUNT -ge $MAX_TRIES ]; then
         echo "❌ Database not available after $MAX_TRIES attempts. Exiting."
@@ -36,38 +36,7 @@ done
 
 echo "✅ Database is ready."
 
-TABLE_COUNT=$(mysql -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --ssl=0 -D"$DB_NAME" -e "SHOW TABLES" | wc -l)
-if [ "$TABLE_COUNT" -lt 2 ]; then
-    echo "📦 Database is empty. Importing /var/www/html/install/sql-install.sql"
-    mysql -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --ssl=0 -D"$DB_NAME" < /var/www/html/install/sql-install.sql
-    echo "✅ Import finished."
-else
-    echo "ℹ️ Database already has tables, skipping import."
-fi
-
-CONFIG_FILE=/var/www/html/includes/config.php
-if [ ! -f "$CONFIG_FILE" ]; then
-    echo "⚙️ Generating includes/config.php from config.php.simple..."
-    cp /var/www/html/includes/config.php.simple "$CONFIG_FILE"
-    ENCRYPTION_KEY=$(php -r "echo bin2hex(random_bytes(16));")
-    sed -i \
-        -e "s|define('DB_HOST', '')|define('DB_HOST', '${DB_HOST}')|" \
-        -e "s|define('DB_NAME', '')|define('DB_NAME', '${DB_NAME}')|" \
-        -e "s|define('DB_USER', '')|define('DB_USER', '${DB_USER}')|" \
-        -e "s|define('DB_PASS', '')|define('DB_PASS', '${DB_PASSWORD}')|" \
-        -e "s|define('ENCRYPTION_KEY', '')|define('ENCRYPTION_KEY', '${ENCRYPTION_KEY}')|" \
-        "$CONFIG_FILE"
-    chown root:www-data "$CONFIG_FILE"
-    chmod 0640 "$CONFIG_FILE"
-    echo "✅ includes/config.php created."
-else
-    echo "ℹ️ includes/config.php already exists, skipping generation."
-fi
-
-php /var/www/html/cronjobs/create_cloud_image_settings.php
-php /var/www/html/cronjobs/create_guest_initial_passwords.php
-php /var/www/html/cronjobs/create_mobile_device_tokens.php
-php /var/www/html/tools/migrate-zone-access.php
-php /var/www/html/tools/migrate-account-security.php
-
+cd /var/www/html
+php docker/configure.php
+php docker/migrate.php
 echo "✅ Init script finished."

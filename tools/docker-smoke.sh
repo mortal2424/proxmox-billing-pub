@@ -82,6 +82,17 @@ ready
 "${compose[@]}" exec -T --user www-data apache php /tmp/licensing_config_test.php /var/www/html
 image_version=$("${compose[@]}" exec -T apache php -r 'require "includes/version.php"; echo HOMEVLAD_VERSION;')
 echo "Built Docker image for $image_version"
+schema_state() {
+    "${compose[@]}" exec -T --user www-data apache php -r '
+        require "includes/db.php";
+        $db=(new Database())->getConnection();
+        $log=$db->query("SELECT migration,applied_at FROM homevlad_schema_migrations ORDER BY migration")->fetchAll();
+        if(count($log)<5) exit(1);
+        echo hash("sha256",ENCRYPTION_KEY.json_encode($log));'
+}
+initial_schema=$(schema_state)
+"${compose[@]}" exec -T apache php docker/migrate.php
+test "$initial_schema" = "$(schema_state)"
 wrong_host=$("${https[@]}" -H 'Host: unknown.example.invalid' -o /dev/null -w '%{http_code}' "$web/")
 test "$wrong_host" = 421
 "${compose[@]}" exec -T nginx nginx -t
@@ -246,4 +257,5 @@ done
 "${compose[@]}" exec -T --user www-data apache grep -Fqx refreshed /var/lib/homevlad-private/license/worker-refresh
 "${compose[@]}" exec -T --user www-data apache php -r 'require "includes/console_settings.php"; $status=consoleBrokerStatus(); if ($status["status"]!=="ok" || consoleSettings()["ticket_ttl"]!==45) exit(1);'
 test "$image_version" = "$("${compose[@]}" exec -T apache php -r 'require "includes/version.php"; echo HOMEVLAD_VERSION;')"
+test "$initial_schema" = "$(schema_state)"
 echo "Recreated the $image_version image and verified the existing database"
