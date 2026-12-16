@@ -600,3 +600,43 @@ html[data-panel-interface="new"] .cloud-guests td:nth-child(3) {
         overflow-y: auto;
     }
 }
+
+html[data-panel-interface="new"] .aw-guest-table {
+    min-block-size: 0;
+}
+html[data-panel-interface="new"] .aw-guest-table .aw-table :is(td, th):first-child {
+    min-inline-size: 11rem;
+}
+html[data-panel-interface="new"] .aw-guest-table .aw-row-name {
+    overflow-wrap: anywhere;
+}
+@media (min-width: 1051px) and (max-width: 1330px) {
+    html[data-panel-interface="new"] .ui-customer-overview:not(.ui-project-overview) {
+        grid-template-areas: "balance quotas" "inventory inventory" "activity expenses";
+    }
+}
+@media (min-width: 1051px) {
+    html[data-panel-interface="new"] .cloud-table-wrap .cloud-guests {
+        min-inline-size: 0;
+        table-layout: fixed;
+    }
+    html[data-panel-interface="new"] .cloud-guests :is(th, td) {
+        padding-inline: .5rem;
+    }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(1) { inline-size: 26%; }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(2) { inline-size: 20%; }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(3) { inline-size: 17%; }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(4) { inline-size: 16%; }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(5) { inline-size: 14%; }
+    html[data-panel-interface="new"] .cloud-guests th:nth-child(6) { inline-size: 7%; }
+    html[data-panel-interface="new"] .cloud-guests .cloud-guest-name {
+        min-inline-size: 0;
+        gap: .45rem;
+    }
+}
+@media (max-width: 420px) {
+    html[data-panel-interface="new"] :is(.portal-brand,.aw-brand) {
+        font-size: .84rem;
+        gap: .3rem;
+    }
+}

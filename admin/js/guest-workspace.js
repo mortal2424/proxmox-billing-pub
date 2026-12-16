@@ -19,6 +19,7 @@
     const key = guest => [guest.nodeId,guest.type,guest.vmid].join(':');
     let inventory = Object.values(meta);
     let selection;
+    let detailTrigger;
     let tab = 'general';
     let page = 0;
     let filtered = [];
@@ -72,6 +73,7 @@
             name.append(icon,title);
             name.setAttribute('aria-expanded', String(row.hasAttribute('data-selected')));
             name.setAttribute('aria-controls','aw-detail');
+            if (newInterface) name.dataset.guestKey = key(guest);
             name.addEventListener('click', () => select(guest));
             const more = element('button','···','aw-row-menu');
             more.type = 'button';
@@ -102,6 +104,10 @@
         byId('aw-action-status').textContent = '';
         drawDetail();
         drawList();
+        if (newInterface) {
+            detailTrigger = key(guest);
+            byId('aw-close').focus();
+        }
     }
 
     function drawDetail() {
@@ -287,7 +293,11 @@
         selection = undefined;
         drawDetail();
         drawList();
-        search.focus();
+        const trigger = newInterface && detailTrigger
+            ? [...body.querySelectorAll('[data-guest-key]')].find(button => button.dataset.guestKey === detailTrigger)
+            : null;
+        (trigger || search).focus();
+        detailTrigger = null;
     });
     byId('aw-prev').addEventListener('click', () => { page--; drawList(); });
     byId('aw-next').addEventListener('click', () => { page++; drawList(); });

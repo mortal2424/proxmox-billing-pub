@@ -25,6 +25,22 @@ const screens = {
     ],
 };
 
+const otherScreens = {
+    customer: [
+        '/templates/my_networks.php', '/templates/projects.php', '/templates/monitoring.php',
+        '/templates/billing.php?view=usage', '/templates/support.php', '/templates/settings.php#security',
+        '/templates/telegram.php', '/templates/two_factor.php', '/docs/docs.php',
+    ],
+    admin: [
+        '/admin/proxmox.php?view=nodes', '/admin/vms.php', '/admin/vm_add.php',
+        '/admin/add_node.php', '/admin/add_cluster.php', '/admin/l3vpn.php', '/admin/image.php',
+        '/admin/user_add.php', '/admin/quotas.php', '/admin/payments.php', '/admin/payment_add.php',
+        '/admin/ticket.php', '/admin/docs_categories.php', '/admin/docs_editor.php?action=create',
+        '/admin/captcha_settings.php', '/admin/google_settings.php', '/admin/legal_info.php',
+        '/admin/console_settings.php', '/admin/license_status.php', '/admin/backup.php',
+        '/admin/logs.php', '/admin/update.php',
+    ],
+};
 async function openPage(page, route) {
     const response = await page.goto(base + route, {waitUntil: 'domcontentloaded'});
     assert.equal(response?.status(), 200, route);
@@ -190,8 +206,44 @@ async function reportLayout(page) {
                 }
             }
         }
-        await fs.writeFile(path.join(output, 'checks.json'), JSON.stringify({results, violations}, null, 2));
+        const routeChecks = [];
+        for (const role of ['customer', 'admin']) {
+            await account(role);
+            for (const route of otherScreens[role]) {
+                try {
+                    await page.setViewportSize({width: 1280, height: 900});
+                    await openPage(page, route);
+                    await variant(page, 'new');
+                    const layout = await reportLayout(page);
+                    assert.ok(layout.pageWidth <= 1282, JSON.stringify(layout));
+                    const diagnostics = await page.locator('body').innerText();
+                    assert.ok(!/Fatal error|Uncaught PDOException|Database connection error/.test(diagnostics), 'PHP error');
+                    routeChecks.push({role, route, result: 'rendered'});
+                } catch (error) {
+                    routeChecks.push({role, route, result: String(error)});
+                }
+            }
+        }
+
+        await account('admin');
+        await page.setViewportSize({width: 390, height: 860});
+        await openPage(page, '/admin/proxmox.php');
+        const guest = page.getByRole('button', {name:/^demo-compute-admin/}).first();
+        await guest.press('Enter');
+        await page.locator('#aw-detail').waitFor({state:'visible'});
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'aw-close');
+        await page.keyboard.press('Escape');
+        await page.locator('#aw-detail').waitFor({state:'hidden'});
+        assert.ok(await guest.evaluate(node => document.activeElement === node), 'Focus did not return to the VM row');
+        await page.setViewportSize({width: 1440, height: 1000});
+        await page.locator('#aw-theme').click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+        await page.screenshot({path:path.join(output, 'admin-guests-dark-1440.png')});
+        await page.locator('#aw-theme').click();
+
+        await fs.writeFile(path.join(output, 'checks.json'), JSON.stringify({results, violations, routeChecks}, null, 2));
         assert.deepEqual(violations, [], 'Layout or route errors, see checks.json');
+        assert.deepEqual(routeChecks.filter(check => check.result !== 'rendered'), [], 'Additional routes need review');
     } catch (error) {
         await page.screenshot({path: path.join(output, 'failure.png')}).catch(() => {});
         throw error;
