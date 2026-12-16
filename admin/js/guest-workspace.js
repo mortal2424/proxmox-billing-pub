@@ -26,6 +26,7 @@
     let loading = false;
     let historyRequest;
     const query = new URLSearchParams(location.search);
+    const newInterface = document.documentElement.dataset.panelInterface === 'new';
 
     function element(tag, text, className) {
         const item = document.createElement(tag);
@@ -196,7 +197,7 @@
                 selection = inventory.find(guest => String(guest.vmid) === query.get('vmid') && String(guest.nodeId) === query.get('node'));
                 query.delete('vmid');
             }
-            if (!selection && matchMedia('(min-width:1191px)').matches && page === 0 && !detail.hasAttribute('data-closed')) selection = inventory[0];
+            if (!selection && !newInterface && matchMedia('(min-width:1191px)').matches && page === 0 && !detail.hasAttribute('data-closed')) selection = inventory[0];
             notice.textContent = errors.length ? 'Нет свежих данных с нод: ' + errors.join(', ') + '. Для них показаны записи биллинга.' : '';
         } finally {
             loading = false;
@@ -274,6 +275,11 @@
         }
     });
     for (const button of document.querySelectorAll('[data-aw-tab]')) button.addEventListener('click', () => { tab = button.dataset.awTab; drawDetail(); });
+    if (newInterface) {
+        detail.addEventListener('keydown', event => {
+            if (event.key === 'Escape') byId('aw-close').click();
+        });
+    }
     byId('aw-close').addEventListener('click', () => {
         historyRequest?.abort();
         byId('aw-metric-history').hidden = true;

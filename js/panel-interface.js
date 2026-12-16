@@ -25,7 +25,7 @@
         // a POST. Remove it on the next page without changing any filter.
         const separator = location.search ? '&' : '?';
         location.replace(location.pathname + location.search + separator + '__panel_interface=' + choice + location.hash);
-    });
+    }, {capture: true});
 
     if (document.documentElement.dataset.panelInterface !== 'new') return;
 

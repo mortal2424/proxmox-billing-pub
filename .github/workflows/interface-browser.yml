@@ -35,4 +35,7 @@ jobs:
         if: always()
         with:
           name: interface-browser
-          path: ${{ runner.temp }}/homevlad-interface/
+          path: |
+            ${{ runner.temp }}/homevlad-interface/*.png
+            ${{ runner.temp }}/homevlad-interface/checks.json
+            ${{ runner.temp }}/homevlad-interface/php.log

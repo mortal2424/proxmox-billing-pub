@@ -538,3 +538,65 @@ html[data-panel-interface="new"] :is(.customer-map-viewport,.cloud-chart) {
         max-inline-size: 100%;
     }
 }
+
+html[data-panel-interface="new"] body:is(.workspace,.admin-cloud-background) {
+    background-image: linear-gradient(
+        color-mix(in srgb, var(--ui-canvas) 96%, transparent),
+        color-mix(in srgb, var(--ui-canvas) 96%, transparent)
+    ), var(--cloud-background-image, none);
+}
+html[data-panel-interface="new"] :is(.workspace-sidebar,.aw-nav) {
+    border-radius: .5rem;
+}
+html[data-panel-interface="new"] :is(.portal-balance,.an-overview,.workspace-menu-search,.an-search) {
+    border-color: var(--ui-rail-border);
+    background-color: #242a3a;
+    color: #f2f3fb;
+}
+html[data-panel-interface="new"] :is(.portal-create-resource,.aw-nav .an-create) {
+    border-color: #685ae3;
+    color: #fff;
+    background: #5145cf;
+}
+html[data-panel-interface="new"] :is(.portal-brand small,.aw-brand span,.aw-mode,.cloud-main a:not(.cloud-primary)) {
+    color: var(--ui-action);
+}
+html[data-panel-interface="new"] :is(.aw-main,.aw-service-page,.aw-titlebar,.aw-top) {
+    --ink: var(--ui-ink);
+    --muted: var(--ui-muted);
+    --surface: var(--ui-paper);
+    --line: var(--ui-line);
+    --accent: var(--ui-action);
+    --button: var(--ui-action);
+    --tint: var(--ui-selected);
+    --soft: var(--ui-soft);
+}
+html[data-panel-interface="new"] .aw-guest-metrics.ui-dashboard-band {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html[data-panel-interface="new"] .aw-guest-metrics.ui-dashboard-band > * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+html[data-panel-interface="new"] .cloud-table-wrap .cloud-guest-more {
+    display: inline-grid;
+    min-inline-size: 2.15rem;
+    min-block-size: 2.15rem;
+    place-items: center;
+    white-space: nowrap;
+}
+html[data-panel-interface="new"] .cloud-guests :is(td, th):nth-child(3) {
+    min-inline-size: 7.65rem;
+}
+html[data-panel-interface="new"] .cloud-guests td:nth-child(3) {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+    html[data-panel-interface="new"] .aw-guest-metrics.ui-dashboard-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .profile-menu:has(.panel-interface-choice) {
+        max-block-size: min(70dvh, 38rem);
+        overflow-y: auto;
+    }
+}

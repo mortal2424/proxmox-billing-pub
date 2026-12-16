@@ -80,5 +80,5 @@ require __DIR__ . '/workspace-head.php';
     </div>
 </main>
 <script id="aw-inventory" type="application/json"><?= json_encode(['nodes'=>$inventoryNodes,'meta'=>(object) $metadata,'csrf'=>formCsrfToken()], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
-<script src="/admin/js/guest-workspace.js?v=2" defer></script>
+<script src="/admin/js/guest-workspace.js?v=3" defer></script>
 </body></html>
