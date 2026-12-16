@@ -491,7 +491,7 @@ html[data-panel-interface="new"] .cloud-activity .cloud-empty {
     padding: 1rem;
 }
 html[data-panel-interface="new"] .cloud-main :is(.cloud-primary,.cloud-finances .cloud-primary),
-html[data-panel-interface="new"] .aw-top + .aw-nav ~ .aw-main .aw-primary {
+html[data-panel-interface="new"] :is(.aw-main,.guest-workspace) .aw-primary {
     background-color: var(--ui-action);
     color: var(--ui-action-ink);
     border-color: var(--ui-action);
@@ -601,7 +601,7 @@ html[data-panel-interface="new"] :is(.customer-map-viewport,.cloud-chart) {
     }
 }
 
-html[data-panel-interface="new"] body:is(.workspace,.admin-cloud-background) {
+html[data-panel-interface="new"][data-panel-palette] body:is(.workspace,.admin-cloud-background) {
     background: var(--ui-canvas);
 }
 html[data-panel-interface="new"] :is(.workspace-sidebar,.aw-nav) {
@@ -973,5 +973,16 @@ html[data-panel-interface="new"] .ui-customer-overview .cloud-inventory .cloud-t
 @media (max-width: 420px) {
     html[data-panel-interface="new"] .interface-sections :is(.workspace-nav,.an-scroll nav) {
         grid-template-columns: minmax(0,1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    html[data-panel-interface="new"] .cloud-guests .cloud-status {
+        max-inline-size: none;
+        white-space: nowrap;
+    }
+    html[data-panel-interface="new"] .cloud-guests .cloud-guest td {
+        padding: .15rem .75rem;
+        border: 0;
     }
 }
