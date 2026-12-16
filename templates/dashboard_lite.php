@@ -78,7 +78,9 @@ $ownsDashboard = $userId === (int) $_SESSION['user']['id'];
                 <h1>Обзор</h1>
                 <div class="cloud-quick" aria-label="Быстрые действия">
                     <?= projectReadOnly() ? '' : homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ресурсы', $orderBlock) ?>
-                    <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить</a>
+                    <?php if (!$newOverview || !$ownsDashboard): ?>
+                        <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить</a>
+                    <?php endif ?>
                     <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
                 </div>
             </header>
@@ -163,9 +165,6 @@ $ownsDashboard = $userId === (int) $_SESSION['user']['id'];
                     <?php endif; ?>
                 </section>
 
-                <?php if ($newOverview && $ownsDashboard): ?>
-                    <?php require __DIR__ . '/headers/interface_activity.php'; ?>
-                <?php endif ?>
             </div>
         </main>
     </div>

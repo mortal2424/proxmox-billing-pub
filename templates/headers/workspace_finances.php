@@ -26,6 +26,7 @@ $financeMoney = static fn ($value) => number_format((float) $value, 2, ',', ' ')
         <a href="/templates/billing.php#topup">Пополнить баланс →</a>
     </aside>
     <?php endif; endif; ?>
+<?php if (!empty($newOverview)): ?><div class="ui-wallet"><?php endif ?>
 <section class="cloud-panel cloud-finances" aria-labelledby="cloud-billing">
     <header class="cloud-section-head cloud-balance">
         <div>
@@ -39,6 +40,10 @@ $financeMoney = static fn ($value) => number_format((float) $value, 2, ',', ' ')
         <div><dt><i class="fas fa-credit-card" aria-hidden="true"></i> Последний платёж<?= $lastPayment ? ' · ' . date('d.m.Y', strtotime($lastPayment['created_at'])) : '' ?></dt><dd><?= $lastPayment ? $financeMoney($lastPayment['amount']) : '—' ?></dd></div>
     </dl>
 </section>
+<?php if (!empty($newOverview)): ?>
+    <?php require __DIR__ . '/interface_activity.php'; ?>
+</div>
+<?php endif ?>
 <section class="cloud-panel cloud-expenses" aria-labelledby="cloud-expenses-title">
     <header class="cloud-section-head">
         <div>

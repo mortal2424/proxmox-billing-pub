@@ -86,6 +86,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_quotas'])) {
     }
 }
 
+// Read the existing session for the site header after handling the request.
+if (session_status() === PHP_SESSION_NONE) {
+    session_start(['read_and_close' => true]);
+}
 $title = "Управление квотами | HomeVlad Cloud";
 require 'admin_header.php';
 ?>

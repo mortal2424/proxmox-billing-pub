@@ -22,6 +22,7 @@ file_put_contents("includes/config.php", $template);
 # workers, notification services, backup jobs or services from Compose.
 MYSQL_PWD=fixture-only mariadb --host=127.0.0.1 --user=root homevlad_browser < install/sql-install.sql
 php docker/migrate.php
+MYSQL_PWD=fixture-only mariadb --host=127.0.0.1 --user=root homevlad_browser < migrations/20261125_web_login_captcha.sql
 php -d "session.save_path=$fixtures/sessions" tools/seed-interface-browser.php > "$fixtures/sessions.json"
 printf '{"format":1,"releases":[]}\n' > backups/updates/catalog.json
 # The fixture Proxmox node is a loopback record on a closed port.

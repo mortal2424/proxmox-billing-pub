@@ -20,7 +20,7 @@ function panelInterfaceRole(): ?string
     }
     $path = $_SERVER['SCRIPT_NAME'] ?? '';
     if (str_starts_with($path, '/admin/')) {
-        return 'admin';
+        return empty($_SESSION['user']['is_admin']) ? null : 'admin';
     }
     if (str_starts_with($path, '/templates/') || str_starts_with($path, '/docs/')) {
         return 'customer';
