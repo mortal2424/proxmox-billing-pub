@@ -11,6 +11,7 @@ function l3vpnMigrate(PDO $pdo): void
 {
     withGuestOperationLocks(['l3vpn-registry'],static function() use ($pdo): void {
         if (!privateNetworksReady($pdo)) throw new DomainException('Сначала примените миграцию приватных сетей');
+        $pdo->exec(file_get_contents(__DIR__.'/../install/l3vpn-jobs.sql'));
         $schema=file_get_contents(__DIR__.'/../install/l3vpn.sql');
         if ($schema===false) throw new RuntimeException('Не удалось загрузить схему L3VPN');
         foreach (explode(';',$schema) as $statement) {

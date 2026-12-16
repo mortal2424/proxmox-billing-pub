@@ -7,6 +7,14 @@ checkAuth();
 $pdo=(new Database())->getConnection();
 require_once __DIR__.'/headers/workspace_preference.php';
 $userId=(int)$_SESSION['user']['id'];
+require_once __DIR__.'/../includes/l3vpn_jobs.php';
+if ($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['vpn_jobs'])) {
+    session_write_close();
+    header('Cache-Control: no-store');
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(vpnJobList($pdo,$userId),JSON_THROW_ON_ERROR);
+    exit;
+}
 $q=$pdo->prepare('SELECT * FROM users WHERE id=?'); $q->execute([$userId]); $user=$q->fetch(PDO::FETCH_ASSOC);
 header('Cache-Control: no-store');
 $_SESSION['private_network_csrf']??=bin2hex(random_bytes(32));
@@ -27,9 +35,14 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             if (!$vpnReady) throw new DomainException('Межзонные сети ещё не настроены');
             $id=(int)($_POST['vpn_id']??0);
             if ($action!=='vpn_create' && $id<1) throw new DomainException('Межзонная сеть не найдена');
-            $ticket=$action==='vpn_delete' ? l3vpnRequestDelete($pdo,$userId,$id) :
-                l3vpnRequest($pdo,$userId,$action==='vpn_create'?0:$id,$_POST['vpn_nodes']??null,
+            if ($action==='vpn_delete') $ticket=l3vpnRequestDelete($pdo,$userId,$id);
+            else {
+                $job=enqueueVpn($pdo,$userId,$action==='vpn_create'?0:$id,$_POST['vpn_nodes']??null,
                     (string)($_POST['name']??''),(string)($_POST['subnet']??''));
+                $_SESSION['private_network_flash']='Задание №'.$job.' принято. Можно закрыть страницу.';
+                header('Location: /templates/my_networks.php#vpn-jobs',true,303);
+                exit;
+            }
         } elseif ($action==='create') createPrivateNetwork($pdo,$userId,(int)($_POST['node_id']??0),(string)($_POST['name']??''),(string)($_POST['subnet']??''));
         elseif ($action==='services') configurePrivateNetworkServices($pdo,$userId,(int)($_POST['network_id']??0),isset($_POST['nat_enabled']),isset($_POST['dhcp_enabled']));
         else privateNetworkMutate($pdo,$userId,(int)($_POST['network_id']??0),(string)$action,(int)($_POST['vm_id']??0));

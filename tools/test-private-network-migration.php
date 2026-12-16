@@ -24,6 +24,11 @@ try {
     if (l3vpnReady($p)) throw new RuntimeException('Legacy schema reported ready');
     l3vpnMigrate($p);
     l3vpnMigrate($p);
+    require_once __DIR__.'/../includes/l3vpn_jobs.php';
+    $p->exec("INSERT INTO l3vpn_jobs(user_id,payload,active_key) VALUES(1,'[0,[1,2],\"Example\",\"10.0.0.0/24\"]','same')");
+    $job=$p->lastInsertId();
+    $p->exec("INSERT INTO l3vpn_jobs(user_id,payload,active_key) VALUES(1,'[]','same') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)");
+    if($job!==$p->lastInsertId()||vpnJobList($p,2)||count(vpnJobList($p,1))!==1)throw new RuntimeException('Queue deduplication or ownership failed');
     if($p->query('SELECT l3vpn_bridge FROM proxmox_nodes WHERE id=2')->fetchColumn()!==null)throw new RuntimeException('Migration unexpectedly selected an external bridge');
     if (!l3vpnReady($p) || (int)$p->query('SELECT COUNT(*) FROM private_networks WHERE transport_port IS NULL')->fetchColumn()!==1 ||
         $p->query('SELECT state FROM private_network_members')->fetchColumn()!=='ready') {

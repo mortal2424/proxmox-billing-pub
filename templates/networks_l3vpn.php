@@ -12,6 +12,18 @@ $renderVpnChoices=static function(array $choices,array $endpoints=[]): void {
 ?>
 <section class="pn-card" aria-labelledby="pn-vpn-heading">
     <h2 id="pn-vpn-heading">Межзонные сети L3VPN</h2>
+    <?php $jobs=vpnJobList($pdo,$userId); if ($jobs): ?>
+    <div id="vpn-jobs" role="status" style="scroll-margin-top:90px">
+        <?php foreach ($jobs as $job): ?>
+        <p data-job="<?= $job['id'] ?>" data-busy="<?= (int)$job['busy'] ?>">
+            <strong>№<?= $job['id'] ?> · <?= pnEscape($job['name']) ?></strong>
+            <span><?= pnEscape($job['status']) ?></span>
+            <?php if ($job['ticket']): ?><a href="/templates/support.php?ticket_id=<?= $job['ticket'] ?>">Тикет №<?= $job['ticket'] ?></a><?php endif; ?>
+        </p>
+        <?php endforeach; ?>
+    </div>
+    <script src="/js/vpn-jobs.js?v=1" defer></script>
+    <?php endif; ?>
     <?php $canRequestVpn=$vpnReady && count($vpnChoices)>=2; ?>
     <details class="pn-service-disclosure pn-vpn-create">
         <summary><i class="fas fa-plus" aria-hidden="true"></i><span>Создать VLAN-сеть между нодами</span></summary>
