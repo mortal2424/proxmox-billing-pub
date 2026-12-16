@@ -32,7 +32,16 @@
 .hub-list{background:var(--bg-secondary,#f5f8fb);border-right:1px solid var(--line)}
 .hub-list h2,.hub-content header,.hub-create,.hub-rows label,.hub-stats a{display:flex;align-items:center;gap:10px}
 .hub-list h2 small,.hub-content header button,.hub-stats b,.hub-rows small{margin-left:auto}
-.hub-create{margin:18px 0 12px}
+.project-page .hub-create{margin:16px 0 12px}
+.project-page #hub-search{margin-bottom:6px}
+@media(max-width:680px){
+.project-page #hub-rename{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.project-page #hub-rename input{grid-column:1/-1;width:100%}
+.project-page #hub-rename button{justify-content:center}
+.project-page .hub-content header{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.project-page .hub-content header .pn-badge{justify-self:end}
+.project-page .hub-content header button{grid-column:1/-1;justify-self:start}
+}
 .hub-create input,.project-hub .project-line>*{min-width:0;box-sizing:border-box}
 .hub-create button{flex:none}
 .project-page .hub-list input{width:100%;box-sizing:border-box;min-height:40px}
