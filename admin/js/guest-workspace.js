@@ -83,13 +83,7 @@
             }
             body.append(row);
         }
-        if (!filtered.length && !loading) {
-            const row = element('tr');
-            const cell = element('td','ВМ и контейнеры не найдены.');
-            cell.colSpan = 7;
-            row.append(cell);
-            body.append(row);
-        }
+        byId('aw-guest-empty').hidden = loading || filtered.length > 0;
         byId('aw-filtered').textContent = filtered.length + ' ВМ';
         byId('aw-page-summary').textContent = filtered.length ? 'Показано ' + (offset + 1) + '–' + Math.min(offset + perPage, filtered.length) + ' из ' + filtered.length : '';
         byId('aw-page-number').textContent = (page + 1) + ' / ' + pages;
@@ -166,6 +160,7 @@
     async function loadInventory() {
         if (loading) return;
         loading = true;
+        byId('aw-guest-empty').hidden = true;
         const notice = byId('aw-inventory-status');
         notice.textContent = 'Загружаем данные с нод…';
         const loaded = new Set();

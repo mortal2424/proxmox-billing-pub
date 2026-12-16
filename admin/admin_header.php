@@ -33,7 +33,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <link rel="stylesheet" href="/css/themes.css">
     <?= $adminHeadContent ?? '' ?>
     <link rel="stylesheet" href="/admin/css/customer-palette.css?v=1">
-    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=3">
+    <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=4">
     <link rel="stylesheet" href="/admin/css/admin-shared.css?v=2">
     <?php if ($recordListPage || $recordFormPage || $maintenancePage): ?>
         <link rel="stylesheet" href="/admin/css/admin-records.css?v=2">
@@ -51,7 +51,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
         <script src="/admin/js/admin-records.js?v=1" defer></script>
     <?php endif; ?>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
-    <script src="/admin/js/admin-workspace.js?v=4" defer></script>
+    <script src="/admin/js/admin-workspace.js?v=5" defer></script>
     <?php require_once __DIR__.'/../includes/cloud_background_head.php'; ?>
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">

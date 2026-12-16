@@ -625,9 +625,12 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
 
         .chart-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
             gap: 20px;
         }
+
+        .chart-row, .chart-box { min-width: 0; }
+        .chart-box canvas { max-width: 100%; }
 
         .chart-box {
             background: var(--nodes-card-bg);

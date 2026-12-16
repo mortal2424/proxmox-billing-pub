@@ -56,6 +56,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.css">
     <link rel="stylesheet" href="/css/themes.css">
+    <link rel="stylesheet" href="/css/metrics-dialog.css?v=1">
     <style>
         :root {
             --primary-gradient: linear-gradient(135deg, #0e1727 0%, #172438 100%);
@@ -291,6 +292,19 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
         }
 
         /* Секции с ВМ и контейнерами */
+        .guest-jumps { display: none; }
+        @media (max-width: 767px) {
+            .guest-jumps { display: flex; gap: 8px; margin-bottom: 14px; }
+            .guest-jumps a {
+                padding: 10px 14px;
+                border-radius: 8px;
+                background: var(--workspace-surface);
+                color: var(--mint-text);
+                font-weight: 600;
+            }
+            .vm-section { scroll-margin-top: 84px; }
+        }
+
         .vm-section {
             background: white;
             border-radius: 16px;
@@ -1353,6 +1367,10 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             </div>
 
             <?php if ($workspaceLite): ?>
+            <nav class="guest-jumps" aria-label="Перейти к ресурсам">
+                <a href="#guest-vms">К ВМ</a>
+                <a href="#guest-containers">К контейнерам</a>
+            </nav>
             <div class="cloud-columns guest-finances">
                 <?php $financeUserId = (int) $user_id; require __DIR__ . '/headers/workspace_finances.php'; ?>
             </div>
@@ -1370,7 +1388,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             <?php endif; ?>
 
             <!-- Виртуальные машины -->
-            <section class="vm-section">
+            <section class="vm-section" id="guest-vms" tabindex="-1">
                 <div class="vm-list-header">
                     <h2 class="section-title">
                         <i class="fas fa-list"></i> Виртуальные машины
@@ -1412,7 +1430,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             </section>
 
             <!-- Контейнеры -->
-            <section class="vm-section">
+            <section class="vm-section" id="guest-containers" tabindex="-1">
                 <div class="vm-list-header">
                     <h2 class="section-title">
                         <i class="fas fa-list"></i> Список виртуальных контейнеров (LXC)
@@ -1483,11 +1501,11 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
     </div>
 
     <!-- Модальное окно для метрик -->
-    <div id="metricsModal" class="metrics-modal">
+    <dialog data-metrics id="metricsModal" class="metrics-modal" aria-labelledby="metricsModalTitle">
         <div class="metrics-modal-content">
             <div class="metrics-modal-header">
                 <h3 class="metrics-modal-title" id="metricsModalTitle">Метрики</h3>
-                <button class="metrics-modal-close" id="metricsModalClose">&times;</button>
+                <button type="button" autofocus aria-label="Закрыть метрики" class="metrics-modal-close" id="metricsModalClose">&times;</button>
             </div>
 
             <div class="timeframe-filter">
@@ -1529,7 +1547,8 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                 </div>
             </div>
         </div>
-    </div>
+    </dialog>
+    <script src="/js/metrics-dialog.js?v=1" defer></script>
     <?php if ($workspaceLite): ?></div><?php endif; ?>
 
     <?php
@@ -1599,14 +1618,14 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
 
             // Обработчики для модального окна метрик
             document.getElementById('metricsModalClose').addEventListener('click', function() {
-                document.getElementById('metricsModal').style.display = 'none';
+                document.getElementById('metricsModal').close();
             });
 
             // Закрытие модального окна при клике вне его
             window.addEventListener('click', function(event) {
                 const modal = document.getElementById('metricsModal');
                 if (event.target === modal) {
-                    modal.style.display = 'none';
+                    modal.close();
                 }
             });
 
@@ -2332,7 +2351,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                     const card = this.closest('.vm-card');
                     const vm_id = card.dataset.vmid;
                     const vm_name = card.querySelector('.vm-name').textContent;
-                    openMetricsModal(card.dataset.id, vm_name, 'qemu');
+                    openMetricsModal(this, card.dataset.id, vm_name, 'qemu');
                 });
             });
         }
@@ -2374,7 +2393,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
                     const card = this.closest('.vm-card');
                     const vm_id = card.dataset.vmid;
                     const vm_name = card.querySelector('.vm-name').textContent;
-                    openMetricsModal(card.dataset.id, vm_name, 'lxc');
+                    openMetricsModal(this, card.dataset.id, vm_name, 'lxc');
                 });
             });
         }
@@ -2476,7 +2495,9 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
         }
 
         // Функция для открытия модального окна с метриками
-        function openMetricsModal(vm_id, vm_name, vm_type) {
+        function openMetricsModal(trigger, vm_id, vm_name, vm_type) {
+            // После закрытия меню видимым остаётся только его переключатель.
+            (trigger.closest('details')?.querySelector('summary') || trigger).focus({preventScroll: true});
             currentVmId = vm_id;
             currentVmName = vm_name;
             currentVmType = vm_type;
@@ -2492,7 +2513,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
 
             // Показываем модальное окно
             const modal = document.getElementById('metricsModal');
-            modal.style.display = 'block';
+            modal.showModal();
 
             // Загружаем метрики для текущего диапазона времени
             const timeframe = document.getElementById('timeframe').value;

@@ -62,7 +62,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
-    <link rel="stylesheet" href="/css/cloud-overview.css?v=7">
+    <link rel="stylesheet" href="/css/cloud-overview.css?v=8">
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="/js/cloud-overview.js?v=3" defer></script>
 </head>
@@ -135,10 +135,10 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                                         <div><a href="/templates/my_vms.php?guest=<?= (int) $guest['vm_id'] ?>&amp;type=<?= $type ?>"><?= htmlspecialchars($guest['hostname'] ?: 'Сервер') ?></a>
                                         <small><?= htmlspecialchars(guestInstallImageLabel($guest)) ?> · №<?= (int) $guest['vm_id'] ?></small></div>
                                     </div></td>
-                                    <td><?= (int) $guest['cpu'] ?> vCPU · <?= (int) $guest['ram'] / 1024 ?> ГБ RAM · <?= (int) $guest['disk'] ?> ГБ</td>
-                                    <td><?= htmlspecialchars($guest['ip_address'] ?: '—') ?></td>
+                                    <td data-label="Конфигурация"><?= (int) $guest['cpu'] ?> vCPU · <?= (int) $guest['ram'] / 1024 ?> ГБ RAM · <?= (int) $guest['disk'] ?> ГБ</td>
+                                    <td data-label="IP-адрес"><?= htmlspecialchars($guest['ip_address'] ?: '—') ?></td>
                                     <td><span class="cloud-status" data-status="<?= htmlspecialchars((string) $guest['status']) ?>"><span class="cloud-dot <?= $guest['status'] === 'running' ? 'is-running' : '' ?>"></span><?= $status ?></span></td>
-                                    <td><?php if ($guest['current_price'] === null): ?>
+                                    <td data-label="Стоимость"><?php if ($guest['current_price'] === null): ?>
                                         —
                                     <?php elseif ($guest['billing_period'] === 'hour'): ?>
                                         <?= rtrim(rtrim(number_format($guest['current_price'], 6, ',', ' '), '0'), ',') ?> ₽ / ч

@@ -963,6 +963,12 @@ require 'admin_header.php';
 }
 
 /* ========== СТИЛИ МОНИТОРИНГА ========== */
+.monitoring-jump { display: none; }
+@media (max-width: 767px) {
+    .monitoring-jump { display: inline-block; padding: 10px 0; color: inherit; font-weight: 600; }
+    #monitoringTabs { scroll-margin-top: 84px; }
+}
+
 .monitoring-wrapper {
     padding: 20px;
     background: var(--db-bg);
@@ -1487,6 +1493,7 @@ require 'admin_header.php';
 
 <!-- Мониторинг -->
 <div class="monitoring-wrapper aw-service-page">
+    <a class="monitoring-jump" href="#monitoringTabs">К разделам мониторинга ↓</a>
     <?php $infrastructureAdmin = true; require __DIR__ . '/../includes/infrastructure_status.php'; ?>
     <!-- Шапка мониторинга -->
     <div class="monitoring-header">
@@ -1668,7 +1675,7 @@ require 'admin_header.php';
 
     <!-- Вкладки с детальной информацией -->
     <div class="monitoring-tabs aw-card">
-        <ul class="nav nav-tabs" id="monitoringTabs" role="tablist">
+        <ul class="nav nav-tabs" id="monitoringTabs" tabindex="-1" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
                     <i class="fas fa-cogs me-2"></i>Система

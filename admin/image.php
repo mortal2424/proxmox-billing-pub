@@ -981,31 +981,6 @@ ob_start();
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Мобильное меню */
-        .mobile-menu-toggle {
-            display: none;
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(135deg, #00bcd4, #0097a7);
-            border-radius: 12px;
-            color: white;
-            font-size: 24px;
-            cursor: pointer;
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.3);
-        }
-
-        @media (max-width: 992px) {
-            .mobile-menu-toggle {
-                display: flex;
-            }
-        }
-
         /* Адаптивность */
         @media (max-width: 768px) {
             .main-content {
@@ -1068,11 +1043,6 @@ ob_start();
 $adminHeadContent = ob_get_clean();
 require __DIR__ . '/admin_header.php';
 ?>
-    <!-- Кнопка мобильного меню -->
-    <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle">
-        <i class="fas fa-bars"></i>
-    </button>
-
     <div class="main-container">
         <?php include 'admin_sidebar.php'; ?>
 
@@ -1875,25 +1845,6 @@ require __DIR__ . '/admin_header.php';
 
                 window.location.href = `image.php?node_id=${nodeId}&type=templates`;
             };
-
-            // Мобильное меню
-            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-            if (mobileMenuToggle) {
-                mobileMenuToggle.addEventListener('click', function() {
-                    document.body.classList.toggle('sidebar-open');
-                });
-
-                function checkScreenSize() {
-                    if (window.innerWidth <= 992) {
-                        document.body.classList.add('sidebar-closed');
-                    } else {
-                        document.body.classList.remove('sidebar-closed', 'sidebar-open');
-                    }
-                }
-
-                checkScreenSize();
-                window.addEventListener('resize', checkScreenSize);
-            }
 
             // Обработка формы скачивания шаблона
             const downloadForm = document.getElementById('download-template-form');

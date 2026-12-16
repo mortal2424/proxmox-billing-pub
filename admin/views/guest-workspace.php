@@ -53,6 +53,7 @@ require __DIR__ . '/workspace-head.php';
                     <thead><tr><th>Название</th><th>VMID</th><th>Нода</th><th>Владелец</th><th>Статус</th><th>Ресурсы</th><th aria-label="Действия"></th></tr></thead>
                     <tbody id="aw-guest-rows"></tbody>
                 </table></div>
+                <div id="aw-guest-empty" role="status" hidden>ВМ и контейнеры не найдены.</div>
                 <div class="aw-pagination">
                     <span id="aw-page-summary"></span>
                     <label><select id="aw-page-size" aria-label="ВМ на странице"><option value="10">10 на странице</option><option value="25">25 на странице</option><option value="50">50 на странице</option></select></label>
@@ -79,5 +80,5 @@ require __DIR__ . '/workspace-head.php';
     </div>
 </main>
 <script id="aw-inventory" type="application/json"><?= json_encode(['nodes'=>$inventoryNodes,'meta'=>(object) $metadata,'csrf'=>formCsrfToken()], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
-<script src="/admin/js/guest-workspace.js?v=1" defer></script>
+<script src="/admin/js/guest-workspace.js?v=2" defer></script>
 </body></html>

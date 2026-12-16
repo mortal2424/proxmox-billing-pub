@@ -1,0 +1,23 @@
+dialog[data-metrics] {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: none;
+    box-sizing: border-box;
+    color: inherit;
+    overflow: auto;
+}
+dialog[data-metrics][open] { display: block; }
+dialog[data-metrics]::backdrop { background: transparent; }
+dialog[data-metrics] h3 { min-width: 0; overflow-wrap: anywhere; }
+dialog[data-metrics] button[autofocus] {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
