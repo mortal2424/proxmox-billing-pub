@@ -4,8 +4,8 @@ trap 'echo "Smoke test failed at line $LINENO" >&2' ERR
 
 checkout=$(git rev-parse --show-toplevel)
 cd "$checkout"
-base_ref=v2.5.1-Pre-release1
-test_version=2.5.1-rc1.1
+base_ref=v3.0.0-Pre-release1.38
+test_version=3.0.1
 qa=$(mktemp -d)
 export COMPOSE_PROJECT_NAME=homevlad-docker-smoke
 export DOMAIN=nginx EMAIL=qa@example.invalid DB_NAME=homevlad_smoke DB_USER=homevlad_smoke
@@ -197,7 +197,7 @@ jq -e '.success and (.count >= 1)' <<< "$counter"
 update=(--data-urlencode "version=$test_version" --data-urlencode "csrf_token=$csrf")
 "${https[@]}" --fail "${cookie[@]}" "${update[@]}" -d action=preview "$web/admin/update.php" > "$qa/preview.html"
 grep -q "Пакет $test_version" "$qa/preview.html"
-grep -q 'v2.5.1-Pre-release1.1' "$qa/preview.html"
+grep -q 'v3.0.1.0' "$qa/preview.html"
 if grep -q 'Требуется ручное слияние' "$qa/preview.html"; then exit 1; fi
 code=$("${https[@]}" "${cookie[@]}" "${update[@]}" -o "$qa/rejected.json" -w '%{http_code}' "$web/admin/ajax_apply_update.php")
 test "$code" = 403
