@@ -34,3 +34,17 @@ function panelInterfacePreference(string $role): string
 
     return $cookie !== null && ($_COOKIE[$cookie] ?? null) === 'new' ? 'new' : 'classic';
 }
+
+const PANEL_INTERFACE_PALETTES = [
+    'mint' => 'Cloud Mint',
+    'midnight' => 'Midnight',
+    'cloud' => 'Cloud Blue',
+];
+
+function panelInterfacePalette(string $role): string
+{
+    $name = panelInterfaceCookieName($role, (int) ($_SESSION['user']['id'] ?? 0));
+    $palette = $_COOKIE[$name . '_palette'] ?? '';
+
+    return is_string($palette) && isset(PANEL_INTERFACE_PALETTES[$palette]) ? $palette : 'mint';
+}

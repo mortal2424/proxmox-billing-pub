@@ -5,11 +5,13 @@ if ($panelInterfaceRole === null) {
     return;
 }
 ?>
-<script src="/js/panel-interface.js?v=3" defer></script>
-<link rel="stylesheet" href="/css/panel-interface.css?v=5">
+<script src="/js/panel-interface.js?v=4" defer></script>
+<link rel="stylesheet" href="/css/panel-interface.css?v=6">
 <?php if (panelInterfacePreference($panelInterfaceRole) === 'new'): ?>
 <script>
 document.documentElement.dataset.panelInterface = 'new';
 document.documentElement.dataset.panelRole = '<?= $panelInterfaceRole ?>';
+document.documentElement.dataset.panelPalette = '<?= panelInterfacePalette($panelInterfaceRole) ?>';
+document.documentElement.dataset.theme = document.documentElement.dataset.panelPalette === 'midnight' ? 'dark' : 'light';
 </script>
 <?php endif; ?>

@@ -36,11 +36,6 @@ function panelNameHtml(): string
     return htmlspecialchars(panelAppearance()['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function customerUsesNewLayout(array $appearance, mixed $preference): bool
-{
-    return !$appearance['allow_layout_switch'] || $preference !== 'classic';
-}
-
 function savePanelAppearance(PDO $pdo, mixed $name, bool $allowLayoutSwitch): void
 {
     if (!is_string($name) || !mb_check_encoding($name, 'UTF-8') || preg_match('/[\\p{Cc}\\p{Cf}]/u', $name)) {

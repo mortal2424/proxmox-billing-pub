@@ -68,6 +68,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
             }
         });
     });
+    if (document.documentElement.dataset.panelInterface === 'new') return;
     const button = document.getElementById('portal-theme');
     const key = 'homevlad-theme-choice';
     const apply = dark => {

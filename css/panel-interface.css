@@ -1,51 +1,101 @@
-/* Optional HomeVlad interface. Load only after the account selects it. */
+/* Optional HomeVlad interface. Palette values follow VPN Clouds. */
 html[data-panel-interface="new"] {
-    --ui-canvas: #f6f3ed;
+    color-scheme: light;
+    --ui-canvas: #f1f9f5;
     --ui-paper: #fff;
-    --ui-ink: #232a30;
-    --ui-muted: #575955;
-    --ui-line: #d9d4c9;
-    --ui-soft: #eeebe4;
-    --ui-action: #9e3b1d;
-    --ui-action-hover: #7b2a15;
+    --ui-ink: #113e30;
+    --ui-muted: #526d62;
+    --ui-line: #d5e8dd;
+    --ui-soft: #e9f5ee;
+    --ui-action: #08734e;
     --ui-action-ink: #fff;
-    --ui-selected: #f3e4d8;
-    --ui-rail: #ede9e1;
-    --ui-rail-ink: #252c2c;
-    --ui-rail-muted: #5d615d;
-    --ui-rail-hover: #e4dfd4;
-    --ui-rail-surface: #f5f1e9;
-    --ui-rail-active: #e9dbca;
-    --ui-link: #8c3319;
-    --ui-rail-border: #d7d1c5;
-    --ui-negative: #a4252b;
-    --ui-focus: #a84624;
+    --ui-negative: #c2354b;
+    --ui-success: #167449;
+    --ui-warning: #95600b;
+    --ui-action-hover: color-mix(in srgb, var(--ui-action) 94%, black);
+    --ui-selected: var(--ui-soft);
+    --ui-rail: var(--ui-paper);
+    --ui-rail-ink: var(--ui-ink);
+    --ui-rail-muted: var(--ui-muted);
+    --ui-rail-hover: var(--ui-soft);
+    --ui-rail-surface: var(--ui-canvas);
+    --ui-rail-active: var(--ui-selected);
+    --ui-link: var(--ui-action);
+    --ui-rail-border: var(--ui-line);
+    --ui-focus: var(--ui-action);
     --ui-radius: .625rem;
     --ui-page: clamp(.875rem, 2vw, 2rem);
     --ui-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
-
-html[data-panel-interface="new"][data-theme="dark"],
-html[data-panel-interface="new"]:has(body:is(.dark-theme,.dark-mode,[data-theme="dark"])) {
-    --ui-canvas: #1b1e21;
-    --ui-paper: #24282b;
-    --ui-ink: #f5f0e7;
-    --ui-muted: #c6beb1;
-    --ui-line: #474441;
-    --ui-soft: #302e2b;
-    --ui-action: #ad4528;
-    --ui-action-hover: #c25333;
-    --ui-selected: #493229;
-    --ui-negative: #ffb0aa;
-    --ui-focus: #ffb186;
-    --ui-rail: #202325;
-    --ui-rail-ink: #f5f0e7;
-    --ui-rail-muted: #c6beb1;
-    --ui-rail-hover: #343638;
-    --ui-rail-surface: #2a2d2e;
-    --ui-rail-active: #42352c;
-    --ui-rail-border: #474441;
-    --ui-link: #ffb186;
+html[data-panel-interface="new"][data-panel-palette="cloud"] {
+    --ui-canvas: #edf5ff;
+    --ui-ink: #102c56;
+    --ui-muted: #536e90;
+    --ui-line: #d3e3f5;
+    --ui-soft: #e5f1ff;
+    --ui-action: #0067d7;
+}
+html[data-panel-interface="new"][data-panel-palette="midnight"] {
+    color-scheme: dark;
+    --ui-canvas: #101c23;
+    --ui-paper: #172930;
+    --ui-ink: #e8f7f2;
+    --ui-muted: #b1c8c6;
+    --ui-line: #365052;
+    --ui-soft: #20383d;
+    --ui-action: #7ae5c0;
+    --ui-action-ink: #102d26;
+    --ui-negative: #ff9caa;
+    --ui-success: #77dfac;
+    --ui-warning: #f3c473;
+}
+html[data-panel-interface="new"] :is(#portal-theme, #aw-theme, #profile-theme-toggle, label[for="themeToggle"]) {
+    display: none;
+}
+html[data-panel-interface="new"] .panel-palette {
+    display: grid;
+    gap: .25rem;
+    margin: .5rem 0;
+}
+html[data-panel-interface="new"] .panel-palette > strong {
+    padding-inline: .5rem;
+    color: var(--ui-muted);
+    font-size: .75rem;
+}
+html[data-panel-interface="new"] .panel-palette button {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: 2.5rem;
+    padding: .375rem .5rem;
+    border: 1px solid transparent;
+    border-radius: .375rem;
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    text-align: start;
+    font: 600 .875rem/1.2 var(--ui-font);
+    cursor: pointer;
+}
+html[data-panel-interface="new"] .panel-palette button:is(:hover,[aria-pressed="true"]) {
+    background: var(--ui-soft);
+    border-color: var(--ui-action);
+}
+html[data-panel-interface="new"] .panel-palette button > span {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    border-radius: 50%;
+    background: #83d8b0;
+    border: 1px solid var(--ui-line);
+}
+html[data-panel-interface="new"] .panel-palette [data-palette-choice="cloud"] > span {
+    background: #53b8ff;
+}
+html[data-panel-interface="new"] .panel-palette [data-palette-choice="midnight"] > span {
+    background: #152c32;
+}
+html[data-panel-interface="new"] .panel-palette [role="status"]:empty {
+    display: none;
 }
 
 html[data-panel-interface="new"] body {
@@ -141,7 +191,7 @@ html[data-panel-interface="new"] :is(.workspace-sidebar,.aw-nav) input::placehol
     color: var(--ui-rail-muted);
 }
 html[data-panel-interface="new"] :is(.portal-sidebar-create,.portal-create,.an-create) {
-    color: #fff;
+    color: var(--ui-action-ink);
     background: var(--ui-action);
     box-shadow: none;
 }
@@ -564,7 +614,7 @@ html[data-panel-interface="new"] :is(.portal-balance,.an-overview,.workspace-men
 }
 html[data-panel-interface="new"] :is(.portal-create-resource,.aw-nav .an-create) {
     border-color: var(--ui-action);
-    color: #fff;
+    color: var(--ui-action-ink);
     background: var(--ui-action);
 }
 html[data-panel-interface="new"] :is(.portal-brand small,.aw-brand span,.aw-mode,.cloud-main a:not(.cloud-primary)) {
@@ -576,6 +626,12 @@ html[data-panel-interface="new"] :is(.aw-main,.aw-service-page,.aw-titlebar,.aw-
     --surface: var(--ui-paper);
     --line: var(--ui-line);
     --accent: var(--ui-action);
+    --ok: var(--ui-success);
+    --ok-bg: color-mix(in srgb, var(--ui-success) 12%, var(--ui-paper));
+    --warn: var(--ui-warning);
+    --warn-bg: color-mix(in srgb, var(--ui-warning) 12%, var(--ui-paper));
+    --danger: var(--ui-negative);
+    --danger-bg: color-mix(in srgb, var(--ui-negative) 12%, var(--ui-paper));
     --button: var(--ui-action);
     --tint: var(--ui-selected);
     --soft: var(--ui-soft);

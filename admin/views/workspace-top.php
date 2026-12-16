@@ -12,10 +12,9 @@
     <details class="aw-account">
         <summary><i class="fas fa-circle-user" aria-hidden="true"></i><span>Администратор</span></summary>
         <div>
-            <?php $adminLayoutPicker = true; require __DIR__ . '/../../templates/headers/workspace_switch.php'; unset($adminLayoutPicker); ?>
+            <?php require __DIR__ . '/../../templates/headers/workspace_switch.php'; ?>
             <a href="/templates/dashboard.php">Личный кабинет</a>
             <a href="/admin/update.php">Обновления</a>
-            <?php if (empty($sharedAdminShell)): ?><a href="<?= $operations ? '/admin/?view=classic' : '/admin/proxmox.php?view=nodes' ?>">Классический вид</a><?php endif ?>
             <a href="/login/logout.php">Выйти</a>
         </div>
     </details>

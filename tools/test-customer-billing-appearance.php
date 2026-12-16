@@ -59,10 +59,8 @@ try {
     savePanelAppearance($pdo, 'Тест & облако', false);
     $appearance = panelAppearance($pdo);
     if ($appearance !== ['name'=>'Тест & облако', 'allow_layout_switch'=>false]
-        || panelNameHtml() !== 'Тест &amp; облако'
-        || !customerUsesNewLayout($appearance, 'classic')
-        || customerUsesNewLayout(['allow_layout_switch'=>true], 'classic')) {
-        throw new RuntimeException('Appearance settings, HTML escaping or layout policy failed');
+        || panelNameHtml() !== 'Тест &amp; облако') {
+        throw new RuntimeException('Appearance settings or HTML escaping failed');
     }
     echo "PASS inclusive dates, guest isolation, legacy debit attribution and appearance settings\n";
 } finally {

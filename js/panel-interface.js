@@ -29,6 +29,57 @@
 
     if (document.documentElement.dataset.panelInterface !== 'new') return;
 
+    const root = document.documentElement;
+
+    function updateChartColors() {
+        if (!window.Chart?.instances) return;
+        const css = getComputedStyle(root);
+        const ink = css.getPropertyValue('--ui-muted').trim();
+        const line = css.getPropertyValue('--ui-line').trim();
+        for (const chart of Object.values(window.Chart.instances)) {
+            chart.options.color = ink;
+            if (chart.options.plugins?.legend?.labels) chart.options.plugins.legend.labels.color = ink;
+            for (const scale of Object.values(chart.options.scales || {})) {
+                if (scale.ticks) scale.ticks.color = ink;
+                if (scale.grid) scale.grid.color = line;
+            }
+            chart.update('none');
+        }
+    }
+
+    function applyPalette(palette) {
+        root.dataset.panelPalette = palette;
+        const dark = palette === 'midnight';
+        root.dataset.theme = dark ? 'dark' : 'light';
+        document.body.classList.toggle('dark-theme', dark);
+        document.querySelectorAll('[data-palette-choice]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.paletteChoice === palette));
+        });
+        updateChartColors();
+    }
+
+    const applySavedPalette = () => applyPalette(root.dataset.panelPalette);
+    applySavedPalette();
+    document.addEventListener('DOMContentLoaded', applySavedPalette, {once: true});
+    window.addEventListener('load', applySavedPalette, {once: true});
+
+    document.addEventListener('click', event => {
+        const button = event.target.closest('button[data-palette-choice]');
+        if (!button || button.getAttribute('aria-pressed') === 'true') return;
+        const group = button.closest('[data-palette-cookie]');
+        const {paletteCookie} = group.dataset;
+        const {paletteChoice} = button.dataset;
+        if (!/^homevlad_interface_(customer|admin)_[1-9][0-9]*_palette$/.test(paletteCookie) ||
+            !['mint', 'midnight', 'cloud'].includes(paletteChoice)) return;
+
+        const pair = paletteCookie + '=' + paletteChoice;
+        const secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = pair + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+        group.querySelector('[role="status"]').textContent = document.cookie.split(/;\s*/).includes(pair)
+            ? '' : 'Разрешите cookie, чтобы тема сохранилась после обновления страницы.';
+        applyPalette(paletteChoice);
+    }, {capture: true});
+
     const sections = document.getElementById('interface-all-sections');
     const sectionButton = document.querySelector('[data-open-interface-sections]');
     if (sections && sectionButton) {

@@ -132,6 +132,10 @@ async function reportLayout(page) {
         const route = '/templates/billing.php?history_tab=debits&debits_per_page=10#history';
         await openPage(page, route);
         await variant(page, 'classic');
+        await app.addCookies([{name: 'homevlad_view_' + fixture.users.customer, value: 'classic', url: base}]);
+        await page.reload();
+        await variant(page, 'classic');
+        assert.match(await page.locator('body').getAttribute('class'), /workspace-billing/);
         const classic = await controls(page, '.billing-history');
         const classicTopup = await controls(page, '#payment-form');
         for (const field of ['amount', 'payment_method', 'topup_csrf', 'topup_request']) {
@@ -144,13 +148,16 @@ async function reportLayout(page) {
         const updated = await controls(page, '.billing-history');
         assert.deepEqual((await controls(page, '#payment-form')).fields, classicTopup.fields);
         assert.deepEqual(updated, classic, 'Debit filters, form fields and actions differ');
-        await choose(page, 'Классический');
+        await choose(page, 'Текущий');
         await page.reload();
         await variant(page, 'classic');
         await choose(page, 'Новый');
 
         await account('admin');
         const otherRole = '/admin/user_edit.php?id=' + fixture.users.customer;
+        await openPage(page, '/admin/?view=classic');
+        await variant(page, 'classic');
+        assert.equal(await page.locator('body.dashboard-workspace').count(), 1);
         await openPage(page, otherRole);
         await variant(page, 'classic');
         const adminClassic = await controls(page);
@@ -159,7 +166,7 @@ async function reportLayout(page) {
         await page.reload();
         await variant(page, 'new');
         assert.deepEqual(await controls(page), adminClassic, 'Account edit fields or actions differ');
-        await choose(page, 'Классический');
+        await choose(page, 'Текущий');
         await page.reload();
         await variant(page, 'classic');
         await choose(page, 'Новый');
@@ -255,15 +262,48 @@ async function reportLayout(page) {
         await adminSections.waitFor({state:'hidden'});
         assert.ok(await sectionsButton.evaluate(button => document.activeElement === button), 'Focus did not return to the section menu button');
         await sectionMenuCustomer();
-        await account('admin');
-        await openPage(page, '/admin/proxmox.php');
-        await page.setViewportSize({width: 1440, height: 1000});
-        await page.locator('#aw-theme').click();
-        assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-        await page.screenshot({path:path.join(output, 'admin-guests-dark-1440.png')});
-        await page.locator('#aw-theme').click();
+        const palettes = [
+            ['Cloud Mint', 'mint', '#f1f9f5', '#08734e'],
+            ['Midnight', 'midnight', '#101c23', '#7ae5c0'],
+            ['Cloud Blue', 'cloud', '#edf5ff', '#0067d7'],
+        ];
+        const paletteChecks = [];
+        for (const role of ['admin', 'customer']) {
+            await account(role);
+            const route = role === 'admin' ? '/admin/proxmox.php' : '/templates/dashboard.php';
+            const width = role === 'admin' ? 1440 : 390;
+            await page.setViewportSize({width, height: 1000});
+            await openPage(page, route);
+            const html = page.locator('html');
+            assert.equal(await html.getAttribute('data-panel-palette'), 'mint');
+            const selectedUrl = page.url();
+            for (const [label, name, canvas, accent] of palettes) {
+                await profile(page);
+                await page.getByRole('group', {name: 'Цветовая тема'}).getByRole('button', {name: label, exact: true}).press('Enter');
+                assert.equal(page.url(), selectedUrl, 'Palette switching navigated away');
+                assert.equal(await html.getAttribute('data-panel-palette'), name);
+                assert.equal(await page.getByRole('button', {name: label, exact: true}).getAttribute('aria-pressed'), 'true');
+                await page.reload();
+                assert.equal(await html.getAttribute('data-panel-palette'), name, 'Palette did not persist');
+                const expectedScheme = name === 'midnight' ? 'dark' : 'light';
+                const colors = await html.evaluate(node => {
+                    const css = getComputedStyle(node);
+                    return [css.getPropertyValue('--ui-canvas').trim(), css.getPropertyValue('--ui-action').trim(), css.colorScheme];
+                });
+                assert.deepEqual(colors, [canvas, accent, expectedScheme]);
+                assert.equal(await html.getAttribute('data-theme'), expectedScheme);
+                assert.ok((await reportLayout(page)).pageWidth <= width + 2);
+                await page.screenshot({path: path.join(output, role + '-' + name + '-' + width + '.png')});
+                paletteChecks.push({role, name, width, colors});
+            }
+            await choose(page, 'Текущий');
+            assert.equal(await html.getAttribute('data-panel-palette'), null);
+            assert.equal(await page.getByRole('group', {name: 'Цветовая тема'}).count(), 0);
+            await choose(page, 'Новый');
+            assert.equal(await html.getAttribute('data-panel-palette'), 'cloud');
+        }
 
-        await fs.writeFile(path.join(output, 'checks.json'), JSON.stringify({results, violations, routeChecks}, null, 2));
+        await fs.writeFile(path.join(output, 'checks.json'), JSON.stringify({results, violations, routeChecks, paletteChecks}, null, 2));
         assert.deepEqual(violations, [], 'Layout or route errors, see checks.json');
         assert.deepEqual(routeChecks.filter(check => check.result !== 'rendered'), [], 'Additional routes need review');
     } catch (error) {
