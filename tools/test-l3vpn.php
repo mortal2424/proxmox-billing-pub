@@ -13,6 +13,16 @@ function rejects(callable $run): void
     throw new RuntimeException('Expected operation to refuse');
 }
 
+$active=['state'=>'active'];
+$ready=array_map(fn($id)=>['node_id'=>$id,'network_id'=>10+$id,'state'=>'ready'],[1,2,3]);
+verify(l3vpnNodeRemovalGuard($active,$ready,2)['network_id']===12,'Wrong segment');
+rejects(fn()=>l3vpnNodeRemovalGuard($active,array_slice($ready,0,2),1));
+rejects(fn()=>l3vpnNodeRemovalGuard($active,$ready,4));
+rejects(fn()=>l3vpnNodeRemovalGuard(['state'=>'pending'],$ready,1));
+$ready[0]['state']='removing';
+rejects(fn()=>l3vpnNodeRemovalGuard($active,$ready,2));
+verify(l3vpnNodeRemovalGuard($active,$ready,1,true)['network_id']===11,'Worker cannot finish removal');
+
 class NetworkTestDatabase extends PDO
 {
     public function prepare(string $query,array $options=[]): PDOStatement|false
@@ -36,7 +46,7 @@ INSERT INTO proxmox_nodes(id,cluster_id,node_name,is_active,available_for_users,
 INSERT INTO vms VALUES (1,10,'qemu','running'),(2,10,'lxc','suspended'),(3,20,'lxc','running'),
 (4,10,'qemu','running'),(5,10,'qemu','deleted'),(6,10,'lxc','running');");
 verify(array_keys(customerNetworkNodes($pdo,10))===[1,2],'The picker leaked unavailable or unowned nodes');
-verify(array_keys(l3vpnCustomerNodes($pdo,10,['trunks'=>[2=>'bond1',3=>'bond1']]))===[2],'The picker accepted a node without a trunk');
+verify(array_keys(l3vpnCustomerNodes($pdo,10,['trunks'=>[2=>'bond1',3=>'bond1',4=>'bond1',6=>'bond1']]))===[3,2],'The picker accepted a node without a trunk');
 verify(l3vpnNodeIds(['2','1','2'])===[1,2],'Node selection was not canonical');
 verify(l3vpnPickVlan([],1,4094)===2,'VLAN 1 was allocated');
 $confirmation=['state'=>'provisioned','reserved_vlan'=>2];$confirmedNodes=[['node_id'=>1,'state'=>'ready','network_id'=>11],['node_id'=>2,'state'=>'ready','network_id'=>12]];

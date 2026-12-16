@@ -8,7 +8,8 @@ require_once __DIR__ . '/../../includes/guest_card_pricing.php';
 checkAuth();
 
 $db = new Database();
-$user_id = $_SESSION['user']['id'];
+$user_id = projectBind($db->getConnection());
+$pid=projectId();
 
 if (!isset($_GET['id'])) {
     echo json_encode(['success' => false, 'message' => 'ID ВМ не указан']);
@@ -25,7 +26,7 @@ try {
                t.vm_type as tariff_vm_type
         FROM vms v
         LEFT JOIN tariffs t ON v.tariff_id = t.id
-        WHERE v.id = ? AND v.user_id = ? AND v.status<>'deleted'
+        WHERE v.project_id=$pid AND v.id = ? AND v.user_id = ? AND v.status<>'deleted'
     ");
     $stmt->execute([$vm_id, $user_id]);
     $vm = $stmt->fetch(PDO::FETCH_ASSOC);

@@ -11,7 +11,8 @@ checkAuth();
 
 $db = new Database();
 $pdo = $db->getConnection();
-$user_id = (int) $_SESSION['user']['id'];
+$user_id = projectBind($pdo,true);
+$pid=projectId();
 $_SESSION['order_csrf'] ??= bin2hex(random_bytes(32));
 $orderRequest = is_string($_POST['order_request'] ?? null) && preg_match('/^[a-f0-9]{32}$/D', $_POST['order_request'])
     ? $_POST['order_request'] : bin2hex(random_bytes(16));
@@ -44,7 +45,7 @@ $zones = guestOrderZones($pdo, $user_id);
 $orderPrivateNetworks=[];
 $privateOrderZone=0;
 if (privateNetworksReady($pdo)) {
-    $privateQuery=$pdo->prepare("SELECT p.id,p.name,p.subnet,n.node_name,n.cluster_id FROM private_networks p JOIN proxmox_nodes n ON n.id=p.node_id WHERE p.user_id=? AND p.state='ready' ORDER BY p.name");
+    $privateQuery=$pdo->prepare("SELECT p.id,p.name,p.subnet,n.node_name,n.cluster_id FROM private_networks p JOIN proxmox_nodes n ON n.id=p.node_id WHERE p.project_id=$pid AND p.user_id=? AND p.state='ready' ORDER BY p.name");
     $privateQuery->execute([$user_id]); $orderPrivateNetworks=$privateQuery->fetchAll(PDO::FETCH_ASSOC);
     foreach ($orderPrivateNetworks as $pn) if ((int)$pn['id']===(int)($_POST['private_network_id']??$_GET['private_network_id']??0)) $privateOrderZone=(int)$pn['cluster_id'];
 }
@@ -53,8 +54,13 @@ $requestedVmType = $_POST['vm_type'] ?? $_GET['vm_type'] ?? 'qemu';
 $vmType = in_array($requestedVmType, ['qemu', 'lxc'], true) ? $requestedVmType : 'qemu';
 
 // Получаем только тарифы для выбранного типа VM
+$orderKeys=[];
+if ($vmType==='qemu') {
+    try { $orderKeys=accountSshKeys($pdo,(int)$_SESSION['user']['id']); }
+    catch (PDOException $e) { error_log('SSH key library unavailable'); }
+}
 $regular_tariffs = $pdo->query("SELECT * FROM tariffs WHERE is_active = 1 AND is_custom = 0 AND vm_type = '$vmType' ORDER BY price")->fetchAll(PDO::FETCH_ASSOC) ?: [];
-$custom_tariffs = $pdo->query("SELECT t.* FROM tariffs t JOIN vms v ON t.id = v.tariff_id WHERE t.is_active = 1 AND t.is_custom = 1 AND t.vm_type = '$vmType' AND v.user_id = $user_id ORDER BY t.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+$custom_tariffs = $pdo->query("SELECT t.* FROM tariffs t JOIN vms v ON t.id = v.tariff_id WHERE t.is_active = 1 AND t.is_custom = 1 AND t.vm_type = '$vmType' AND v.project_id=$pid AND v.user_id = $user_id ORDER BY t.created_at DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 $installMethod = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['install_method'] ?? 'iso') : 'cloud';
 $errors = [];
@@ -211,6 +217,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
         }
 
         /* Секции формы */
+        #cloud-access { margin:14px 0; }
+        #order-ssh { padding:14px; margin-top:10px; border:1px solid #8296ad55; border-radius:10px; }
+        #order-ssh p { margin:0 0 10px; }
+        #order-ssh a { color:var(--mint-text,#347368); }
+        #order-ssh .order-key-row { display:flex; gap:12px; align-items:center; padding:12px; border:1px solid #8296ad55; border-radius:9px; margin-bottom:10px; cursor:pointer; overflow-wrap:anywhere; }
+        .order-key-row small { display:block; margin-top:4px; font-family:monospace; }
+        .order-key-row:has(:checked) { background:#42897918; }
+        .order-key-row input { width:18px; height:18px; flex:none; accent-color:#387565; }
         .form-section {
             background: white;
             border-radius: 16px;
@@ -1207,7 +1221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
 
                     <div class="creation-status-wrapper">
                         <?php if (!empty($guestDetailsUrl)): ?>
-                            <p><a id="created-guest-link" href="<?= htmlspecialchars($guestDetailsUrl, ENT_QUOTES) ?>">Открыть карточку и пароль</a></p>
+                            <p><a id="created-guest-link" href="<?= htmlspecialchars($guestDetailsUrl, ENT_QUOTES) ?>">Открыть настройки доступа</a></p>
                             <p id="created-guest-redirect" hidden>Карточка откроется через 10 секунд.</p>
                         <?php endif; ?>
                         <?php if (!empty($vncUrl)): ?>
@@ -1561,6 +1575,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                         </div>
                     </div>
 
+                    <?php if ($vmType==='qemu'): ?>
+                    <div id="cloud-access" hidden>
+                        <label class="form-label" for="access-method">Способ доступа</label>
+                        <select class="form-control" name="access_method" id="access-method" disabled>
+                            <option value="password">Пароль</option>
+                            <option value="ssh">SSH-ключи</option>
+                        </select>
+                        <div id="order-ssh" hidden>
+                            <p>Выберите один или несколько ключей для пользователя <strong id="ssh-login"></strong>. Пароль в Cloud-Init передан не будет.</p>
+                            <?php foreach ($orderKeys as $key): ?>
+                                <label class="order-key-row">
+                                    <input type="checkbox" disabled name="ssh_key_ids[]" value="<?= (int)$key['id'] ?>">
+                                    <span><?= htmlspecialchars($key['name'],ENT_QUOTES) ?><small><?= htmlspecialchars($key['fingerprint'],ENT_QUOTES) ?></small></span>
+                                </label>
+                            <?php endforeach ?>
+                            <?php if (!$orderKeys): ?><p>Сначала сохраните публичный ключ в настройках аккаунта и обновите страницу заказа.</p><?php endif ?>
+                            <a href="/templates/settings.php#ssh-keys" target="_blank" rel="noopener">Управление SSH-ключами ↗</a>
+                        </div>
+                    </div>
+                    <?php endif ?>
+                    <p id="chr-access" hidden>Откройте консоль VNC и войдите как <strong>admin</strong> с пустым паролем. Задайте новый пароль, затем включите сеть в настройках ВМ в разделе «Доступ». Приватные сети добавьте после установки.</p>
+                    <div id="order-password-fields">
                     <p>Панель сгенерирует пароль. Он будет доступен в карточке гостя 24 часа. При установке из ISO введите его в установщике.</p>
                     <details>
                         <summary>Задать свой пароль</summary>
@@ -1573,7 +1609,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                             <input type="password" name="confirm_password" id="guest-password-confirm" class="form-control" minlength="8" maxlength="1024" autocomplete="new-password">
                             <small class="text-muted">Оставьте оба поля пустыми для автоматической генерации. Собственный пароль в карточке не сохраняется.</small>
                         </div>
-                    </details></div>
+                    </details></div></div>
                     </div>
                 </section>
                 <!-- Предупреждение о квотах -->
@@ -1641,7 +1677,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
 
             <?php if ($quota_exceeded): ?>
                 // Если превышены квоты, блокируем форму
-                document.querySelectorAll('.form-control, select, input, button[type="submit"]').forEach(el => {
+                document.querySelectorAll('#vm-order-form .form-control, #vm-order-form select, #vm-order-form input, #vm-order-form button[type="submit"]').forEach(el => {
                     if (el.id !== 'generate-hostname' && el.id !== 'mobileMenuToggle' &&
                         !el.classList.contains('vm-type-btn') && !el.classList.contains('tariff-type-btn')) {
                         el.disabled = true;
@@ -2048,6 +2084,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
 
             const installMethodSelect = document.getElementById('install-method');
             const cloudImageSelect = document.getElementById('cloud-image-select');
+            const accessMethod=document.getElementById('access-method');
+            function syncOrderAccess() {
+                const chr=installMethodSelect.value==='cloud' && cloudImageSelect.value==='mikrotik-chr';
+                document.getElementById('chr-access').hidden=!chr;
+                const fields=document.getElementById('order-password-fields');
+                fields.hidden=chr;
+                fields.querySelectorAll('input').forEach(field=>field.disabled=chr);
+                if (!accessMethod) return;
+                const selected=cloudImageSelect.selectedOptions[0];
+                const linux=!chr && installMethodSelect.value==='cloud' && selected?.dataset.os==='linux';
+                const ssh=linux && accessMethod.value==='ssh';
+                document.getElementById('cloud-access').hidden=!linux;
+                accessMethod.disabled=!linux;
+                document.getElementById('ssh-login').textContent=selected?.dataset.user||'';
+                document.getElementById('order-ssh').hidden=!ssh;
+                const passwordFields=document.getElementById('order-password-fields');
+                passwordFields.hidden=chr||ssh;
+                passwordFields.querySelectorAll('input').forEach(field=>field.disabled=chr||ssh);
+                const keys=[...document.querySelectorAll('.order-key-row input')];
+                keys.forEach(input=>input.disabled=!ssh);
+                accessMethod.setCustomValidity(ssh&&!keys.some(input=>input.checked)?'Выберите хотя бы один SSH-ключ или переключитесь на пароль.':'');
+            }
+            accessMethod?.addEventListener('change',syncOrderAccess);
+            document.getElementById('order-ssh')?.addEventListener('change',syncOrderAccess);
             function updateInstallMethod() {
                 if (!installMethodSelect) return;
                 const tariffOs = document.querySelector('input[name="tariff_id"]:checked')?.dataset.osType;
@@ -2066,7 +2126,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                 document.getElementById('cloud-image-container').hidden = !cloud;
                 cloudImageSelect.disabled = !cloud;
                 cloudImageSelect.required = cloud;
-                const linuxCloud = cloud && cloudImageSelect.selectedOptions[0]?.dataset.os === 'linux';
+                syncOrderAccess();
+                const linuxCloud = cloud && cloudImageSelect.value!=="mikrotik-chr" && cloudImageSelect.selectedOptions[0]?.dataset.os === 'linux';
                 document.getElementById('cloud-firmware-container').hidden = !linuxCloud;
                 document.getElementById('cloud-firmware').disabled = !linuxCloud;
                 for (const id of ['iso', 'os-type', 'os-version']) {
@@ -2079,7 +2140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                 const user = cloudImageSelect.selectedOptions[0]?.dataset.user;
                 const minimum = cloudImageSelect.selectedOptions[0]?.dataset.minimum;
                 document.getElementById('guest-password-label').textContent = cloud && user ? 'Пароль пользователя ' + user + ':' : 'Пароль администратора:';
-                document.getElementById('cloud-image-description').textContent = user
+                document.getElementById('cloud-image-description').textContent = cloudImageSelect.value==='mikrotik-chr' ? 'RouterOS · SeaBIOS · вход через VNC. Сеть отключена до подтверждения смены пароля.' : user
                     ? 'Пользователь ' + user + ' · диск от ' + minimum + ' ГБ · сеть по DHCP.' +
                         (cloudImageSelect.selectedOptions[0]?.dataset.os === 'windows' ? ' Используйте временный пароль и смените его после первого входа.' : '')
                     : 'После выбора зоны появятся доступные cloud-образы. Сеть настраивается по DHCP.';

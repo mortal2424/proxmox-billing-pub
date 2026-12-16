@@ -8,10 +8,12 @@ $pdo = (new Database())->getConnection();
 $query = $pdo->prepare('SELECT * FROM users WHERE id = ?');
 $query->execute([$_SESSION['user']['id']]);
 $user = $query->fetch(PDO::FETCH_ASSOC);
+$projectOwner=projectBind($pdo);
+$pid=projectId();
 $guestQuery = $pdo->prepare("SELECT id, hostname, vm_type, status, cpu, ram, disk, ip_address, os_version
-    FROM vms WHERE user_id = ? AND status IN ('running', 'stopped', 'suspended')
+    FROM vms WHERE project_id=$pid AND user_id = ? AND status IN ('running', 'stopped', 'suspended')
     ORDER BY hostname, id");
-$guestQuery->execute([(int) $_SESSION['user']['id']]);
+$guestQuery->execute([$projectOwner]);
 $monitoredGuests = $guestQuery->fetchAll(PDO::FETCH_ASSOC);
 $embedded = ($_GET['embed'] ?? '') === '1';
 if ($embedded) {

@@ -18,8 +18,12 @@ if (!$account) {
     echo json_encode(['success'=>false,'error'=>'Требуется вход']);
     exit;
 }
+$projectOwner=projectBind($pdo);
 $type = $metricsType ?? ($_GET['type'] ?? null);
-$id = is_string($type) ? customerMetricsGuest($pdo, (int) $account['id'], $type, $_GET) : null;
+$id = is_string($type) ? customerMetricsGuest($pdo, $projectOwner, $type, $_GET) : null;
+if ($id!==null) {
+    try {projectCheckResource($pdo,'vm',$id,$projectOwner);} catch (DomainException $e) {$id=null;}
+}
 if ($id === null) {
     http_response_code(404);
     echo json_encode(['success'=>false,'error'=>'Гость не найден']);

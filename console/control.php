@@ -35,7 +35,9 @@ try {
         throw new RuntimeException('Доступ к управлению запрещён');
     }
     if ($context['scope'] === 'customer') {
-        $query = $pdo->prepare("SELECT vm_type FROM vms WHERE user_id = ? AND node_id = ? AND vm_id = ? AND status <> 'deleted'");
+        $userId=projectBind($pdo,true);
+        $pid=projectId();
+        $query = $pdo->prepare("SELECT vm_type FROM vms WHERE project_id=$pid AND user_id = ? AND node_id = ? AND vm_id = ? AND status <> 'deleted'");
         $query->execute([$userId, $context['node_id'], $context['vm_id']]);
         $type = $query->fetchColumn();
         if (!in_array($type, ['qemu', 'lxc'], true)) {

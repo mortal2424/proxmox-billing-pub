@@ -33,13 +33,15 @@ try {
 
     $db = new Database();
     $pdo = $db->getConnection();
+    $projectOwner=projectBind($pdo,true);
+    $pid=projectId();
     $stmt = $pdo->prepare("
         SELECT pn.* FROM proxmox_nodes pn
         JOIN vms v ON v.node_id = pn.id
         WHERE pn.id = ? AND v.vm_id = ? AND v.vm_type = ?
-          AND (v.user_id = ? OR ? = 1)
+          AND v.user_id = ? AND v.project_id=$pid AND v.status<>'deleted'
     ");
-    $stmt->execute([$nodeId, $vmid, 'qemu', $_SESSION['user']['id'], (int)isAdmin()]);
+    $stmt->execute([$nodeId, $vmid, 'qemu', $projectOwner]);
     $node = $stmt->fetch();
     if (!$node) {
         http_response_code(403);

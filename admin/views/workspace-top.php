@@ -1,4 +1,5 @@
 <?php require_once __DIR__ . '/../../includes/panel_appearance.php'; ?>
+<?php require __DIR__ . '/../../templates/headers/focus.php'; ?>
 <header class="aw-top">
     <button id="aw-navigation-toggle" type="button" aria-controls="aw-navigation" aria-expanded="false" aria-label="Разделы"><i class="fas fa-bars" aria-hidden="true"></i></button>
     <a href="/admin/" class="aw-brand"><i class="fas fa-cloud" aria-hidden="true"></i> <?= panelAppearance()['name'] === DEFAULT_PANEL_NAME ? 'HomeVlad <span>Cloud</span>' : '<span class="panel-brand-name" title="' . panelNameHtml() . '">' . panelNameHtml() . '</span>' ?></a>
@@ -10,6 +11,7 @@
     <details class="aw-account">
         <summary><i class="fas fa-circle-user" aria-hidden="true"></i><span>Администратор</span></summary>
         <div>
+            <?php $adminLayoutPicker = true; require __DIR__ . '/../../templates/headers/workspace_switch.php'; unset($adminLayoutPicker); ?>
             <a href="/templates/dashboard.php">Личный кабинет</a>
             <a href="/admin/update.php">Обновления</a>
             <?php if (empty($sharedAdminShell)): ?><a href="<?= $operations ? '/admin/?view=classic' : '/admin/proxmox.php?view=nodes' ?>">Классический вид</a><?php endif ?>

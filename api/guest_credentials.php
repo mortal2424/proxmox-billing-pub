@@ -49,10 +49,12 @@ session_write_close();
 
 try {
     $pdo = (new Database())->getConnection();
+    $ownerId=projectBind($pdo,true);
+    $pid=projectId();
     $query = $pdo->prepare("SELECT v.id, v.os_type, v.vm_type, p.username
         FROM vms v JOIN users u ON u.id = v.user_id
         LEFT JOIN guest_initial_passwords p ON p.guest_id = v.id
-        WHERE u.is_active = 1 AND v.user_id = ? AND v.status <> 'deleted' AND $condition LIMIT 1");
+        WHERE v.project_id=$pid AND u.is_active = 1 AND v.user_id = ? AND v.status <> 'deleted' AND $condition LIMIT 1");
     $query->execute([$ownerId, ...$params]);
     $guest = $query->fetch(PDO::FETCH_ASSOC);
     if (!$guest) sendGuestCredential(['error' => 'Гость недоступен'], 404);
@@ -60,10 +62,11 @@ try {
     $username = $guest['username'] ?: ($guest['os_type'] === 'windows' ? 'Administrator' : 'root');
     if ($action === 'username') sendGuestCredential(['value' => $username]);
     $record = visibleGuestPassword($pdo, (int) $guest['id'], $ownerId);
-    $available = $record !== null && (!$console || $record['applied']);
-    if ($action === 'available') sendGuestCredential(['password' => $available]);
+    $ttl = $record ? max(0, $record['expires_at'] - time()) : 0;
+    $available = $ttl > 0;
+    if ($action === 'available') sendGuestCredential(['password' => $available, 'ttl' => $ttl, 'applied' => $record['applied'] ?? false]);
     if (!$available) sendGuestCredential(['error' => 'Пароль больше недоступен. Откройте карточку гостя'], 404);
-    sendGuestCredential(['value' => $record['password'], 'ttl' => max(0, $record['expires_at'] - time())]);
+    sendGuestCredential(['value' => $record['password'], 'ttl' => $ttl]);
 } catch (Throwable $error) {
     error_log('Guest credential lookup failed: ' . get_class($error));
     sendGuestCredential(['error' => 'Пароль временно недоступен'], 503);

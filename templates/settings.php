@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/account_ssh_keys.php';
 
 checkAuth();
 
@@ -58,6 +59,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_string($csrf) || !hash_equals($_SESSION['profile_settings_csrf'], $csrf)) {
             http_response_code(403);
             throw new RuntimeException('Сессия формы истекла. Обновите страницу.');
+        }
+        if (isset($_POST['ssh_action'])) {
+            try {
+                changeAccountSshKey($pdo,(int)$user_id,$_POST);
+                $_SESSION['key_feedback']=$_POST['ssh_action']==='add'?'SSH-ключ добавлен.':'Ключ удалён из кабинета.';
+            } catch (Throwable $keyError) {
+                $_SESSION['key_feedback']=$keyError instanceof DomainException ? $keyError->getMessage() : 'Не удалось сохранить изменение. Проверьте хранилище ключей.';
+            }
+            header('Location: /templates/settings.php#ssh-keys',true,303);
+            exit;
         }
         $newPassword = $_POST['new_password'] ?? '';
         if (!is_string($newPassword)) {
@@ -208,6 +219,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error_message = $e->getMessage();
     }
 }
+try { $sshLibrary=accountSshKeys($pdo,(int)$user_id); } catch (PDOException $e) { $sshLibrary=null; }
 require __DIR__ . '/headers/workspace_preference.php';
 if ($workspaceLite) {
     require __DIR__ . '/headers/workspace_settings.php';
@@ -1115,6 +1127,7 @@ if ($workspaceLite) {
                 <div class="settings-tab" data-tab="security">
                     <i class="fas fa-shield-alt"></i> Безопасность
                 </div>
+                <div class="settings-tab" data-tab="ssh-keys"><i class="fas fa-key"></i> SSH-ключи</div>
                 <div class="settings-tab" data-tab="notifications">
                     <i class="fas fa-bell"></i> Уведомления
                 </div>
@@ -1309,6 +1322,7 @@ if ($workspaceLite) {
             </div>
 
             <!-- Вкладка: Уведомления -->
+            <div class="tab-content" id="ssh-keys-tab"><?php require __DIR__.'/headers/account_ssh.php'; ?></div>
             <div class="tab-content" id="notifications-tab">
                 <div class="settings-section">
                     <div class="section-header">

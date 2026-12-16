@@ -10,7 +10,8 @@ try {
 
     $db = new Database();
     $pdo = $db->getConnection();
-    $user_id = $_SESSION['user']['id'];
+    $user_id=projectBind($pdo);
+    $pid=projectId();
 
     $vmType = $_GET['vm_type'] ?? 'qemu';
     if (!in_array($vmType, ['qemu', 'lxc'])) {
@@ -34,7 +35,7 @@ try {
         WHERE t.is_active = 1
         AND t.is_custom = 1
         AND t.vm_type = '$vmType'
-        AND v.user_id = $user_id
+        AND v.project_id=$pid AND v.user_id = $user_id
         ORDER BY t.created_at DESC
         LIMIT 3
     ")->fetchAll(PDO::FETCH_ASSOC) ?: [];

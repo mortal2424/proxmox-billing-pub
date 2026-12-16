@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/projects.php';
 
 function ensureSessionStarted(): void
 {
@@ -67,6 +68,8 @@ function isAdmin(): bool
 
 function checkAuth(): void
 {
+    ensureSessionStarted();
+    if (session_status()===PHP_SESSION_ACTIVE) formCsrfToken();
     if (!isLoggedIn()) {
         header('Location: /login/login.php');
         exit;

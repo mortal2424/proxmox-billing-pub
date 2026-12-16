@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/ProxmoxApiClient.php';
+require_once __DIR__.'/ProxmoxGuestApi.php';
 require_once __DIR__.'/guest_operation_lock.php';
 require_once __DIR__.'/zone_access.php';
 require_once __DIR__.'/private_network_services.php';
@@ -38,6 +39,7 @@ function privateNetworkOwned(PDO $pdo, int $id, int $userId): array
     $q=$pdo->prepare('SELECT * FROM private_networks WHERE id=? AND user_id=?'); $q->execute([$id,$userId]);
     $network=$q->fetch(PDO::FETCH_ASSOC);
     if (!$network) throw new DomainException('Сеть не найдена');
+    if (isset($GLOBALS['hv_project_scope'])) projectCheckRow($network);
     if (!empty($network['transport_port'])) {
         $q=$pdo->prepare('SELECT v.state FROM l3vpn_nodes n JOIN l3vpn_networks v ON v.id=n.vpn_id WHERE n.network_id=? AND v.user_id=?');
         $q->execute([$id,$userId]);
@@ -123,9 +125,10 @@ function privateNetworkBridgeParameters(array $network): array
 
 function customerNetworkNodes(PDO $pdo, int $userId): array
 {
+    $projectFilter=isset($GLOBALS['hv_project_scope'])?' AND v.project_id='.projectId():'';
     $query = $pdo->prepare("SELECT n.*, z.name AS zone FROM proxmox_nodes n JOIN proxmox_clusters z ON z.id=n.cluster_id
         WHERE n.is_active=1 AND n.available_for_users=1 AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0
-        AND ".ZONE_ACCESS_FILTER." AND EXISTS (SELECT 1 FROM vms v WHERE v.node_id=n.id AND v.user_id=?
+        AND ".ZONE_ACCESS_FILTER." AND EXISTS (SELECT 1 FROM vms v WHERE v.node_id=n.id AND v.user_id=? $projectFilter
             AND v.vm_type IN ('qemu','lxc') AND v.status IN ('running','stopped','suspended'))
         ORDER BY z.name,n.node_name,n.id");
     $query->execute([$userId,$userId]);
@@ -150,11 +153,18 @@ function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, 
         $permissions=$api->request('GET','/access/permissions',['path'=>$base]);
         if (!isset($permissions[$base]['Sys.Modify'])) throw new DomainException('На ноде не разрешено управление изолированными сетями. Обратитесь в поддержку');
         $interfaces=privateNetworkInterfaces($api,$base);
+        if (PHP_SAPI!=='cli' && ($socket=privateNetworkWorkerSocket())!=='') {
+            if (@filetype($socket)!=='socket') throw new DomainException('Служба приватных сетей недоступна. Сеть не создана.');
+        } else {
+            nodeSetupPaths();
+        }
         $bridge='vmbr'.random_int(100000000,999999999);
         if (isset($interfaces[$bridge])) throw new RuntimeException('Совпадение имени моста. Повторите создание');
         $marker=bin2hex(random_bytes(16));
         $pdo->prepare('INSERT INTO private_networks (user_id,node_id,name,subnet,bridge,marker,state) VALUES (?,?,?,?,?,?,?)')->execute([$userId,$nodeId,$name,$subnet,$bridge,$marker,'creating']);
-        $id=(int)$pdo->lastInsertId(); $network=privateNetworkOwned($pdo,$id,$userId);
+        $id=(int)$pdo->lastInsertId();
+        if (isset($GLOBALS['hv_project_scope']) && projectId()) $pdo->prepare('UPDATE private_networks SET project_id=? WHERE id=?')->execute([projectId(),$id]);
+        $network=privateNetworkOwned($pdo,$id,$userId);
         try {
             $api->request('POST',$base.'/network',privateNetworkBridgeParameters($network));
             privateNetworkApply($api,$base,$network,false);
@@ -165,7 +175,7 @@ function createPrivateNetwork(PDO $pdo, int $userId, int $nodeId, string $name, 
             // Retain the reservation on uncertain outcomes. Never revert somebody else's pending changes.
             $pdo->prepare("UPDATE private_networks SET state='attention' WHERE id=?")->execute([$id]);
             error_log('Private network create uncertain id='.$id.' class='.get_class($e));
-            throw new RuntimeException('Создание сети не подтверждено. Запись сохранена для проверки поддержкой; не повторяйте создание. '.$e->getMessage());
+            throw new DomainException('Создание сети №'.$id.' не подтверждено. Запись сохранена для проверки поддержкой. Не создавайте сеть повторно.',0,$e);
         }
     });
 }
@@ -175,6 +185,7 @@ function privateNetworkGuest(PDO $pdo, int $id, int $userId, int $nodeId): array
     $q=$pdo->prepare("SELECT * FROM vms WHERE id=? AND user_id=? AND node_id=? AND status IN ('running','stopped')"); $q->execute([$id,$userId,$nodeId]);
     $vm=$q->fetch(PDO::FETCH_ASSOC);
     if (!$vm || !in_array($vm['vm_type'],['qemu','lxc'],true)) throw new DomainException('Выберите свою ВМ на той же ноде');
+    if (isset($GLOBALS['hv_project_scope'])) projectCheckRow($vm);
     return $vm;
 }
 
@@ -223,10 +234,7 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
         $vm=privateNetworkGuest($pdo,$vmId,$userId,(int)$network['node_id']);
         withGuestOperationLocks(['guest:'.$network['node_id'].':'.$vm['vm_type'].':'.$vm['vm_id']],function()use($pdo,$api,$base,$network,$vm,$action){
             $guest=$base.'/'.$vm['vm_type'].'/'.(int)$vm['vm_id'];
-            $state=$api->request('GET',$guest.'/status/current');
-            if (($state['status']??'')!=='stopped') throw new DomainException('Для изменения подключения сначала выключите ВМ');
-            $config=$api->request('GET',$guest.'/config');
-            if (!is_array($config) || empty($config['digest']) || !empty($config['lock']) || !empty($config['template'])) throw new DomainException('Конфигурация ВМ недоступна для изменения');
+            $config=ProxmoxGuestApi::networkSnapshot([$api,'request'],$guest,$vm['vm_type']);
             $find=$pdo->prepare('SELECT * FROM private_network_members WHERE network_id=? AND vm_record_id=?'); $find->execute([$network['id'],$vm['id']]); $member=$find->fetch(PDO::FETCH_ASSOC);
             if ($action==='attach') {
                 if ($member) throw new DomainException('Подключение уже зарегистрировано. При ошибке обратитесь в поддержку');
@@ -235,28 +243,39 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
                 // Durable intent before remote write: timeouts must not lose track of an attached NIC.
                 $pdo->prepare('INSERT INTO private_network_members (network_id,vm_record_id,slot,mac,state) VALUES (?,?,?,?,?)')->execute([$network['id'],$vm['id'],$nic['slot'],$mac,'attention']);
                 $api->requestAndWait('PUT',$guest.'/config',[$nic['slot']=>$nic['value'],'digest'=>$config['digest']]);
-                $actual=$api->request('GET',$guest.'/config');
+                $actual=ProxmoxGuestApi::networkSnapshot([$api,'request'],$guest,$vm['vm_type'],true);
                 privateNetworkMemberSafe($actual,$nic['slot'],$network['bridge'],$mac);
                 $pdo->prepare("UPDATE private_network_members SET state='ready' WHERE network_id=? AND vm_record_id=?")->execute([$network['id'],$vm['id']]);
+                if (!empty($network['transport_port']) && $vm['vm_type']==='qemu') {
+                    require_once __DIR__.'/l3vpn_guest_ip.php';
+                    try {
+                        if (vpnIpReady($pdo)) vpnIpQueue($pdo,(int)$vm['user_id'],(int)$network['id'],(int)$vm['id']);
+                    } catch (Throwable $e) {
+                        error_log('L3VPN IP queue unavailable for guest '.(int)$vm['id']);
+                    }
+                }
             } else {
                 if (!$member) throw new DomainException('Подключение не найдено');
-                if ($member['slot']==='net0') throw new DomainException('Это основной интерфейс ВМ. Его нельзя отключить из раздела сетей');
+                if ($member['slot']==='net0' && $vm['vm_type']!=='qemu') throw new DomainException('Это основной интерфейс ВМ. Его нельзя отключить из раздела сетей');
                 if (isset($config[$member['slot']])) {
-                    privateNetworkMemberSafe($config,$member['slot'],$network['bridge'],$member['mac']);
-                    $api->requestAndWait('PUT',$guest.'/config',['delete'=>$member['slot'],'digest'=>$config['digest']]);
-                    $actual=$api->request('GET',$guest.'/config');
-                    if (isset($actual[$member['slot']])) throw new RuntimeException('Отключение не подтверждено');
+                    privateNetworkMemberSafe($config,$member['slot'],$network['bridge'],$member['mac'],$vm['vm_type']==='qemu');
+                    $properties=ProxmoxGuestApi::networkRemovalKeys($config,$vm['vm_type'],$member['slot']);
+                    $api->requestAndWait('PUT',$guest.'/config',['delete'=>implode(',',$properties),'digest'=>$config['digest']]);
+                    $actual=ProxmoxGuestApi::networkSnapshot([$api,'request'],$guest,$vm['vm_type'],true);
+                    if (array_intersect($properties,array_keys($actual))) throw new RuntimeException('Отключение не подтверждено');
+                    $config=$actual;
                 }
+                ProxmoxGuestApi::recordNetworkRemoval($pdo,$vm,$member['slot'],$config);
                 $pdo->prepare('DELETE FROM private_network_members WHERE network_id=? AND vm_record_id=?')->execute([$network['id'],$vm['id']]);
             }
         });
     });
 }
 
-function privateNetworkMemberSafe(array $config, string $slot, string $bridge, string $mac): void
+function privateNetworkMemberSafe(array $config, string $slot, string $bridge, string $mac, bool $allowPrimary=false): void
 {
     $value=(string)($config[$slot]??'');
-    if (!preg_match('/^net(?:[1-9]|[12][0-9]|3[01])$/D',$slot) ||
+    if (!(($allowPrimary && $slot==='net0') || preg_match('/^net(?:[1-9]|[12][0-9]|3[01])$/D',$slot)) ||
         !preg_match('/(?:^|,)bridge='.preg_quote($bridge,'/').'(?:,|$)/',$value) ||
         !preg_match('/(?:^|,)(?:virtio|hwaddr)='.preg_quote($mac,'/').'(?:,|$)/i',$value)) throw new DomainException('Сетевой адаптер изменён вне панели. Операция остановлена');
 }

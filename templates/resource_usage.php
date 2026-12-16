@@ -10,10 +10,10 @@ $kindLabels = ['qemu'=>'Виртуальные машины','lxc'=>'Конте�
 $selectedPeriod = is_string($_GET['period'] ?? null) && isset($periods[$_GET['period']]) ? $_GET['period'] : 'hour';
 $selectedKind = is_string($_GET['kind'] ?? null) && isset($kindLabels[$_GET['kind']]) ? $_GET['kind'] : '';
 $selectedResource = is_string($_GET['resource'] ?? null) && isset($labels[$_GET['resource']]) ? $_GET['resource'] : '';
-$query = $pdo->prepare("SELECT v.vm_type,v.cpu,v.ram,v.disk,v.status,v.is_custom,t.price AS tariff_price
+$query = $pdo->prepare("SELECT v.vm_type,v.cpu,v.ram,v.disk,v.status,v.is_custom,t.price AS tariff_price,t.disk AS tariff_disk
     FROM vms v LEFT JOIN tariffs t ON t.id=v.tariff_id
-    WHERE v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.admin_managed=0");
-$query->execute([(int)$user_id]);
+    WHERE v.user_id=? AND v.project_id=".(int)($_SESSION['active_project']??0)." AND v.status IN ('running','stopped','suspended') AND v.admin_managed=0");
+$query->execute([projectBind($pdo)]);
 $groups = resourceUsageBreakdown($query->fetchAll(PDO::FETCH_ASSOC), guestResourceRates($pdo), $periods[$selectedPeriod][1]);
 $costSum = static fn(array $rows): float => array_sum(array_column($rows, 'cost'));
 $total = array_sum(array_map($costSum, $groups));
@@ -88,7 +88,7 @@ if ($embedded) {
         </nav>
     </div>
     <p class="usage-note">Оценка по текущей конфигурации. День — 24 часа, месяц — 30 дней. Для остановленных гостей учитывается только диск. Готовые тарифы показаны отдельной строкой.</p>
-    <div class="usage-detail-heading"><h2>Детализация</h2><a class="usage-history-link" href="/templates/billing.php?view=history"<?= $embedded ? ' target="_top"' : '' ?>><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> История списаний</a></div>
+    <div class="usage-detail-heading"><h2>Детализация</h2><a class="usage-history-link" href="/templates/billing.php?view=history"<?= $embedded ? ' target="_top"' : '' ?>><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Личная история списаний</a></div>
     <form class="usage-filters" method="get">
         <?php if ($embedded): ?><input type="hidden" name="embed" value="1"><?php endif ?>
         <input type="hidden" name="view" value="usage"><input type="hidden" name="period" value="<?= $e($selectedPeriod) ?>">

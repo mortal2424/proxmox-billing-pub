@@ -16,6 +16,14 @@
         reveal.textContent = mask;
         reveal.setAttribute('aria-pressed', 'false');
     }
+    const toggle = group.querySelector('[data-reset-toggle]');
+    toggle?.addEventListener('click', () => {
+        hide();
+        form.hidden = !form.hidden;
+        toggle.setAttribute('aria-expanded', String(!form.hidden));
+        form.querySelector('[name="confirm_os_reset"]').checked = false;
+        if (!form.hidden) form.scrollIntoView({block:'nearest'});
+    });
     function expire() {
         hide();
         group.hidden = true;

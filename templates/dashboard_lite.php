@@ -4,7 +4,7 @@ if (!isset($workspaceLite) || !$workspaceLite) {
     exit;
 }
 
-session_start();
+
 require_once '../includes/db.php';
 require_once '../includes/auth.php';
 require_once __DIR__ . '/../includes/guest_card_pricing.php';
@@ -13,7 +13,8 @@ require_once __DIR__ . '/../includes/guest_install_image.php';
 checkAuth();
 
 $pdo = (new Database())->getConnection();
-$userId = (int) $_SESSION['user']['id'];
+$userId = projectBind($pdo);
+$pid = projectId();
 $query = $pdo->prepare('SELECT balance, bonus_balance, is_admin FROM users WHERE id = ?');
 $query->execute([$userId]);
 $user = $query->fetch();
@@ -24,9 +25,9 @@ $query = $pdo->prepare("SELECT COUNT(*) AS guests,
 $query->execute([$userId]);
 $usage = $query->fetch();
 
-$query = $pdo->prepare("SELECT v.*, t.price AS tariff_price
+$query = $pdo->prepare("SELECT v.*, t.price AS tariff_price, t.disk AS tariff_disk
     FROM vms v LEFT JOIN tariffs t ON t.id = v.tariff_id
-    WHERE v.user_id = ? AND (v.status IS NULL OR v.status <> 'deleted')
+    WHERE v.user_id = ? AND v.project_id=$pid AND (v.status IS NULL OR v.status <> 'deleted')
     ORDER BY v.created_at DESC, v.id DESC LIMIT 6");
 $query->execute([$userId]);
 $guests = $query->fetchAll();
@@ -74,7 +75,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
             <header class="cloud-welcome">
                 <h1>Обзор</h1>
                 <div class="cloud-quick" aria-label="Быстрые действия">
-                    <?= homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ресурсы', $orderBlock) ?>
+                    <?= projectReadOnly() ? '' : homevladLicenseAction('/templates/order_vm.php', 'cloud-primary', '<i class="fas fa-plus" aria-hidden="true"></i> Создать ресурсы', $orderBlock) ?>
                     <a href="/templates/billing.php#payment-form"><i class="fas fa-wallet" aria-hidden="true"></i> Пополнить</a>
                     <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
                 </div>
@@ -82,7 +83,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
             <div class="cloud-columns">
                 <section class="cloud-panel cloud-limits" aria-labelledby="cloud-resources">
                     <header class="cloud-section-head">
-                        <h2 id="cloud-resources">Квоты</h2>
+                        <h2 id="cloud-resources">Общие квоты владельца</h2>
                     </header>
                     <div class="cloud-limit-grid">
                     <?php foreach ($resources as [$label, $usedKey, $limitKey, $unit, $divisor, $icon]):
@@ -103,7 +104,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                     </div>
                 </section>
 
-                <?php $financeUserId = $userId; require __DIR__ . '/headers/workspace_finances.php'; ?>
+                <?php if ($userId===(int)$_SESSION['user']['id']) { $financeUserId = $userId; require __DIR__ . '/headers/workspace_finances.php'; } ?>
 
                 <section class="cloud-panel cloud-inventory" aria-labelledby="cloud-servers">
                     <header class="cloud-section-head">
@@ -155,7 +156,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                         <div class="cloud-empty">
                             <i class="fas fa-server" aria-hidden="true"></i>
                             <p>На аккаунте пока нет серверов.</p>
-                            <?= homevladLicenseAction('/templates/order_vm.php', '', 'Выбрать конфигурацию →', $orderBlock) ?>
+                            <?= projectReadOnly() ? '' : homevladLicenseAction('/templates/order_vm.php', '', 'Выбрать конфигурацию →', $orderBlock) ?>
                         </div>
                     <?php endif; ?>
                 </section>

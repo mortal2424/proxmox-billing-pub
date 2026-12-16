@@ -6,6 +6,19 @@ if (($argv[1]??'')!=='--run') exit(2);
 withGuestOperationLocks(['l3vpn-job-worker'],static function(){
     $db=(new Database())->getConnection();
     if (!vpnQueueReady($db)) return;
+    $pending=$db->query("SELECT n.vpn_id,n.node_id FROM l3vpn_nodes n JOIN l3vpn_networks v ON v.id=n.vpn_id
+        WHERE v.state='active' AND n.state='removing' ORDER BY n.vpn_id LIMIT 5")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($pending as $item) {
+        try {
+            l3vpnAdminApply($db,0,(int)$item['vpn_id'],(int)$item['node_id'],'detach_node');
+        } catch (Throwable $e) {
+            error_log('L3VPN removal requires review: network '.(int)$item['vpn_id'].' node '.(int)$item['node_id'].' '.get_class($e));
+            $db=(new Database())->getConnection();
+            $db->prepare("UPDATE l3vpn_nodes SET state='remove_error' WHERE vpn_id=? AND node_id=? AND state='removing'")
+                ->execute([$item['vpn_id'],$item['node_id']]);
+        }
+        $db=(new Database())->getConnection();
+    }
     // Only one worker owns this lock. A stopped job may already have modified Proxmox.
     $db->exec("UPDATE l3vpn_jobs SET state='failed',active_key=NULL WHERE state='running'");
     $until=time()+50;
@@ -21,7 +34,7 @@ withGuestOperationLocks(['l3vpn-job-worker'],static function(){
             $q->execute([$owner]);
             if (!$q->fetchColumn()) throw new DomainException('Account disabled');
             [$vpnId,$ids,$name,$subnet]=json_decode($job['payload'],true,16,JSON_THROW_ON_ERROR);
-            $ticket=l3vpnRequest($db,$owner,$vpnId,$ids,$name,$subnet);
+            $ticket=l3vpnRequest($db,$owner,$vpnId,$ids,$name,$subnet,(int)($job['project_id']??0));
             $db=(new Database())->getConnection();
             $q=$db->prepare('SELECT state FROM l3vpn_networks WHERE user_id=? AND ticket_id=?');
             $q->execute([$owner,$ticket]);

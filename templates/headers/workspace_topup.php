@@ -41,7 +41,7 @@
             <div id="topup-sbp" hidden><strong><?= htmlspecialchars($paymentSettings['sbp_recipient'] . ' · ' . $paymentSettings['sbp_bank']) ?></strong><p><?= htmlspecialchars($paymentSettings['sbp_phone']) ?></p><p>Создайте заявку, затем оплатите её через приложение банка.</p></div>
             <div id="topup-invoice" hidden><p>Создайте заявку и скачайте счёт. После оплаты отправьте платёжное поручение в поддержку.</p></div>
         </div>
-        <aside class="topup-summary"><span>К пополнению</span><strong id="topup-total">1 000 ₽</strong><p id="topup-action-hint">Создадим заявку и выдадим контрольное слово для перевода.</p><button type="submit" class="btn btn-primary" id="topup-submit">Создать заявку</button><small>Создание заявки не списывает деньги с банковского счёта.</small></aside>
+        <aside class="topup-summary"><?php if (!empty($focusView)): ?><div class="focus-total" data-balance="<?= (float)$user['balance'] ?>">Баланс после зачисления <output for="amount"></output></div><?php endif ?><span>К пополнению</span><strong id="topup-total">1 000 ₽</strong><p id="topup-action-hint">Создадим заявку и выдадим контрольное слово для перевода.</p><button type="submit" class="btn btn-primary" id="topup-submit">Создать заявку</button><small>Создание заявки не списывает деньги с банковского счёта.</small></aside>
     </form>
     <?php endif; ?>
 </section>

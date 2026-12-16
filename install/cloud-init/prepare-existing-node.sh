@@ -52,9 +52,10 @@ POLICY
     pveum acl modify "/nodes/$node" --roles HomeVladPrivateNetworksV1,HomeVladAuditV1 --tokens "$token" --propagate 0
     bash "$source_dir/install-qemu-agent-snippet.sh" "$token"
     bash "$source_dir/install-network-services.sh"
+    bash "$source_dir/install-guest-password.sh"
 } >"$logfile" 2>&1
 python3 -c 'import json,sys,os
-result={"ready":True,"node":sys.argv[1],"token":sys.argv[2],"network_services":True}
+result={"ready":True,"node":sys.argv[1],"token":sys.argv[2],"network_services":True,"guest_password_reset":True}
 path="/root/.homevlad-node/"+sys.argv[2].split("!",1)[1]+".json"
 if os.path.isfile(path):
     with open(path) as f: saved=json.load(f)

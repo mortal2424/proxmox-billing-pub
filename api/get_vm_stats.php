@@ -8,21 +8,22 @@ header('Content-Type: application/json');
 
 $db = new Database();
 $pdo = $db->getConnection();
-$user_id = $_SESSION['user']['id'];
+$user_id = projectBind($pdo);
+$pid=projectId();
 
 try {
     // Общее количество ВМ
-    $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM vms WHERE user_id = ? AND vm_type = 'qemu'");
+    $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM vms WHERE project_id=$pid AND user_id = ? AND vm_type = 'qemu'");
     $stmt->execute([$user_id]);
     $total = $stmt->fetchColumn();
     
     // Количество запущенных ВМ
-    $stmt = $pdo->prepare("SELECT COUNT(*) as running FROM vms WHERE user_id = ? AND status = 'running' AND vm_type = 'qemu'");
+    $stmt = $pdo->prepare("SELECT COUNT(*) as running FROM vms WHERE project_id=$pid AND user_id = ? AND status = 'running' AND vm_type = 'qemu'");
     $stmt->execute([$user_id]);
     $running = $stmt->fetchColumn();
     
     // Суммарные ресурсы
-    $stmt = $pdo->prepare("SELECT SUM(cpu) as cpu, SUM(ram) as ram, SUM(disk) as disk FROM vms WHERE user_id = ? AND vm_type = 'qemu'");
+    $stmt = $pdo->prepare("SELECT SUM(cpu) as cpu, SUM(ram) as ram, SUM(disk) as disk FROM vms WHERE project_id=$pid AND user_id = ? AND vm_type = 'qemu'");
     $stmt->execute([$user_id]);
     $resources = $stmt->fetch(PDO::FETCH_ASSOC);
     

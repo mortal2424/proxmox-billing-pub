@@ -1,0 +1,11 @@
+[Unit]
+Description=HomeVlad private network requests
+[Socket]
+ListenStream=/home/PANEL_USER/web/PANEL_DOMAIN/private/runtime/network.sock
+SocketUser=PANEL_USER
+SocketGroup=PANEL_USER
+SocketMode=0600
+Accept=yes
+MaxConnections=8
+[Install]
+WantedBy=sockets.target

@@ -6,10 +6,12 @@ checkAuth();
 
 header('Content-Type: application/json');
 
-$user_id = $_GET['user_id'] ?? 0;
+
 
 $db = new Database();
 $pdo = $db->getConnection();
+$user_id=projectBind($pdo);
+$pid=projectId();
 
 $stats = [
     'success' => true,
@@ -29,7 +31,7 @@ $stmt = $pdo->prepare("
         SUM(cpu) as total_cpu,
         SUM(ram) as total_ram
     FROM vms 
-    WHERE user_id = ? AND vm_type = 'qemu'
+    WHERE project_id=$pid AND user_id = ? AND vm_type = 'qemu'
 ");
 $stmt->execute([$user_id]);
 $vmStats = $stmt->fetch();
@@ -48,7 +50,7 @@ $stmt = $pdo->prepare("
         SUM(cpu) as total_cpu,
         SUM(ram) as total_ram
     FROM vms 
-    WHERE user_id = ? AND vm_type = 'lxc'
+    WHERE project_id=$pid AND user_id = ? AND vm_type = 'lxc'
 ");
 $stmt->execute([$user_id]);
 $lxcStats = $stmt->fetch();

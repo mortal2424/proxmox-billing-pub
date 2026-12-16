@@ -7,7 +7,8 @@ checkAuth();
 
 $db = new Database();
 $pdo = $db->getConnection();
-$user_id = $_SESSION['user']['id'];
+$user_id = projectBind($pdo);
+$pid = projectId();
 
 // Получаем данные пользователя
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
@@ -18,7 +19,7 @@ $user = $stmt->fetch();
 $stmt = $pdo->prepare("SELECT
     SUM(CASE WHEN vm_type = 'qemu' AND ip_address IS NOT NULL THEN 1 ELSE 0 END) as vm_ip_count,
     SUM(CASE WHEN vm_type = 'lxc' AND ip_address IS NOT NULL THEN 1 ELSE 0 END) as lxc_ip_count
-    FROM vms WHERE user_id = ?");
+    FROM vms WHERE project_id=$pid AND user_id = ?");
 $stmt->execute([$user_id]);
 $ip_counts = $stmt->fetch();
 $ip_count = $ip_counts['vm_ip_count'];
@@ -1294,6 +1295,9 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
             background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.5), transparent);
         }
         .guest-addresses { display: inline-block; position: relative; white-space: nowrap; }
+        .guest-copy-ip { cursor:pointer; background:transparent; color:inherit; border:0; border-radius:6px; padding:5px 7px; font-size:14px; vertical-align:middle; }
+        .guest-copy-ip:hover, .guest-copy-ip:focus-visible { background:#48988525; }
+        .guest-copy-ip .fa-check { color:#359477; }
         .guest-addresses summary { cursor: pointer; }
         .guest-addresses ul {
             position: absolute; z-index: 4; inset-inline-start: 0;
@@ -1354,7 +1358,7 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
 
             <?php if ($workspaceLite): ?>
             <div class="cloud-columns guest-finances">
-                <?php $financeUserId = (int) $user_id; require __DIR__ . '/headers/workspace_finances.php'; ?>
+                <?php if ($user_id===(int)$_SESSION['user']['id']) { $financeUserId = (int) $user_id; require __DIR__ . '/headers/workspace_finances.php'; } ?>
             </div>
             <?php else: ?>
             <!-- Статистика будет загружена через AJAX -->
@@ -2940,14 +2944,29 @@ $startBlock = homevladLicenseBlockReason($pdo, ['vms_running'=>1]);
         }
 
         // Вспомогательные функции
+    document.addEventListener('click', async event => {
+        const copy = event.target.closest('.guest-copy-ip');
+        if (!copy) return;
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+            await navigator.clipboard.writeText(copy.dataset.ip);
+            copy.firstElementChild.className = 'fas fa-check';
+            setTimeout(() => copy.firstElementChild.className = 'far fa-copy', 1500);
+        } catch {
+            window.prompt('Скопируйте IP-адрес', copy.dataset.ip);
+        }
+    }, true);
+
         function guestAddresses(raw) {
             const addresses = String(raw || '').split(',').map(ip => ip.trim()).filter(Boolean);
             if (!addresses.length) return 'Не назначен';
-            const primary = addresses.find(ip => !ip.includes(':'));
+            const primary = addresses.find(ip => !ip.includes(':')) || addresses[0];
             const additional = addresses.filter(ip => ip !== primary);
-            if (!additional.length) return escapeHtml(primary);
-            return `<details class="guest-addresses"><summary>${primary ? escapeHtml(primary) : 'IP-адреса'}</summary>
-                <ul>${additional.map(ip => `<li>${escapeHtml(ip)}</li>`).join('')}</ul></details>`;
+            const copyIp = ip => '<button type="button" class="guest-copy-ip" aria-label="Скопировать IP ' + escapeHtml(ip) + '" title="Скопировать IP" data-ip="' + escapeHtml(ip) + '"><i aria-hidden="true" class="far fa-copy"></i></button>';
+            if (!additional.length) return escapeHtml(primary) + copyIp(primary);
+            return `<details class="guest-addresses"><summary>${primary ? escapeHtml(primary) + copyIp(primary) : 'IP-адреса'}</summary>
+                <ul>${additional.map(ip => `<li>${escapeHtml(ip)}${copyIp(ip)}</li>`).join('')}</ul></details>`;
         }
 
         function guestTariff(guest) {

@@ -3,6 +3,12 @@
 set -euo pipefail
 read -r command node token extra <<< "${SSH_ORIGINAL_COMMAND:-}"
 [[ -z ${extra:-} && $node =~ ^[A-Za-z0-9_.-]+$ && $(hostname -s) == "$node" ]] || exit 2
+if [[ $command == homevlad-ip && $token =~ ^[1-9][0-9]{2,8}$ ]]; then
+    exec /usr/bin/python3 -I /usr/local/lib/homevlad-node-setup/guest-ip.py "$token"
+fi
+if [[ $command == homevlad-password && $token =~ ^[1-9][0-9]{2,8}$ ]]; then
+    exec /usr/bin/perl /usr/local/lib/homevlad-node-setup/guest-password.pl "$token"
+fi
 if [[ $command == homevlad-network && $token =~ ^[a-f0-9]{32}$ ]]; then
     exec /usr/bin/python3 /usr/local/lib/homevlad-node-setup/network-services.py rpc "$token"
 fi

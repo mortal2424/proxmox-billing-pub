@@ -11,6 +11,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/proxmox_functions.php';
 require_once __DIR__ . '/../includes/billing_guest_state.php';
+require_once __DIR__ . '/../includes/guest_card_pricing.php';
 
 function billingGuestApi(PDO $pdo, int $nodeId): ProxmoxAPI
 {
@@ -42,7 +43,7 @@ if (!$resourcePrices) {
 // 2. Получаем все ВМ (и running, и stopped) с названием тарифа
 $vms = $pdo->query("
     SELECT v.*, u.id as user_id, u.balance, u.bonus_balance, 
-           t.price as tariff_price, t.name as tariff_name,
+           t.price as tariff_price, t.name as tariff_name, t.disk AS tariff_disk,
            t.vm_type as tariff_vm_type
     FROM vms v
     JOIN users u ON u.id = v.user_id
@@ -113,10 +114,13 @@ foreach ($vms as $vm) {
                 ];
             } else {
                 // Ежедневная оплата для готовых тарифов
-                $amount = round($vm['tariff_price'] / 30 / 24, 6); // Переводим в почасовую
+                $extraDisk = guestExtraDiskGiB($vm);
+                $amount = round($vm['tariff_price'] / 720 + $extraDisk * $disk_price, 6); // Переводим в почасовую
                 $metadata = [
                     'tariff_name' => $vm['tariff_name'],
                     'tariff_price' => $vm['tariff_price'],
+                    'extra_disk_gib' => $extraDisk,
+                    'extra_disk_cost' => $extraDisk * $disk_price,
                     'vm_type' => $vm['vm_type']
                 ];
             }

@@ -1,0 +1,74 @@
+/* Loaded only for the optional Focus view. */
+body.focus-view {
+    --focus-accent: var(--workspace-accent, #107968);
+    --focus-line: var(--workspace-border, #8399ae50);
+    --focus-fill: var(--workspace-surface, var(--aw-surface, Canvas));
+    --focus-hint: color-mix(in srgb, var(--focus-accent) 10%, transparent);
+}
+body.focus-view :is(.cloud-panel,.pn-card,.aw-card,.order-workspace .form-section,.topup,.vm-card.compact) {
+    border: 1px solid var(--focus-line);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px #10294008;
+}
+body.focus-view :is(.cloud-welcome,.pn-heading,.aw-titlebar) h1 { font-size:clamp(1.5rem,2vw,2rem); letter-spacing:-.035em }
+body.focus-view .workspace-layout > #portal-sidebar {
+    background:linear-gradient(165deg,#173650,#10243a 70%);
+    border:0; box-shadow:none;
+}
+body.focus-view #portal-sidebar :is(.portal-balance,.portal-sidebar-heading > span) { display:none }
+body.focus-view #portal-sidebar .portal-create-resource { background:#94e1cd; color:#0b3536; border-radius:9px }
+body.focus-view #portal-sidebar a[aria-current="page"] { background:#98f1da24; color:#a5f8dd }
+body.focus-view .portal-top { gap:16px }
+body.focus-view .aw-table tbody tr:hover,
+body.focus-view .cloud-guests tbody tr:hover { background:var(--focus-hint) }
+.focus-estimate,.focus-total,.focus-progress {
+    display:flex; gap:10px 18px; flex-wrap:wrap; align-items:center;
+    border:1px solid var(--focus-line); background:var(--focus-fill);
+    padding:16px 20px; border-radius:12px; margin:0; list-style:none;
+}
+.focus-estimate { grid-column:1/-1;grid-row:1;border-left:4px solid #da9136 }
+.focus-estimate span { font-size:.89rem }
+.focus-estimate a { margin-left:auto;color:var(--focus-accent);font-weight:650 }
+.focus-total { margin-bottom:16px;background:var(--focus-hint) }
+.focus-total output { font-size:1.3rem;font-weight:700 }
+.focus-progress { background:var(--focus-hint);font-size:.9rem;margin-block:12px }
+.focus-progress li:last-child { font-weight:700 }
+.focus-tabs,.focus-controls { display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1;scroll-margin-top:90px }
+.focus-controls { justify-content:space-between }
+.focus-tabs button,.focus-controls button {
+    font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;
+    color:inherit;background:transparent;border:1px solid var(--focus-line);border-radius:9px;padding:11px 16px
+}
+.focus-tabs button[aria-pressed=true],.focus-controls button:last-child { background:#087565;color:white;border-color:transparent }
+.focus-tabs button:disabled { opacity:.6;cursor:default }
+.focus-tabs button:enabled:hover,.focus-controls button:hover { border-color:var(--focus-accent) }
+.focus-controls button:last-child { margin-left:auto }
+.focus-view .focus-off,.focus-view .focus-controls button[hidden],.focus-view tr[data-vpn-state][hidden] { display:none!important }
+.focus-view .aw-card .focus-tabs { padding:12px }
+.focus-view tr[data-vpn-state=provisioned] { background:#df9d1615 }
+.focus-mobile { display:none }
+@media(min-width:993px){
+    body.focus-view .workspace-layout > #portal-sidebar { inset-inline-start:0;top:var(--homevlad-header-height,68px);border-radius:0;block-size:calc(100dvh - var(--homevlad-header-height,68px)) }
+    body.focus-view #portal-sidebar .portal-sidebar-heading { display:none }
+    body.focus-view .cloud-columns { grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);grid-template-areas:"expenses balance" "quotas quotas" "inventory inventory" }
+    body.focus-view .cloud-columns:has(.focus-estimate) { grid-template-areas:"estimate estimate" "expenses balance" "quotas quotas" "inventory inventory" }
+    body.focus-view .order-confirmation { top:84px }
+    body.focus-view .vm-card.compact { margin-bottom:8px;padding-block:16px }
+}
+@media(max-width:992px){
+    body.focus-view .cloud-columns:has(.focus-estimate) { grid-template-columns:minmax(0,1fr);grid-template-areas:"estimate" "balance" "expenses" "quotas" "inventory" }
+    body.focus-view:has(.focus-mobile) { padding-bottom:calc(80px + env(safe-area-inset-bottom)) }
+    .focus-mobile {
+        display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:900;inset:auto 0 0;
+        background:var(--focus-fill);color:var(--workspace-ink);border-top:1px solid var(--focus-line);
+        padding:5px 0 calc(5px + env(safe-area-inset-bottom))
+    }
+    .focus-mobile :is(a,button) { font:inherit;font-size:12px;display:grid;justify-items:center;gap:6px;color:inherit;background:none;border:0;text-decoration:none;padding:8px 0 }
+    .focus-mobile i { font-size:17px }
+    .focus-mobile [aria-current] { color:var(--focus-accent);font-weight:700 }
+    .focus-tabs button { flex:1 1 42%;padding:10px 5px;font-size:.85rem }
+    body.focus-view .vm-grid .vm-card.compact { grid-template-columns:minmax(0,1fr);gap:10px;padding:16px;margin-bottom:12px }
+    body.focus-view .vm-card.compact > * { grid-column:1;grid-row:auto;overflow-wrap:anywhere }
+    body.focus-view .guest-column-head { display:none }
+    .focus-estimate a { margin:0 }
+}

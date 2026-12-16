@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             header('Location: /admin/l3vpn.php',true,303); exit;
         }
         if (!$ready) throw new DomainException('Сначала примените миграцию');
-        if (!in_array($action,['activate','cleanup','release','confirm_connectivity'],true) || ($_POST['confirmed']??'')!=='yes') {
+        if (!in_array($action,['activate','cleanup','release','confirm_connectivity','detach_node'],true) || ($_POST['confirmed']??'')!=='yes') {
             throw new DomainException('Подтвердите выбранное действие');
         }
         if ($action==='confirm_connectivity') l3vpnConfirmConnectivity($pdo,$actor,$selected);
@@ -53,7 +53,7 @@ if ($ready) {
 $more=count($rows)>30;
 if ($more) array_pop($rows);
 $label=['pending'=>'Ожидает настройки нод','provisioned'=>'Ожидает подтверждения связности','active'=>'Связность подтверждена','deleting'=>'На удалении','released'=>'Освобождён','connectivity_confirmed'=>'Администратор подтвердил внешнюю связность',
-    'attention'=>'Требует проверки','ready'=>'Готова','removed'=>'Очищена','requested'=>'Выдан резерв',
+    'removing'=>'Отключение ноды','remove_error'=>'Ошибка отключения','node_remove_requested'=>'Запрошено отключение ноды','attention'=>'Требует проверки','ready'=>'Готова','removed'=>'Очищена','requested'=>'Выдан резерв',
     'expanded'=>'Запрошено расширение','delete_requested'=>'Запрошено удаление','activation_started'=>'Начата настройка ноды',
     'cleanup_started'=>'Начата очистка ноды','node_removed'=>'Нода очищена','node_ready'=>'Нода настроена'];
 $e=static fn(mixed $value): string => htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
@@ -76,7 +76,7 @@ require __DIR__.'/admin_sidebar.php';
 <section class="aw-card"><header class="aw-card-head"><h2>Резервы и история владельцев</h2></header>
 <div class="aw-table-scroll"><table class="aw-table">
 <thead><tr><th>Сеть</th><th>VLAN</th><th>Пользователь</th><th>Состояние</th><th>Дата</th></tr></thead>
-<tbody><?php foreach ($rows as $row): ?><tr>
+<tbody><?php foreach ($rows as $row): ?><tr data-vpn-state="<?= $e($row['state']) ?>">
 <td><a href="?id=<?= (int)$row['id'] ?>#vpn"><?= $e($row['name']) ?> #<?= (int)$row['id'] ?></a></td>
 <td><?= (int)$row['vlan'] ?></td><td>#<?= (int)$row['user_id'] ?> <?= $e($row['email']) ?></td>
 <td><?= $e($label[$row['state']]??$row['state']) ?></td><td><?= $e($row['created_at']) ?></td>
@@ -97,7 +97,7 @@ require __DIR__.'/admin_sidebar.php';
 </form>
 <?php elseif($vpn['state']==='active'): ?><p role="status">Связность подтверждена администратором. Пользователь может подключать ВМ к сети. Дата и исполнитель записаны в истории ниже.</p><?php endif; ?>
 <div class="aw-table-scroll"><table class="aw-table"><thead><tr><th>Зона</th><th>Нода</th><th>Транк</th><th>Состояние</th><th>Действие</th></tr></thead><tbody>
-<?php foreach ($endpoints as $node): $deleting=$vpn['state']==='deleting'; ?>
+<?php foreach ($endpoints as $node): $singleRemoval=in_array($node['state'],['removing','remove_error'],true); $deleting=$singleRemoval || $vpn['state']==='deleting'; ?>
 <tr><td><?= $e($node['zone_name']) ?></td><td><?= $e($node['node_name']) ?> #<?= (int)$node['node_id'] ?></td>
 <td><code><?= $e($node['trunk']) ?></code></td><td><?= $e($label[$node['state']]??$node['state']) ?></td>
 <td><?php if ($vpn['state']!=='released' && $node['state']!==($deleting?'removed':'ready')): ?>
@@ -106,7 +106,7 @@ require __DIR__.'/admin_sidebar.php';
     <input type="hidden" name="id" value="<?= (int)$vpn['id'] ?>">
     <input type="hidden" name="node" value="<?= (int)$node['node_id'] ?>">
     <label><input type="checkbox" name="confirmed" value="yes" required> <?= $deleting?'Подтверждаю очистку ноды':'Подтверждаю создание VLAN на ноде' ?></label>
-    <button type="submit" name="action" value="<?= $deleting?'cleanup':'activate' ?>"><?= $deleting?'Удалить VLAN с ноды':'Настроить VLAN на ноде' ?></button>
+    <button type="submit" name="action" value="<?= $singleRemoval?'detach_node':($deleting?'cleanup':'activate') ?>"><?= $deleting?'Удалить VLAN с ноды':'Настроить VLAN на ноде' ?></button>
 </form>
 <?php endif; ?></td></tr>
 <?php endforeach; ?></tbody></table></div>

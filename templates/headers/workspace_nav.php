@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/version.php';
+require_once __DIR__.'/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/cloud_background_head.php';
 require_once __DIR__ . '/../../includes/panel_appearance.php';
 $workspaceCurrent = str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/status/') ? 'status' : basename($_SERVER['SCRIPT_NAME'] ?? '');
@@ -12,6 +13,9 @@ if ($workspaceCurrent === 'vm_settings.php') {
 ?>
 <link rel="stylesheet" href="/css/shell-header.css?v=2">
 <link rel="stylesheet" href="/css/workspace-shell.css?v=1">
+<?php require __DIR__ . '/focus.php'; ?>
+<link rel="stylesheet" href="/css/cabinet-header.css?v=1">
+<script defer src="/js/cabinet-search.js?v=1"></script>
 <header class="portal-header">
     <div class="portal-top">
         <button class="portal-sidebar-toggle" id="portal-sidebar-toggle" type="button" aria-expanded="true"
@@ -22,6 +26,13 @@ if ($workspaceCurrent === 'vm_settings.php') {
             <span class="portal-mark" aria-hidden="true"><i class="fas fa-cloud"></i></span>
             <span class="panel-brand-name" title="<?= panelNameHtml() ?>"><?= panelAppearance()['name'] === DEFAULT_PANEL_NAME ? 'HomeVlad <small>Cloud</small>' : panelNameHtml() ?></span>
         </a>
+        <?php require __DIR__.'/project_picker.php'; ?>
+        <div class="cabinet-search" role="search" hidden>
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" placeholder="Найти раздел кабинета…" aria-label="Найти раздел кабинета" aria-controls="cabinet-results" autocomplete="off">
+            <kbd>Ctrl K</kbd>
+            <div id="cabinet-results" hidden></div>
+        </div>
         <div class="portal-account">
             <button id="portal-theme" type="button" aria-pressed="false" aria-label="Тёмная тема"><i class="fas fa-moon" aria-hidden="true"></i></button>
             <a class="portal-notifications" href="/templates/settings.php#notifications" aria-label="Настройки уведомлений" title="Уведомления"><i class="far fa-bell" aria-hidden="true"></i></a>

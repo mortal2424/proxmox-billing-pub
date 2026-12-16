@@ -15,12 +15,12 @@ $workspaceOrderBlock = isset($pdo) && $pdo instanceof PDO
 <aside class="workspace-sidebar" id="portal-sidebar" aria-label="Навигация личного кабинета">
     <div class="portal-sidebar-heading"><span><i class="fas fa-layer-group" aria-hidden="true"></i> Моё облако</span><button type="button" id="portal-sidebar-close" aria-label="Закрыть меню"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
     <section class="portal-balance" aria-label="Баланс аккаунта">
-        <div><span>Доступно на балансе</span><a href="/templates/billing.php#topup" title="Пополнить баланс" aria-label="Пополнить баланс"><i class="fas fa-plus" aria-hidden="true"></i></a></div>
+        <div><span><?= !empty($activeProject)?'Личный баланс':'Доступно на балансе' ?></span><a href="/templates/billing.php#topup" title="Пополнить баланс" aria-label="Пополнить баланс"><i class="fas fa-plus" aria-hidden="true"></i></a></div>
         <a href="/templates/billing.php" class="portal-balance-amount"><?= $portalSummary ? number_format((float)$portalSummary['balance'], 2, ',', ' ') . ' ₽' : '—' ?></a>
         <?php if ($portalSummary && (float)$portalSummary['bonus_balance'] > 0): ?><small>+ <?= number_format((float)$portalSummary['bonus_balance'], 2, ',', ' ') ?> ₽ бонусами</small><?php endif; ?>
         <a href="/templates/my_vms.php" class="portal-resource-summary"><span><i class="fas fa-server" aria-hidden="true"></i> <?= $portalSummary ? (int)$portalSummary['resources'] : '—' ?> ресурсов</span><span><i class="portal-running-dot" aria-hidden="true"></i><?= $portalSummary ? (int)$portalSummary['running'] : '—' ?> работают</span></a>
     </section>
-    <?= homevladLicenseAction('/templates/order_vm.php', 'portal-create-resource', '<i class="fas fa-plus" aria-hidden="true"></i><span>Создать ресурсы</span>', $workspaceOrderBlock) ?>
+    <?php if (!projectReadOnly() && ($projectOptions[$activeProject]['role']??'admin')!=='reader'): ?><?= homevladLicenseAction('/templates/order_vm.php', 'portal-create-resource', '<i class="fas fa-plus" aria-hidden="true"></i><span>Создать ресурсы</span>', $workspaceOrderBlock) ?><?php endif ?>
     <label class="workspace-menu-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="portal-menu-search" placeholder="Поиск раздела" aria-label="Найти раздел меню"><kbd>/</kbd></label>
     <div class="portal-sidebar-scroll">
         <?php require __DIR__ . '/workspace_links.php'; ?>

@@ -21,6 +21,9 @@ pnAssert($nic['slot']==='net1'); privateNetworkMemberSafe(['net1'=>$nic['value']
 pnReject(fn()=>privateNetworkNic(['net1'=>$nic['value']],'qemu',$network['bridge'],$mac));
 pnReject(fn()=>privateNetworkMemberSafe(['net1'=>str_replace($mac,'02:00:00:00:00:01',$nic['value'])],'net1',$network['bridge'],$mac));
 pnReject(fn()=>privateNetworkMemberSafe(['net0'=>$nic['value']],'net0',$network['bridge'],$mac));
+privateNetworkMemberSafe(['net0'=>$nic['value']],'net0',$network['bridge'],$mac,true);
+pnReject(fn()=>privateNetworkMemberSafe(['net0'=>$nic['value']],'net0','vmbr987654321',$mac,true));
+pnReject(fn()=>privateNetworkMemberSafe(['net0'=>$nic['value']],'net0',$network['bridge'],'02:FF:FF:FF:FF:FF',true));
 $lxc=privateNetworkNic(['net0'=>'name=eth0,bridge=vmbr0','net1'=>'name=eth1,bridge=vmbr1'],'lxc',$network['bridge'],$mac);
 pnAssert($lxc['slot']==='net2' && str_contains($lxc['value'],'ip=manual,ip6=manual') && !str_contains($lxc['value'],'gw='));
 privateNetworkMemberSafe(['net2'=>$lxc['value']],'net2',$network['bridge'],$mac);

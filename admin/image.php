@@ -1210,7 +1210,7 @@ require __DIR__ . '/admin_header.php';
                                 </label>
                                 <div class="cloud-image-actions">
                                     <button class="btn-update" type="submit" name="action" value="rename">Сохранить название</button>
-                                    <button class="btn-update" type="submit" name="action" value="import" <?= !$cloudStores ? 'disabled' : '' ?>><?= $published ? 'Выбрать хранилище' : 'Добавить в каталог' ?></button>
+                                    <button class="btn-update" type="submit" name="action" value="import" <?= !empty($cloud['routeros']) && !$files ? 'disabled' : '' ?> <?= !$cloudStores ? 'disabled' : '' ?>><?= $published ? 'Выбрать хранилище' : 'Добавить в каталог' ?></button>
                                     <?php if ($published || !empty($setting['pending_id'])): ?>
                                         <button class="btn-delete" type="submit" name="action" value="hide" onclick="return confirm('Убрать этот образ из заказов на текущей ноде?')">Убрать из каталога</button>
                                     <?php endif ?>
@@ -1300,7 +1300,9 @@ require __DIR__ . '/admin_header.php';
                                     <?php endif ?>
                                 </form>
                             <?php endforeach ?>
-                            <?php if ($preparedWindows): ?>
+                            <?php if (!empty($cloud['routeros'])): ?>
+                                <p>Используйте QCOW2 из официального образа MikroTik CHR. Первый вход через VNC, без cloud-init.</p>
+                            <?php elseif ($preparedWindows): ?>
                                 <p>Загрузите подготовленный QCOW2 с Cloudbase-Init в хранилище Import через Proxmox, затем опубликуйте его здесь.</p>
                             <?php else: ?>
                                 <p><a href="<?= htmlspecialchars($cloud['base']) ?>" target="_blank" rel="noopener noreferrer">Каталог издателя</a></p>

@@ -2,6 +2,7 @@
 $workspaceGroups = [
     'Облако' => [
     ['dashboard.php', '/templates/dashboard.php', 'Обзор', 'fa-chart-line'],
+    ['projects.php','/templates/projects.php','Проекты','fa-layer-group'],
     ['my_vms.php', '/templates/my_vms.php', 'Мои ресурсы', 'fa-server'],
     ['my_networks.php', '/templates/my_networks.php', 'Мои сети', 'fa-network-wired'],
     ['network_topology.php', '/templates/network_topology.php', 'Топология сети', 'fa-diagram-project'],

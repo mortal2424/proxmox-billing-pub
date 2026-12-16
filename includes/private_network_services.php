@@ -22,10 +22,39 @@ function privateNetworkServicePayload(array $network, bool $nat, bool $dhcp): ar
     return ['marker'=>$network['marker'],'bridge'=>$network['bridge'],'subnet'=>privateNetworkSubnet($network['subnet']),'nat'=>$nat,'dhcp'=>$dhcp];
 }
 
+function privateNetworkWorkerSocket(): string
+{
+    $socket=getenv('HOMEVLAD_NETWORK_SOCKET');
+    if ($socket) return $socket;
+    return !function_exists('proc_open') ? dirname(__DIR__,2).'/private/runtime/network.sock' : '';
+}
+
+function privateNetworkWorkerRequest(string $socket,array $network,string $action,array $config): array
+{
+    $stream=@stream_socket_client('unix://'.$socket,$errno,$error,3);
+    if (!$stream) throw new DomainException('Служба приватных сетей временно недоступна. Обратитесь в поддержку.');
+    try {
+        stream_set_timeout($stream,130);
+        $message=json_encode(['action'=>$action,'id'=>(int)$network['id'],'owner'=>(int)$network['user_id'],
+            'marker'=>$network['marker'],'nat'=>$config['nat'],'dhcp'=>$config['dhcp']],JSON_THROW_ON_ERROR)."\n";
+        if (fwrite($stream,$message)!==strlen($message)) throw new RuntimeException('Не удалось передать запрос сети.');
+        $reply=json_decode((string)fgets($stream,4096),true);
+        if (empty($reply['ready']) || ($reply['marker']??null)!==$config['marker']
+            || ($action!=='remove' && (($reply['bridge']??null)!==$config['bridge']
+            || ($reply['nat']??null)!==$config['nat'] || ($reply['dhcp']??null)!==$config['dhcp']))) {
+            throw new RuntimeException('Служба приватных сетей не подтвердила операцию.');
+        }
+        return $reply;
+    } finally { fclose($stream); }
+}
+
 function privateNetworkServiceRpc(array $node, array $network, string $action, ?bool $nat=null, ?bool $dhcp=null): array
 {
     if(!in_array($action,['configure','remove','status'],true))throw new InvalidArgumentException('Некорректная операция');
     $configuration=privateNetworkServicePayload($network,$nat??!empty($network['nat_enabled']),$dhcp??!empty($network['dhcp_enabled']));
+    if (PHP_SAPI!=='cli' && ($socket=privateNetworkWorkerSocket())!=='') {
+        return privateNetworkWorkerRequest($socket,$network,$action,$configuration);
+    }
     $command=nodeSetupCommand($node,nodeSetupPaths());
     $command[count($command)-1]='homevlad-network '.$node['node_name'].' '.$network['marker'];
     $process=proc_open($command,[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);

@@ -280,12 +280,13 @@ class ProxmoxAPI {
 
         // 4. Создаем базовую VM
         $createCmd = sprintf(
-            "qm create %d --name %s --cores %d --memory %d --machine q35 --bios %s --agent 1 --onboot 1 --scsihw %s --description %s",
+            "qm create %d --name %s --cores %d --memory %d --machine q35 --bios %s --agent %d --onboot 1 --scsihw %s --description %s",
             $vmid,
             escapeshellarg($params['hostname'] ?? 'vm-' . $vmid),
             $cpu,
             $ram,
-            $firmware,
+            !empty($image['routeros']) ? 'seabios' : $firmware,
+            empty($image['routeros']) ? 1 : 0,
             escapeshellarg($scsihw),
             escapeshellarg($marker)
         );
@@ -297,7 +298,15 @@ class ProxmoxAPI {
         error_log("[VM Creation] Creating base VM: {$createCmd}");
         $this->execSSHCommand($createCmd);
 
-        if (!empty($params['cloud_image'])) {
+        if (!empty($image['routeros'])) {
+            $guestPath = $this->guestApi()->base($vmid, 'qemu');
+            $this->apiClient->requestAndWait('POST', $guestPath.'/config', [
+                'scsi0'=>"$storage:0,import-from=".$image['volid'],
+                'boot'=>'order=scsi0', 'ostype'=>'l26',
+                'net0'=>"virtio,bridge=$networkValue,link_down=1",
+            ], 600);
+            $this->guestApi()->resize($vmid,'qemu','scsi0',(int)$diskSize,$storage);
+        } elseif (!empty($params['cloud_image'])) {
             $guestPath = $this->guestApi()->base($vmid, 'qemu');
             $cloudConfig = [
                 'scsi0' => "$storage:0,import-from=" . $image['volid'],
@@ -308,9 +317,15 @@ class ProxmoxAPI {
                 'ipconfig0' => 'ip=dhcp',
                 'citype' => $isWindows ? 'configdrive2' : 'nocloud',
                 'ciuser' => $image['user'],
-                'cipassword' => $params['password'],
+
                 'serial0' => 'socket',
             ];
+            if (!empty($params['ssh_keys'])) {
+                if ($isWindows) throw new InvalidArgumentException('SSH-ключи поддерживают Linux Cloud-образы.');
+                $cloudConfig['sshkeys']=rawurlencode(implode("\n",$params['ssh_keys']));
+            } else {
+                $cloudConfig['cipassword']=$params['password'];
+            }
             if (!empty($params['private_network_dns'])) {
                 if (!filter_var($params['private_network_dns'],FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)) throw new InvalidArgumentException('Некорректный DNS приватной сети');
                 $cloudConfig['nameserver']=$params['private_network_dns'];
@@ -476,6 +491,10 @@ class ProxmoxAPI {
             $media = $cdromsInput[0] ?? ($params['iso'] ?? '');
             $imageName = is_string($media) && $media !== '' ? basename($media) : '';
         }
+        if (!empty($params['project_id'])) {
+            $this->pdo->prepare('UPDATE vms SET project_id=? WHERE id=? AND user_id=?')
+                ->execute([$params['project_id'],$guestId,$params['user_id']]);
+        }
         saveGuestInstallImage($this->pdo, $guestId, $imageName);
         if (!empty($params['show_initial_password'])) {
             $image = $params['cloud_image'] ?? null;
@@ -483,6 +502,11 @@ class ProxmoxAPI {
                 $image['user'] ?? ($isWindows ? 'Administrator' : ''), $image !== null);
         }
 
+        if (!empty($params['ssh_keys']) || !empty($image['routeros'])) {
+            // Retain the cloud login for the console and later OS reset. No password was set.
+            $this->pdo->prepare("INSERT INTO guest_initial_passwords(guest_id,ciphertext,username,applied,expires_at)
+                VALUES (?, '', ?, 0, 0)")->execute([$guestId,$params['cloud_image']['user']]);
+        }
         // 12. Создаем запись о биллинге для кастомных тарифов
         if ($isCustom) {
             $this->createBillingRecord($guestId, $vmid, $params);
@@ -691,6 +715,10 @@ private function createLicensedLXC($params) {
         ]);
 
         $guestId = (int) $this->pdo->lastInsertId();
+        if (!empty($params['project_id'])) {
+            $this->pdo->prepare('UPDATE vms SET project_id=? WHERE id=? AND user_id=?')
+                ->execute([$params['project_id'],$guestId,$params['user_id']]);
+        }
         saveGuestInstallImage($this->pdo, $guestId, basename($template));
         if (!empty($params['show_initial_password'])) {
             saveGuestPassword($this->pdo, $guestId, $password, 'root', true);

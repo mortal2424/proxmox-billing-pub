@@ -9,6 +9,8 @@ const control = fragment.get('control') || '';
 const credentialPanel = document.querySelector('#guest-credentials');
 const passwordButton = credentialPanel.querySelector('[data-credential="password"]');
 let sendCredential = null;
+let passwordTimer;
+let manuallyInstalled = false;
 const power = document.querySelector('#power');
 const powerResult = document.querySelector('#power-result');
 if (/^[a-f0-9]{48}$/.test(control)) {
@@ -57,22 +59,42 @@ async function enableGuestCredentials(send) {
     try {
         const availability = await requestCredential('available');
         if (sendCredential !== send) return;
-        passwordButton.hidden = !availability.password;
+        clearTimeout(passwordTimer);
+        passwordButton.hidden = !(availability.password && availability.ttl > 0);
+        manuallyInstalled = !availability.applied;
+        if (!passwordButton.hidden) {
+            passwordTimer = setTimeout(() => { passwordButton.hidden = true; }, availability.ttl * 1000);
+        }
         credentialPanel.hidden = false;
     } catch {
         // Guest console stays usable when its credential endpoint is unavailable.
     }
 }
 
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && sendCredential) enableGuestCredentials(sendCredential);
+});
+
 credentialPanel.addEventListener('click', async event => {
     const button = event.target.closest('[data-credential]');
     const send = sendCredential;
     if (!button || !send) return;
     const action = button.dataset.credential;
+    if (action === 'password') {
+        if (passwordButton.hidden) return;
+        const note = manuallyInstalled ? 'Панель не устанавливала этот пароль в ОС. Используйте его, если задали его вручную.\n\n' : '';
+        if (!confirm(note + 'Убедитесь, что активно поле пароля и выбрана английская раскладка. Ввести пароль и нажать Enter?')) return;
+    }
     button.disabled = true;
     try {
-        const {value} = await requestCredential(action);
-        if (sendCredential !== send || typeof value !== 'string' || !/^[ -~]{1,128}$/.test(value)) return;
+        const {value, ttl} = await requestCredential(action);
+        if (action === 'password' && (!ttl || passwordButton.hidden)) {
+            throw new Error('Срок доступа к паролю истёк.');
+        }
+        if (sendCredential !== send) return;
+        if (typeof value !== 'string' || !/^[ -~]{1,128}$/.test(value)) {
+            throw new Error('Автоввод недоступен для этих символов. Используйте карточку гостя.');
+        }
         send(value);
         powerResult.textContent = 'Данные введены, Enter отправлен.';
     } catch (error) {
@@ -83,31 +105,138 @@ credentialPanel.addEventListener('click', async event => {
     }
 });
 
-function typeGuestCredential(rfb, value) {
-    for (const character of value) {
-        const shifted = /[A-Z!]/.test(character);
-        let code;
-        if (/[a-z]/i.test(character)) code = 'Key' + character.toUpperCase();
-        if (/[0-9]/.test(character)) code = 'Digit' + character;
-        if (character === '!') code = 'Digit1';
-
-        // QEMU's extended key events carry physical scancodes. Send Shift explicitly.
-        if (shifted) rfb.sendKey(0xffe1, 'ShiftLeft', true);
-        try {
-            rfb.sendKey(character.charCodeAt(0), code);
-        } finally {
-            if (shifted) rfb.sendKey(0xffe1, 'ShiftLeft', false);
-        }
+// QEMU receives physical US keyboard events, even without a guest clipboard agent.
+const keyPairs = [
+    ['1234567890','!@#$%^&*()',Array.from('1234567890', n => 'Digit'+n)],
+    ["-=[]\\;',./` ", '_+{}|:"<>?~ ', ['Minus','Equal','BracketLeft','BracketRight','Backslash','Semicolon','Quote','Comma','Period','Slash','Backquote','Space']]
+];
+function typeCharacter(rfb, ch) {
+    if (ch === '\n') return rfb.sendKey(0xff0d, 'Enter');
+    let code = 'Key' + ch.toUpperCase();
+    let shift = /[A-Z]/.test(ch);
+    for (const [normal, upper, codes] of keyPairs) {
+        const index = normal.indexOf(ch);
+        if (index < 0 && !upper.includes(ch)) continue;
+        shift = index < 0;
+        code = codes[shift ? upper.indexOf(ch) : index];
+        break;
     }
-    rfb.sendKey(0xff0d, 'Enter');
+    if (shift) rfb.sendKey(0xffe1, 'ShiftLeft', true);
+    try { rfb.sendKey(ch.charCodeAt(0), code); }
+    finally { if (shift) rfb.sendKey(0xffe1, 'ShiftLeft', false); }
+}
+
+function typeGuestCredential(rfb, value) {
+    for (const ch of value) typeCharacter(rfb, ch);
+    typeCharacter(rfb, '\n');
     rfb.focus();
 }
 
+const paste = document.querySelector('#paste-text');
+const copy = document.querySelector('#copy-text');
+const box = document.querySelector('#clipboard-box');
+const field = document.querySelector('#clipboard-input');
+const submit = document.querySelector('#clipboard-send');
+const note = document.querySelector('#clipboard-note');
+let clipboardGuest;
+let generation = 0;
+let received = '';
+function connectClipboard(guest) {
+    clipboardGuest = guest;
+    paste.hidden = false;
+    if (guest.getSelection) {
+        guest.onSelectionChange(() => { copy.hidden = !guest.hasSelection(); });
+    } else {
+        guest.addEventListener('clipboard', event => {
+            received = event.detail.text || '';
+            copy.hidden = !received;
+        });
+    }
+}
+function showClipboard(readOnly) {
+    const guest = clipboardGuest;
+    if (!guest) return;
+    field.readOnly = readOnly;
+    field.value = readOnly ? (guest.getSelection ? guest.getSelection() : received) : '';
+    document.querySelector('#clipboard-title').textContent = readOnly ? 'Копировать из консоли' : 'Вставить текст';
+    document.querySelector('#clipboard-help').textContent = readOnly
+        ? 'Проверьте текст и нажмите «Копировать» или Ctrl+C.'
+        : 'Вставьте текст в поле. В конце Enter не отправляется. ' +
+          (guest.getSelection ? '' : 'В гостевой ОС выберите английскую раскладку США и отключите Caps Lock.');
+    note.textContent = '';
+    submit.textContent = readOnly ? 'Копировать' : 'Вставить';
+    submit.disabled = false;
+    box.showModal();
+    field.focus();
+    if (readOnly) field.select();
+}
+paste.onclick = () => showClipboard(false);
+copy.onclick = () => showClipboard(true);
+document.querySelector('#clipboard-close').onclick = () => box.close();
+box.onclose = () => {
+    generation++;
+    field.value = '';
+    clipboardGuest?.focus();
+};
+submit.onclick = async () => {
+    const guest = clipboardGuest;
+    if (!guest || submit.disabled) return;
+    if (field.readOnly) {
+        try {
+            await navigator.clipboard.writeText(field.value);
+            powerResult.textContent = 'Скопировано.';
+            box.close();
+        } catch {
+            field.select();
+            note.textContent = 'Нажмите Ctrl+C или ⌘C для копирования.';
+        }
+        return;
+    }
+    const text = field.value.replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+    const terminal = !!guest.getSelection;
+    if (!text || text.length > 4096) {
+        note.textContent = 'Введите от 1 до 4096 символов.';
+        return;
+    }
+    if ((terminal ? /[\x00-\x09\x0b-\x1f\x7f-\x9f]/ : /[^ -~\n]/).test(text)) {
+        note.textContent = terminal ? 'Удалите табуляцию и управляющие символы.' : 'QEMU поддерживает латиницу, цифры и знаки клавиатуры США. Удалите табуляцию и другие символы.';
+        return;
+    }
+    if (text.includes('\n') && !confirm('Переносы строк могут выполнить команды в гостевой ОС. Вставить несколько строк?')) return;
+    const current = ++generation;
+    submit.disabled = true;
+    field.value = '';
+    try {
+        if (terminal) guest.paste(text);
+        else {
+            for (let i = 0; i < text.length; i++) {
+                if (current !== generation || !box.open || guest !== clipboardGuest) return;
+                typeCharacter(guest, text[i]);
+                if (i % 4 === 3) {
+                    note.textContent = 'Ввод… ' + (i+1) + ' / ' + text.length;
+                    await new Promise(resolve => setTimeout(resolve, 80));
+                }
+            }
+        }
+        if (current !== generation || !box.open) return;
+        powerResult.textContent = 'Текст передан. Нажмите Enter при необходимости.';
+        box.close();
+    } catch {
+        note.textContent = 'Ввод прерван. Проверьте текст в консоли.';
+        submit.disabled = false;
+    }
+};
 history.replaceState(null, '', location.pathname);
 
 function disconnected() {
+    clipboardGuest = null;
+    received = '';
+    paste.hidden = copy.hidden = true;
+    box.close();
     cad.hidden = true;
     credentialPanel.hidden = true;
+    clearTimeout(passwordTimer);
+    passwordButton.hidden = true;
     sendCredential = null;
     status.textContent = 'Консоль отключена. Откройте её снова из биллинга.';
 }
@@ -140,6 +269,7 @@ if (!/^[a-f0-9]{64}$/.test(token)) {
                     rfb.addEventListener('connect', () => {
                         status.textContent = 'Консоль QEMU';
                         cad.hidden = false;
+                        connectClipboard(rfb);
                         enableGuestCredentials(value => typeGuestCredential(rfb, value));
                     });
                     cad.addEventListener('click', () => rfb.sendCtrlAltDel());
@@ -176,6 +306,7 @@ function openTerminal(socket) {
     fit.fit();
     send('1:' + terminal.cols + ':' + terminal.rows + ':');
     terminal.focus();
+    connectClipboard(terminal);
     status.textContent = 'Консоль LXC';
     enableGuestCredentials(value => {
         enterText(value + '\r');

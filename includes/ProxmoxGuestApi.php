@@ -75,37 +75,210 @@ final class ProxmoxGuestApi
         return (int)ceil(self::allocatedBytes($config,$type)/1073741824);
     }
 
+    public static function networkSnapshot(callable $request, string $base, string $type, bool $after=false): array
+    {
+        $status=$request('GET',$base.'/status/current',[]);
+        if (!in_array($status['status']??'', ['running','stopped'],true) || !empty($status['lock'])
+            || in_array($status['qmpstatus']??'',['paused','suspended','prelaunch'],true)) {
+            throw new DomainException('Ресурс занят или приостановлен. Проверьте состояние и повторите позже.');
+        }
+        $config=$request('GET',$base.'/config',[]);
+        if (!is_array($config) || empty($config['digest']) || !empty($config['lock']) || !empty($config['template'])) {
+            throw new DomainException('Конфигурация недоступна для изменения.');
+        }
+        if ($status['status']==='running') {
+            $live=$request('GET',$base.'/config',['current'=>1]);
+            if (!is_array($live) || empty($live['digest'])) throw new DomainException('Не удалось проверить активную конфигурацию.');
+            foreach (array_unique(array_merge(array_keys($config),array_keys($live))) as $key) {
+                if (preg_match('/^net[0-9]+$/D',(string)$key) && ($config[$key]??null)!==($live[$key]??null)) {
+                    throw new DomainException('Proxmox отложил изменение сети. Проверьте отложенные изменения перед повтором.');
+                }
+            }
+            if (!$after && $type==='qemu') {
+                $flags=(string)($live['hotplug']??'1');
+                if ($flags!=='1' && !in_array('network',explode(',',$flags),true)) {
+                    throw new DomainException('Для этой ВМ отключено горячее изменение сети. Попросите администратора включить Network Hotplug.');
+                }
+            }
+        }
+        return $config;
+    }
+
     public function addNetwork($vmid,string $type,$slot,string $bridge): void
     {
         $slot=preg_replace('/^net/','',(string)$slot);
         if(!preg_match('/^[0-9]$/D',$slot)||!preg_match('/^[A-Za-z0-9_.-]{1,15}$/D',$bridge))throw new InvalidArgumentException('Некорректный сетевой интерфейс');
-        $config=$this->config($vmid,$type);$key='net'.$slot;
+        $base=$this->base($vmid,$type);
+        $config=self::networkSnapshot($this->request,$base,$type);$key='net'.$slot;
         if(isset($config[$key]))throw new RuntimeException('Сетевой интерфейс уже существует');
         $value=$type==='qemu'?'virtio,bridge='.$bridge:'name=eth'.$slot.',bridge='.$bridge.',ip=dhcp,firewall=1';
-        ($this->request)('PUT',$this->base($vmid,$type).'/config',[$key=>$value,'digest'=>$config['digest']]);
+        ($this->request)('PUT',$base.'/config',[$key=>$value,'digest'=>$config['digest']]);
+        $actual=self::networkSnapshot($this->request,$base,$type,true);
+        if (!in_array('bridge='.$bridge,explode(',',(string)($actual[$key]??'')),true)) {
+            throw new DomainException('Не удалось подтвердить подключение сети.');
+        }
     }
 
-    public function removeNetwork($vmid, string $type, string $key): void
+    public function removeNetwork($vmid, string $type, string $key): array
     {
-        if (!preg_match('/^net[1-9][0-9]?$/D', $key)) {
-            throw new InvalidArgumentException('Можно удалить только дополнительный интерфейс');
+        if (!preg_match('/^net[1-9][0-9]?$/D', $key) && !($type === 'qemu' && $key === 'net0')) {
+            throw new InvalidArgumentException('Некорректный интерфейс или основной интерфейс контейнера');
         }
-        $config = $this->config($vmid, $type);
+        $config = self::networkSnapshot($this->request,$this->base($vmid,$type),$type);
         if (!isset($config[$key])) {
             throw new RuntimeException('Интерфейс не найден');
         }
-        $this->stopped($vmid, $type);
-        $properties = [$key];
-        $ipKey = 'ipconfig' . substr($key, 3);
-        if ($type === 'qemu' && isset($config[$ipKey])) {
-            $properties[] = $ipKey;
-        }
+        $properties = self::networkRemovalKeys($config, $type, $key);
         ($this->request)('PUT', $this->base($vmid, $type) . '/config', [
             'delete' => implode(',', $properties), 'digest' => $config['digest'],
         ]);
-        if (isset($this->config($vmid, $type)[$key])) {
+        $after = self::networkSnapshot($this->request,$this->base($vmid,$type),$type,true);
+        if (array_intersect($properties,array_keys($after))) {
             throw new RuntimeException('Не удалось подтвердить удаление интерфейса');
         }
+        return $after;
+    }
+
+    public static function networkRemovalKeys(array $config, string $type, string $slot): array
+    {
+        $ip = 'ipconfig'.substr($slot,3);
+        return $type === 'qemu' && isset($config[$ip]) ? [$slot,$ip] : [$slot];
+    }
+
+    public static function recordNetworkRemoval(PDO $pdo, array $vm, string $slot, array $after): void
+    {
+        if ($vm['vm_type'] !== 'qemu') return;
+        $empty = !preg_grep('/^net[0-9]+$/D',array_keys($after));
+        if ($slot === 'net0' || $empty) {
+            $pdo->prepare("UPDATE vms SET network='',sdn=NULL,ip_address=NULL WHERE id=? AND user_id=?")
+                ->execute([$vm['id'],$vm['user_id']]);
+        }
+    }
+
+    public function diskStores(array $allowed): array
+    {
+        $stores=[];
+        foreach (($this->request)('GET','/nodes/'.$this->node.'/storage',[]) as $row) {
+            $name=$row['storage'] ?? '';
+            if (empty($row['enabled']) || empty($row['active']) || !in_array($name,$allowed,true)
+                || !preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]*$/D',$name)
+                || !in_array('images',explode(',',(string)($row['content']??'')),true)) continue;
+            $free=(int)floor(((float)($row['avail']??0)-67108864)/1073741824);
+            if ($free>0) $stores[$name]=min(1048576,$free);
+        }
+        ksort($stores);
+        return $stores;
+    }
+
+    /** A positive marker is required in addition to an unambiguous boot order. */
+    public static function extraDiskSerial(array $config, int $vmid, string $key): ?string
+    {
+        if (!preg_match('/^scsi(?:[1-9]|[12][0-9]|30)$/D',$key) || !isset($config[$key])
+            || !empty($config['protection']) || !empty($config['template']) || !empty($config['lock'])
+            || !empty($config['args']) || !empty($config['kernel'])
+            || !preg_match('/(?:^|,)serial=(HV[a-f0-9]{16})(?:,|$)/D',(string)$config[$key],$serial)) return null;
+        $boot=(string)($config['boot']??'');
+        if (!str_starts_with($boot,'order=')) return null;
+        $order=explode(';',substr($boot,6));
+        if (!in_array('scsi0',$order,true) || in_array($key,$order,true) ||
+            (!empty($config['bootdisk']) && $config['bootdisk']!=='scsi0')) return null;
+        try {
+            $disk=self::disk($config,$key);
+            $system=self::disk($config,'scsi0');
+        } catch (RuntimeException $e) { return null; }
+        if ($system['volume']===$disk['volume'] || str_contains($config[$key],'cloudinit')
+            || !preg_match('~^[A-Za-z0-9_.-]+:(?:'.$vmid.'/)?vm-'.$vmid.'-disk-\d+(?:\.(?:raw|qcow2|vmdk))?$~D',$disk['volume'])) return null;
+        return $serial[1];
+    }
+
+    /** Compare effective and pending devices before writing or changing billed capacity. */
+    public function diskRuntime(int $vmid, array $config, bool $requireHotplug=true): bool
+    {
+        $base=$this->base($vmid,'qemu');
+        $state=($this->request)('GET',$base.'/status/current',[]);
+        if (!empty($state['lock']) || !empty($state['template'])) throw new DomainException('ВМ занята или является шаблоном.');
+        if (($state['status']??null)==='stopped') return false;
+        if (($state['status']??null)!=='running' || ($state['qmpstatus']??'running')!=='running') {
+            throw new DomainException('ВМ меняет состояние или приостановлена. Повторите запрос позже.');
+        }
+        $active=($this->request)('GET',$base.'/config',['current'=>1]);
+        if (!is_array($active) || empty($active['digest']) || !empty($active['lock']) || !empty($active['template'])) {
+            throw new DomainException('Не удалось подтвердить активную конфигурацию ВМ.');
+        }
+        foreach (array_unique(array_merge(array_keys($config),array_keys($active))) as $key) {
+            if (preg_match('/^(?:(?:scsi|sata|virtio|ide|unused)\d+|boot|bootdisk|scsihw|args|kernel|protection|hotplug)$/D',(string)$key)
+                && ($config[$key]??null)!==($active[$key]??null)) {
+                throw new DomainException('Активные диски или параметры загрузки отличаются от сохранённых. Проверьте отложенные изменения Proxmox. Не повторяйте операцию до сверки.');
+            }
+        }
+        $flags=(string)($active['hotplug']??'1');
+        if ($requireHotplug && $flags!=='1' && !in_array('disk',explode(',',$flags),true)) {
+            throw new DomainException('На ВМ отключён Disk Hotplug. Включите его в настройках Proxmox или обратитесь к администратору.');
+        }
+        return true;
+    }
+
+    public function manageExtraDisk(int $vmid, string $key, string $digest, string $operation,
+        string $target, array $allowed, int $expectedGiB): int
+    {
+        $base=$this->base($vmid,'qemu');
+        $before=$this->config($vmid,'qemu');
+        if (!hash_equals($before['digest'],$digest)) throw new DomainException('Конфигурация изменилась. Обновите страницу.');
+        $serial=self::extraDiskSerial($before,$vmid,$key);
+        if (!$serial) throw new DomainException('Операция разрешена только для дополнительных дисков панели вне порядка загрузки.');
+        if (self::allocatedGiB($before,'qemu')!==$expectedGiB) throw new DomainException('Сначала сверьте объём дисков с поддержкой.');
+        $disk=self::disk($before,$key);
+        $total=self::allocatedBytes($before,'qemu');
+        $running=$this->diskRuntime($vmid,$before,$operation==='delete_disk');
+        if ($operation==='move_disk') {
+            $stores=$this->diskStores($allowed);
+            if ($target===$disk['storage'] || ($stores[$target]??0)*1073741824 < $disk['bytes']) {
+                throw new DomainException('Выберите другое доступное хранилище с достаточным местом.');
+            }
+            ($this->request)('POST',$base.'/move_disk',['disk'=>$key,'storage'=>$target,'delete'=>1,'digest'=>$digest]);
+        } elseif ($operation==='delete_disk') {
+            ($this->request)($running?'POST':'PUT',$base.'/config',['delete'=>$key,'force'=>1,'digest'=>$digest]);
+            $total-=$disk['bytes'];
+        } else {
+            throw new DomainException('Неизвестная операция с диском.');
+        }
+        $after=$this->config($vmid,'qemu');
+        $this->diskRuntime($vmid,$after,false);
+        $error='Изменение диска не подтверждено. Обновите список и обратитесь в поддержку перед повтором.';
+        if (self::allocatedBytes($after,'qemu')!==$total || ($before['scsi0']!==($after['scsi0']??null))) {
+            throw new RuntimeException($error);
+        }
+        if ($operation==='move_disk') {
+            $moved=self::disk($after,$key);
+            if ($moved['storage']!==$target || $moved['bytes']!==$disk['bytes']
+                || self::extraDiskSerial($after,$vmid,$key)!==$serial) throw new RuntimeException($error);
+        } elseif (isset($after[$key])) throw new RuntimeException($error);
+        return self::allocatedGiB($after,'qemu');
+    }
+
+    public function createDisk(int $vmid, array $config, string $storage, int $size, array $allowed): int
+    {
+        if ($size<1 || $size>1048576 || $size>($this->diskStores($allowed)[$storage]??0)) {
+            throw new DomainException('Хранилище недоступно или не хватает свободного места.');
+        }
+        $running=$this->diskRuntime($vmid,$config);
+        $before=self::allocatedBytes($config,'qemu');
+        for ($i=1;$i<=30;$i++) {
+            $key='scsi'.$i;
+            if (!array_key_exists($key,$config)) break;
+        }
+        if ($i>30) throw new DomainException('Нет свободных слотов SCSI.');
+        ($this->request)($running?'POST':'PUT',$this->base($vmid,'qemu').'/config',[
+            $key=>$storage.':'.$size.',serial=HV'.bin2hex(random_bytes(8)), 'digest'=>$config['digest']
+        ]);
+        $after=$this->config($vmid,'qemu');
+        $this->diskRuntime($vmid,$after,false);
+        $disk=self::disk($after,$key);
+        if ($disk['storage']!==$storage || $disk['bytes']!==$size*1073741824.0
+            || self::allocatedBytes($after,'qemu')!==$before+$disk['bytes']) {
+            throw new RuntimeException('Новый диск требует сверки с Proxmox. Не повторяйте операцию до проверки.');
+        }
+        return self::allocatedGiB($after,'qemu');
     }
 
     public function resize($vmid,string $type,$disk,$newSize,string $storage=''): array

@@ -12,6 +12,9 @@ require_once '../includes/db.php';
 require_once '../includes/auth.php';
 require_once '../includes/functions.php';
 require_once __DIR__ . '/../includes/password_login.php';
+require_once __DIR__ . '/../includes/web_totp.php';
+header('Cache-Control: no-store');
+unset($_SESSION['web_totp']);
 
 // Функция для получения данных бота из базы данных
 function getTelegramBotData() {
@@ -79,7 +82,11 @@ if (isset($_POST['auth_date'])) {
                     if ($user['is_active'] == 0) {
                         $_SESSION['error'] = "Ваш аккаунт деактивирован. Обратитесь к администратору.";
                     } else {
-                        accountTotpVerify($db->getConnection(), (int)$user['id'], $_POST['totp'] ?? null);
+                        if (startWebTotp($db->getConnection(),$user)) {
+                            header('Location: /login/totp.php',true,303);
+                            exit;
+                        }
+                        accountTotpVerify($db->getConnection(), (int)$user['id'], null);
                         openAccountSession($user);
                         header('Location: /templates/dashboard.php');
                         exit;
@@ -107,14 +114,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['auth_date'])) {
     try {
         $pdo = (new Database())->getConnection();
         limitWebLogin($pdo, $_SERVER['REMOTE_ADDR'] ?? '');
-        completePasswordLogin($pdo, $email, $password, $_POST['totp'] ?? null, static function () use ($pdo, &$captchaRequired, &$siteKey): void {
-            $config = loginCaptchaSettings($pdo);
-            if (!$config['enabled']) return;
+        $user = verifyPasswordAccount($pdo,$email,$password);
+        if (startWebTotp($pdo,$user)) {
+            header('Location: /login/totp.php',true,303);
+            exit;
+        }
+        $config = loginCaptchaSettings($pdo);
+        if ($config['enabled']) {
             $captchaRequired = true;
             $siteKey = $config['site_key'];
             verifyLoginTurnstile($_POST['cf-turnstile-response'] ?? null, $config);
-        });
-        header('Location: /templates/dashboard.php');
+        }
+        accountTotpVerify($pdo,(int)$user['id'],null);
+        openAccountSession($user);
+        header('Location: /templates/dashboard.php',true,303);
         exit;
     } catch (PDOException $error) {
         $_SESSION['login_error'] = 'Сервис входа временно недоступен.';
@@ -184,10 +197,6 @@ require __DIR__ . '/../templates/headers/auth_workspace_head.php';
                 </div>
             </div>
             <a class="auth-link" href="/login/reset-password.php">Забыли пароль?</a>
-            <div class="auth-field">
-                <label for="login-totp">Код Google Authenticator <small>(если включён)</small></label>
-                <input id="login-totp" name="totp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
-            </div>
             <?php if ($captchaRequired && $siteKey !== ''): ?>
                 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
                 <div class="cf-turnstile" data-sitekey="<?= htmlspecialchars($siteKey, ENT_QUOTES) ?>"

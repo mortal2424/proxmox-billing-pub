@@ -37,7 +37,9 @@ try {
         consoleError(403, 'Доступ запрещён');
     }
     if ($consoleScope === 'customer') {
-        $guest = $pdo->prepare("SELECT vm_type FROM vms WHERE node_id = ? AND vm_id = ? AND user_id = ? AND status <> 'deleted'");
+        $userId=projectBind($pdo,true);
+        $pid=projectId();
+        $guest = $pdo->prepare("SELECT vm_type FROM vms WHERE project_id=$pid AND node_id = ? AND vm_id = ? AND user_id = ? AND status <> 'deleted'");
         $guest->execute([$nodeId, $vmId, $userId]);
         $type = $guest->fetchColumn();
     } elseif ($consoleScope === 'managed') {

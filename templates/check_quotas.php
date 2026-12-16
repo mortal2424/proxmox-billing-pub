@@ -14,7 +14,7 @@ if (!isLoggedIn()) {
 
 $db = new Database();
 $pdo = $db->getConnection();
-$user_id = $_SESSION['user']['id'];
+$user_id = projectBind($pdo);
 
 // Получаем данные из запроса
 $cpu = (int)($_POST['cpu'] ?? 0);

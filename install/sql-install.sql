@@ -1945,6 +1945,17 @@ CREATE TABLE IF NOT EXISTS cloud_image_settings (
     FOREIGN KEY (node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS account_ssh_keys (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    public_key VARCHAR(2048) CHARACTER SET ascii NOT NULL,
+    fingerprint VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY owner_fingerprint (user_id,fingerprint),
+    KEY owner_list (user_id,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `guest_initial_passwords` (
   `guest_id` int NOT NULL PRIMARY KEY,
   `ciphertext` varbinary(128) NOT NULL,
@@ -2018,6 +2029,21 @@ CREATE TABLE IF NOT EXISTS l3vpn_jobs (
  KEY jobs_owner(user_id,id), KEY jobs_pending(state,id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS l3vpn_guest_ips (
+    network_id INT NOT NULL,
+    vm_record_id INT NOT NULL,
+    vpn_id INT NOT NULL,
+    address VARCHAR(15) CHARACTER SET ascii DEFAULT NULL,
+    state VARCHAR(16) NOT NULL DEFAULT 'queued',
+    message VARCHAR(255) NOT NULL DEFAULT '',
+    requested_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY(network_id,vm_record_id),
+    UNIQUE KEY vpn_address(vpn_id,address),
+    KEY tasks(state,requested_at),
+    CONSTRAINT guest_ip_member FOREIGN KEY(network_id,vm_record_id)
+        REFERENCES private_network_members(network_id,vm_record_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS l3vpn_networks (
  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
  user_id INT NOT NULL,
@@ -2055,3 +2081,41 @@ CREATE TABLE IF NOT EXISTS l3vpn_history (
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY l3vpn_history_vpn (vpn_id,id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE users ADD COLUMN personal_project_name VARCHAR(80) NULL DEFAULT NULL;
+CREATE TABLE IF NOT EXISTS cloud_projects (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ owner_id INT NOT NULL,
+ name VARCHAR(80) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY owner_name(owner_id,name),
+ CONSTRAINT hv_projects_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS project_members (
+ project_id INT NOT NULL,
+ user_id INT NOT NULL,
+ role ENUM('admin','editor','reader') NOT NULL,
+ PRIMARY KEY(project_id,user_id),
+ CONSTRAINT hv_pm_project FOREIGN KEY(project_id) REFERENCES cloud_projects(id) ON DELETE CASCADE,
+ CONSTRAINT hv_pm_account FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS project_invites (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ project_id INT NOT NULL,
+ email VARCHAR(255) NOT NULL,
+ token_hash CHAR(64) NOT NULL,
+ role ENUM('admin','editor','reader') NOT NULL,
+ expires_at DATETIME NOT NULL,
+ UNIQUE KEY invitation(project_id,email),
+ CONSTRAINT hv_pi_project FOREIGN KEY(project_id) REFERENCES cloud_projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS project_events (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ actor_id INT NOT NULL, project_id INT NOT NULL, event_type VARCHAR(32) NOT NULL,
+ details TEXT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY history(project_id,id)
+) ENGINE=InnoDB;
+ALTER TABLE vms ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
+ALTER TABLE private_networks ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
+ALTER TABLE l3vpn_networks ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
+ALTER TABLE l3vpn_jobs ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);

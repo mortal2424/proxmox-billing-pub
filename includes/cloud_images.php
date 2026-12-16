@@ -28,6 +28,10 @@ function cloudImageCatalog(?PDO $db = null): array
             'file' => $file, 'checksums' => "$file.SHA256SUM", 'hash' => 'sha256',
         ];
     }
+    $images['mikrotik-chr'] = [
+        'label'=>'MikroTik CHR 7.25.3 (RouterOS)', 'user'=>'admin', 'routeros'=>true,
+        'minimum_disk'=>1, 'minimum_ram'=>256,
+    ];
     foreach ([2022, 2025] as $version) {
         $images["windows-server-$version"] = [
             'label' => "Windows Server $version", 'user' => 'Administrator',

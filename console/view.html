@@ -46,6 +46,16 @@
     button[data-action="stop"] { color: #ffd2d7; background: #482a37; border-color: #a96373; }
     button[data-action="stop"]:hover:not(:disabled) { background: #603446; }
     #power-result:not(:empty) { flex-basis: 100%; color: #cbd5e1; }
+    #clipboard-box { color:inherit; background:#172438; border:1px solid #53657d; border-radius:14px; padding:20px; width:min(520px,85vw); box-sizing:border-box; }
+    #clipboard-box::backdrop { background:#060d1bb0; }
+    #clipboard-box h2 { font-size:18px; margin:0; }
+    #clipboard-box p { font-size:14px; line-height:1.5; color:#cad7e5; }
+    #clipboard-box textarea { color:inherit; background:#101a2b; border:1px solid #53657d; border-radius:8px; padding:12px; box-sizing:border-box; width:100%; height:min(20vh,140px); font:15px/1.45 monospace; resize:vertical; }
+    #clipboard-box textarea:focus { outline:2px solid #79e0dc; }
+    .clipboard-actions { display:flex; gap:10px; justify-content:flex-end; }
+    #clipboard-send { background:#96dfd7; color:#122338; }
+    #paste-text { border-color:#79bdbb; color:#a8ece6; }
+    header { max-height:45vh; overflow:auto; }
     main { flex: 1; min-height: 0; overflow: hidden; }
     @media (max-width: 560px) {
         header { padding: .55rem .65rem; }
@@ -60,8 +70,21 @@
 <button data-action="stop">Остановить принудительно</button>
 </div><div id="guest-credentials" hidden aria-label="Ввод данных гостя">
 <button type="button" data-credential="username" title="Вставить логин в активное поле и нажать Enter">Вставить логин</button>
-<button type="button" data-credential="password" title="Вставить пароль в активное поле и нажать Enter" hidden>Вставить пароль</button>
-</div><span id="power-result" role="status"></span></header>
+<button type="button" data-credential="password" title="Ввести сохранённый пароль и нажать Enter. Доступен 24 часа после сохранения" hidden>Вставить пароль</button>
+</div>
+<button type="button" id="paste-text" hidden>Вставить текст</button>
+<button type="button" id="copy-text" hidden>Копировать</button>
+<span id="power-result" role="status"></span></header>
+<dialog id="clipboard-box" aria-labelledby="clipboard-title">
+<h2 id="clipboard-title">Вставить текст</h2>
+<p id="clipboard-help"></p>
+<textarea aria-label="Текст для обмена" id="clipboard-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте текст сюда (Ctrl+V или ⌘V)"></textarea>
+<p id="clipboard-note" role="status"></p>
+<div class="clipboard-actions">
+<button type="button" id="clipboard-close">Отмена</button>
+<button type="button" id="clipboard-send">Вставить</button>
+</div>
+</dialog>
 <main id="screen"></main>
-<script type="module" src="/console/view.js?v=8"></script>
+<script type="module" src="/console/view.js?v=10"></script>
 </html>

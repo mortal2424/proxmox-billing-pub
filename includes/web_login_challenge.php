@@ -28,7 +28,12 @@ function verifyLoginTurnstile(mixed $token, array $config): void
     if (!$config['secret_box'] || !$config['hostname'] || !$config['site_key']) {
         throw new RuntimeException('Проверка входа временно недоступна.');
     }
-    $secret = accountTotpCrypt($config['secret_box'], false);
+    try {
+        $secret = accountTotpCrypt($config['secret_box'], false);
+    } catch (RuntimeException $e) {
+        error_log('Login CAPTCHA secret unavailable. Check BILLING_TOTP_KEY_FILE and PHP-FPM open_basedir.');
+        throw new RuntimeException('Проверка CAPTCHA временно недоступна. Обратитесь в поддержку.',0,$e);
+    }
     $hostname = $config['hostname'];
     if (!is_string($token) || $token === '' || strlen($token) > 2048) {
         throw new RuntimeException('Пройдите проверку и повторите ввод пароля.');

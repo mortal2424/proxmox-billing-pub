@@ -84,4 +84,5 @@ HomeVladStorageV1|/storage|Datastore.Audit Datastore.AllocateSpace Datastore.All
 HomeVladNetworksV1|/sdn/zones|SDN.Audit SDN.Use
 POLICY
 bash "$source_dir/install-qemu-agent-snippet.sh" "$token" >/dev/null
+bash "$source_dir/install-guest-password.sh" >/dev/null
 printf 'Node: %s\nToken ID: %s\nSecret file (root only): %s\n' "$node" "$token" "$credential"

@@ -14,6 +14,8 @@ function resourceUsageBreakdown(array $guests, array $rates, int $hours): array
         if ($running && empty($guest['is_custom'])) {
             if ($guest['tariff_price'] === null) continue;
             $metrics = ['bundle'=>[1,(float)$guest['tariff_price'] * $hours / 720]];
+            $extra = guestExtraDiskGiB($guest);
+            if ($extra) $metrics['disk']=[$extra,$extra * (float)$rates['price_per_hour_disk'] * $hours];
         } else {
             $disk = (float)$guest['disk'];
             $metrics = ['disk'=>[$disk, $disk * (float)$rates[$prefix.'disk'] * $hours * ($running ? 1 : .1)]];

@@ -17,6 +17,15 @@ for ($daysAgo = 89; $daysAgo >= 0; $daysAgo--) {
 
 $financeMoney = static fn ($value) => number_format((float) $value, 2, ',', ' ') . ' ₽';
 ?>
+<?php if (!empty($focusView)):
+    $focusDaily = array_sum(array_column(array_slice($expenseSeries, -8, 7), 1)) / 7;
+    if ($focusDaily > 0): ?>
+    <aside class="focus-estimate">
+        <strong>Основного баланса хватит примерно на <?= number_format(max(0, (float)$user['balance']) / $focusDaily, 1, ',', ' ') ?> дн.</strong>
+        <span>Средние списания за 7 полных дней — <?= $financeMoney($focusDaily) ?> в сутки. Бонусы не учитываются.</span>
+        <a href="/templates/billing.php#topup">Пополнить баланс →</a>
+    </aside>
+    <?php endif; endif; ?>
 <section class="cloud-panel cloud-finances" aria-labelledby="cloud-billing">
     <header class="cloud-section-head cloud-balance">
         <div>

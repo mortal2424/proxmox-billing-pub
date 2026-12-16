@@ -11,9 +11,11 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 $id=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $pdo=(new Database())->getConnection();
+$userId=projectBind($pdo);
+$pid=projectId();
 $query=$pdo->prepare("SELECT n.*,v.node_id,v.vm_id,v.vm_type,v.network,v.sdn,v.status,n.cluster_id AS zone_id,z.name AS zone_name
     FROM vms v JOIN proxmox_nodes n ON n.id=v.node_id LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id
-    WHERE v.id=? AND v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.vm_type IN ('qemu','lxc')
+    WHERE v.project_id=$pid AND v.id=? AND v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.vm_type IN ('qemu','lxc')
     AND NOT EXISTS (SELECT 1 FROM vms other_guest WHERE other_guest.id<>v.id AND other_guest.node_id=v.node_id
         AND other_guest.vm_id=v.vm_id AND other_guest.status<>'deleted')");
 $query->execute([$id?:0,$userId]);
@@ -26,7 +28,7 @@ try {
     if (!is_array($config) || !isset($config['digest'])) throw new RuntimeException('No guest configuration');
     $privateBridges=[];
     if (privateNetworksReady($pdo)) {
-        $query=$pdo->prepare('SELECT id,bridge,user_id FROM private_networks WHERE node_id=?');
+        $query=$pdo->prepare('SELECT id,bridge,user_id,project_id FROM private_networks WHERE node_id=?');
         $query->execute([(int)$guest['node_id']]);
         $privateBridges=array_column($query->fetchAll(PDO::FETCH_ASSOC),null,'bridge');
     }
@@ -48,7 +50,7 @@ try {
         $bridge=$info['name'];
         if (isset($privateBridges[$bridge])) {
             $network=$privateBridges[$bridge];
-            if ((int)$network['user_id']===$userId) $privatePorts[]=$info+['network'=>(int)$network['id'],'slot'=>$slot];
+            if ((int)$network['project_id']===$pid && (int)$network['user_id']===$userId) $privatePorts[]=$info+['network'=>(int)$network['id'],'slot'=>$slot];
             continue;
         }
         $identity=customerExternalIdentity($pools,$guest,$bridge,$info['vlan']);

@@ -1,11 +1,12 @@
 <?php
+session_start();
 require __DIR__ . '/headers/workspace_preference.php';
 if ($workspaceLite) {
     require __DIR__ . '/dashboard_lite.php';
     return;
 }
 
-session_start();
+
 require_once __DIR__ . '/../includes/guest_install_image.php';
 require_once '../includes/db.php';
 require_once '../includes/auth.php';
@@ -21,13 +22,13 @@ $user = $db->getConnection()->query("SELECT * FROM users WHERE id = $user_id")->
 // Получаем статистику по ВМ
 $all_vms = $db->getConnection()->query("SELECT COUNT(*) as total,
                                       SUM(CASE WHEN status = 'running' THEN 1 ELSE 0 END) as running
-                                      FROM vms WHERE user_id = $user_id")->fetch();
+                                      FROM vms WHERE project_id=0 AND user_id = $user_id")->fetch();
 
 // Получаем последние платежи
 $last_payment = $db->getConnection()->query("SELECT amount, created_at FROM payments WHERE user_id = $user_id ORDER BY id DESC LIMIT 1")->fetch();
 
 // Получаем ВМ пользователя
-$vms = $db->getConnection()->query("SELECT * FROM vms WHERE user_id = $user_id ORDER BY created_at DESC LIMIT 5")->fetchAll();
+$vms = $db->getConnection()->query("SELECT * FROM vms WHERE project_id=0 AND user_id = $user_id ORDER BY created_at DESC LIMIT 5")->fetchAll();
 
 // Получаем квоты пользователя
 $quota = $db->getConnection()->query("SELECT * FROM user_quotas WHERE user_id = $user_id")->fetch();

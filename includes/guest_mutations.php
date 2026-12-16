@@ -20,7 +20,12 @@ trait ProxmoxGuestMutations
         if(PHP_SAPI!=='cli'){
             $user=$this->pdo->prepare('SELECT id,is_active,is_admin FROM users WHERE id=?');
             $user->execute([(int)($_SESSION['user']['id']??0)]);$account=$user->fetch(PDO::FETCH_ASSOC);
-            if(!$account||!$account['is_active']||((int)$account['id']!==(int)$vm['user_id']&&!$account['is_admin']))throw new RuntimeException('Доступ запрещён');
+            if(!$account||!$account['is_active']) throw new RuntimeException('Доступ запрещён');
+            if (isset($GLOBALS['hv_project_scope'])) {
+                $scope=projectResolve($this->pdo,(int)$account['id'],projectId(),true);
+                projectCheckRow($vm);
+                if ((int)$scope['owner_id']!==(int)$vm['user_id']) throw new RuntimeException('Доступ запрещён');
+            } elseif ((int)$account['id']!==(int)$vm['user_id']&&!$account['is_admin']) throw new RuntimeException('Доступ запрещён');
         }
         return $vm;
     }
@@ -117,6 +122,60 @@ trait ProxmoxGuestMutations
             });
         });
     }
+    private function allowedDiskStores(): array
+    {
+        $q=$this->pdo->prepare("SELECT DISTINCT p.resource FROM node_placement_pools p
+            JOIN proxmox_nodes n ON n.id=p.node_id JOIN proxmox_clusters z ON z.id=n.cluster_id
+            WHERE p.node_id=? AND p.kind='storage' AND n.is_active=1 AND n.available_for_users=1
+            AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0");
+        $q->execute([$this->nodeId]);
+        return $q->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function guestDiskChoices(int $vmid): array
+    {
+        $api=$this->guestApi();
+        $config=$api->config($vmid,'qemu');
+        $disks=[];
+        foreach (ProxmoxGuestApi::allocatedDisks($config,'qemu') as $key=>$bytes) {
+            $volume=ProxmoxGuestApi::disk($config,$key);
+            $disks[]=['id'=>$key,'size'=>$bytes/1073741824,'storage'=>$volume['storage'],
+                'extra'=>ProxmoxGuestApi::extraDiskSerial($config,$vmid,$key)!==null];
+        }
+        return ['digest'=>$config['digest'],'stores'=>$api->diskStores($this->allowedDiskStores()),'disks'=>$disks];
+    }
+
+    public function manageVmDisk(int $vmid, int $recordId, string $key, string $digest, string $operation, string $target): array
+    {
+        return $this->guestMutation($vmid,'qemu',function($vm,$api) use ($vmid,$recordId,$key,$digest,$operation,$target) {
+            if ((int)$vm['id']!==$recordId || !in_array($vm['status'],['running','stopped'],true)) {
+                throw new DomainException('Изменение дисков недоступно.');
+            }
+            $total=$api->manageExtraDisk($vmid,$key,$digest,$operation,$target,$this->allowedDiskStores(),(int)$vm['disk']);
+            if ($operation==='delete_disk') $this->saveGuestMutation($vm,'disk=?',[$total]);
+            return ['status'=>'success','message'=>$operation==='delete_disk'
+                ? "Диск $key удалён. Осталось $total ГиБ." : "Диск $key перенесён на $target. Объём и стоимость не изменились."];
+        });
+    }
+
+    public function addVmDisk(int $vmid, int $recordId, string $storage, int $size, string $digest): array
+    {
+        return $this->guestMutation($vmid,'qemu',function($vm,$api) use ($vmid,$recordId,$storage,$size,$digest) {
+            if ((int)$vm['id']!==$recordId || !in_array($vm['status'],['running','stopped'],true)) {
+                throw new DomainException('Изменение дисков недоступно.');
+            }
+            $config=$api->config($vmid,'qemu');
+            if (!hash_equals($config['digest'],$digest)) throw new DomainException('Конфигурация изменилась. Обновите страницу.');
+            $actual=ProxmoxGuestApi::allocatedGiB($config,'qemu');
+            if ($actual!==(int)$vm['disk']) throw new DomainException('Объём дисков в панели и Proxmox различается. Обратитесь в поддержку.');
+            if ($size<1 || $size>1048576) throw new DomainException('Введите целое число ГиБ.');
+            $this->guestQuota($vm,(int)$vm['cpu'],(int)$vm['ram'],$actual+$size);
+            $total=$api->createDisk($vmid,$config,$storage,$size,$this->allowedDiskStores());
+            $this->saveGuestMutation($vm,'disk=?',[$total]);
+            return ['status'=>'success','message'=>"Новый диск подключён. Всего $total ГиБ. Настройте новый диск внутри ОС."];
+        });
+    }
+
     public function changeVmDisk($vmid,$type,$disk_id,$new_size,$new_storage)
     {
         return $this->guestMutation($vmid,(string)$type,function($vm,$api)use($vmid,$type,$disk_id,$new_size,$new_storage){
@@ -173,17 +232,21 @@ trait ProxmoxGuestMutations
             $bridge = $available[$pool] ?? null;
             if ($bridge === null) throw new RuntimeException('Сетевой пул недоступен на ноде гостя');
             $api->addNetwork($vmid,$type,$network_id,$bridge);
+            if ($type==='qemu' && in_array((string)$network_id,['0','net0'],true)) {
+                $this->pdo->prepare('UPDATE vms SET network=?,sdn=NULL WHERE id=? AND user_id=?')->execute([$bridge,$vm['id'],$vm['user_id']]);
+            }
             return ['status'=>'success','message'=>'Сетевой интерфейс добавлен'];
         });
     }
     public function removeVmNetwork($vmid, string $type, string $key): array
     {
-        return $this->guestMutation($vmid, $type, static function (array $vm, ProxmoxGuestApi $api) use ($vmid, $type, $key): array {
+        return $this->guestMutation($vmid, $type, function (array $vm, ProxmoxGuestApi $api) use ($vmid, $type, $key): array {
             if (in_array($vm['status'], ['creating', 'suspended'], true)) {
                 throw new RuntimeException('Изменение сети сейчас недоступно');
             }
-            $api->removeNetwork($vmid, $type, $key);
-            return ['status' => 'success', 'message' => 'Дополнительный интерфейс удалён'];
+            $after = $api->removeNetwork($vmid, $type, $key);
+            ProxmoxGuestApi::recordNetworkRemoval($this->pdo,$vm,$key,$after);
+            return ['status' => 'success', 'message' => 'Сетевой интерфейс удалён'];
         });
     }
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/l3vpn.php';
+require_once __DIR__.'/guest_install_image.php';
 
 function customerNetworkPoolIndex(PDO $pdo, array $nodeIds): array
 {
@@ -49,10 +50,15 @@ function customerExternalIdentity(array $pools,array $guest,string $bridge,int $
 
 function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,bool $vpnReady): array
 {
-    $query=$pdo->prepare("SELECT v.id,v.node_id,v.hostname,v.vm_type,v.vm_id,v.status,v.network,v.sdn,
+    $pid=isset($GLOBALS['hv_project_scope'])?projectId():null;
+    $vscope=$pid===null?'':" AND v.project_id=$pid";
+    $pscope=$pid===null?'':" AND p.project_id=$pid";
+    $chr = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql' && guestInstallImageColumn($pdo)
+        ? "v.installation_image LIKE '%homevlad-mikrotik-chr-%' OR v.installation_image LIKE 'MikroTik CHR%'" : "0";
+    $query=$pdo->prepare("SELECT ($chr) AS is_chr,v.id,v.node_id,v.hostname,v.vm_type,v.vm_id,v.status,v.network,v.sdn,
         n.node_name,n.cluster_id AS zone_id,z.name AS zone_name FROM vms v
         LEFT JOIN proxmox_nodes n ON n.id=v.node_id LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id
-        WHERE v.user_id=? AND v.status IN ('running','stopped','suspended') AND v.vm_type IN ('qemu','lxc')
+        WHERE v.user_id=? $vscope AND v.status IN ('running','stopped','suspended') AND v.vm_type IN ('qemu','lxc')
         ORDER BY v.hostname,v.id LIMIT 21 OFFSET ?");
     $query->bindValue(1,$userId,PDO::PARAM_INT);
     $query->bindValue(2,($page-1)*20,PDO::PARAM_INT);
@@ -68,7 +74,7 @@ function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,b
             FROM l3vpn_nodes e JOIN l3vpn_networks v ON v.id=e.vpn_id WHERE v.user_id=? AND v.reserved_vlan IS NOT NULL) l ON l.network_id=p.id' : '';
         $query=$pdo->prepare("SELECT p.id,p.name,p.subnet,p.state,p.nat_enabled,p.services_state,n.node_name,z.name AS zone_name
             $vpnFields FROM private_networks p LEFT JOIN proxmox_nodes n ON n.id=p.node_id
-            LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id $vpnJoin WHERE p.user_id=? ORDER BY p.name,p.id");
+            LEFT JOIN proxmox_clusters z ON z.id=n.cluster_id $vpnJoin WHERE p.user_id=? $pscope ORDER BY p.name,p.id");
         $query->execute($vpnReady?[$userId,$userId]:[$userId]);
         foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $key=isset($row['vn_id'])?'vpn:'.$row['vn_id']:'private:'.$row['id'];
@@ -87,7 +93,7 @@ function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,b
             $marks=implode(',',array_fill(0,count($ids),'?'));
             $query=$pdo->prepare("SELECT m.network_id,m.vm_record_id,m.slot,m.mac,m.state FROM private_network_members m
                 JOIN private_networks p ON p.id=m.network_id JOIN vms v ON v.id=m.vm_record_id AND v.user_id=p.user_id
-                WHERE p.user_id=? AND v.id IN ($marks) ORDER BY m.slot");
+                WHERE p.user_id=? $pscope AND v.id IN ($marks) ORDER BY m.slot");
             $query->execute([$userId,...$ids]);
             foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) $membership[$row['network_id']][]=$row;
         }
@@ -108,7 +114,7 @@ function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,b
     if ($vpnReady) {
         $query=$pdo->prepare("SELECT v.id,v.name,v.subnet,v.vlan,v.state,e.node_name,e.zone_name,e.state AS endpoint_state
             FROM l3vpn_networks v JOIN l3vpn_nodes e ON e.vpn_id=v.id
-            WHERE v.user_id=? AND v.reserved_vlan IS NOT NULL AND e.network_id IS NULL AND e.state<>'removed'
+            WHERE v.user_id=? $vscope AND v.reserved_vlan IS NOT NULL AND e.network_id IS NULL AND e.state<>'removed'
             ORDER BY v.name,e.zone_name,e.node_name");
         $query->execute([$userId]);
         foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -123,7 +129,7 @@ function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,b
     $resources=[];
     foreach ($guests as $guest) {
         $id=(int)$guest['id'];
-        $resources[$id]=['name'=>$guest['hostname']?:'Ресурс #'.$guest['vm_id'],'type'=>$guest['vm_type'],
+        $resources[$id]=['name'=>$guest['hostname']?:'Ресурс #'.$guest['vm_id'],'type'=>$guest['vm_type'],'routerOS'=>!empty($guest['is_chr']),
             'status'=>$guest['status'],'node'=>$guest['node_name']??'','zone'=>$guest['zone_name']??''];
         if (!isset($privatePrimary[$id]) && !empty($guest['network'])) {
             $port=customerExternalIdentity($pools[$guest['node_id']]??[],$guest,$guest['network']);

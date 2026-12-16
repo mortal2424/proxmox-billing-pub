@@ -159,6 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['step']) && $_POST['st
 
                 // Сохраняем данные в сессии
                 $_SESSION['register_data'] = [
+                    'project_code' => trim((string)($_POST['project_code'] ?? '')),
                     'email' => $email,
                     'phone' => $phone,
                     'password_hash' => $password_hash,
@@ -209,11 +210,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['step']) && $_POST['st
         $user_code = trim($_POST['verification_code']);
         $stored_code = $_SESSION['register_data']['verification_code'] ?? '';
 
-        if ($user_code != $stored_code) {
+        if ($user_code === '' || !hash_equals((string)$stored_code,$user_code)) {
             $errors[] = "Неверный код подтверждения!";
         } elseif (time() - ($_SESSION['register_data']['verification_sent_at'] ?? 0) > 3600) {
             $errors[] = "Код подтверждения истек. Запросите новый.";
         } else {
+            $_SESSION['register_data']['verified'] = true;
             $current_step = 3;
         }
     }
@@ -333,8 +335,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['step']) && $_POST['st
                 $errors[] = "Ошибка при регистрации: " . $e->getMessage();
             }
         }
-    } elseif (!isset($_SESSION['register_data'])) {
-        $errors[] = "Сессия истекла. Пожалуйста, начните регистрацию заново.";
+    } elseif (empty($_SESSION['register_data']['verified'])) {
+        $errors[] = "Подтвердите адрес электронной почты.";
         $current_step = 1;
     } else {
         $user_type = $_POST['user_type'];
@@ -409,6 +411,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['step']) && $_POST['st
                 ");
                 $stmt->execute([$user_id]);
 
+                $projectCode = $_SESSION['register_data']['project_code'] ?? '';
+                if ($projectCode !== '') {
+                    require_once __DIR__.'/../includes/projects.php';
+                    projectEnroll($db->getConnection(), (int)$user_id, $projectCode);
+                }
                 $db->getConnection()->commit();
                 unset($_SESSION['register_data']);
 
@@ -1443,6 +1450,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['step']) && $_POST['st
                                    value="<?= htmlspecialchars($_POST['email'] ?? '') ?>"
                                    placeholder="your@email.com"
                                    autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="project_code" class="form-label">Код приглашения в проект (если есть)</label>
+                            <input id="project_code" class="form-control" name="project_code" autocomplete="off" maxlength="32" value="<?= htmlspecialchars((string)($_POST['project_code']??''),ENT_QUOTES) ?>">
                         </div>
 
                         <div class="form-group">

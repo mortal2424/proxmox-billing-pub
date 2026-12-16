@@ -11,7 +11,8 @@ checkAuth();
 
 $db = new Database();
 $pdo = $db->getConnection();
-$user_id = $_SESSION['user']['id'];
+$user_id = projectBind($pdo,$_SERVER['REQUEST_METHOD']==='POST');
+$pid=projectId();
 $account=$pdo->prepare('SELECT is_active FROM users WHERE id=?');$account->execute([$user_id]);
 if(!$account->fetchColumn()){http_response_code(403);exit(json_encode(['error'=>'Доступ запрещён']));}
 
@@ -23,7 +24,7 @@ $stmt = $pdo->prepare("
     SELECT v.*, n.hostname AS node_hostname, n.username, n.password, n.node_name, n.id as node_id
     FROM vms v
     JOIN proxmox_nodes n ON v.node_id = n.id
-    WHERE v.id = ? AND v.user_id = ? AND v.status<>'deleted' AND n.is_active=1
+    WHERE v.project_id=$pid AND v.id = ? AND v.user_id = ? AND v.status<>'deleted' AND n.is_active=1
 ");
 $stmt->execute([$vm_id, $user_id]);
 $vm = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -66,14 +67,20 @@ switch ($action) {
         if ($vm['vm_type'] === 'qemu') {
             // Для KVM получаем информацию о дисках
             try {
-                $vm_info = $proxmox->getVmDetailedInfo($vm['vm_id'], $vm['vm_type']);
-                $disks = $vm_info['config']['disks'] ?? [];
-                $storages = $proxmox->getNodeStorages();
+                // Disk actions and labels must use the same configuration snapshot.
+
+                $choices = $proxmox->guestDiskChoices((int)$vm['vm_id']);
+                $disks=$choices['disks'];
+                unset($choices['disks']);
+                $storages = [];
+                foreach ($choices['stores'] as $name=>$available) $storages[]=['name'=>$name,'available'=>$available];
 
                 $result = [
+                    'createDisk' => $choices,
                     'disks' => array_map(function($disk) use ($storages) {
                         return [
                             'id' => $disk['id'],
+                            'extra' => $disk['extra'],
                             'size' => $disk['size'],
                             'storage' => $disk['storage'],
                             'storages' => array_map(function($storage) use ($disk) {

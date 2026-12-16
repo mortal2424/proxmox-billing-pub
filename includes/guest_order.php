@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/zone_placement.php';
 require_once __DIR__ . '/guest_initial_password.php';
+require_once __DIR__ . '/account_ssh_keys.php';
 require_once __DIR__ . '/guest_order_requests.php';
 require_once __DIR__ . '/private_networks.php';
 
@@ -55,6 +56,15 @@ function submitGuestOrder(int $user_id, array $input): array
     return withGuestOrderRequest($user_id, $input, static fn(array $parameters): array => performGuestOrder($user_id, $parameters));
 }
 
+function checkGuestOrderBalance(array $account, float $minimum): void
+{
+    // Use the account loaded from users, never a role supplied in the order.
+    if ((int)($account['is_admin'] ?? 0) === 1) return;
+    if ($account['balance'] + $account['bonus_balance'] < $minimum) {
+        throw new Exception("Недостаточно средств на балансе для создания. Требуется минимум: " . number_format($minimum, 6) . " ₽");
+    }
+}
+
 function performGuestOrder(int $user_id, array $input): array
 {
     return withGuestOperationLocks(['user:' . $user_id], static function () use ($user_id, $input): array {
@@ -91,7 +101,7 @@ function performGuestOrder(int $user_id, array $input): array
                 throw new InvalidArgumentException('Некорректный формат пароля');
             }
             $generatedPassword = $password === '' && $confirmPassword === '';
-            if ($generatedPassword) $password = $confirmPassword = generateGuestPassword();
+
             $networkPool = (string)($input['network_pool'] ?? '');
             $storagePool = (string)($input['storage_pool'] ?? '');
             $template = $input['template'] ?? '';
@@ -109,6 +119,19 @@ function performGuestOrder(int $user_id, array $input): array
                 set_time_limit(660);
             }
             $osType = $fromCloud ? ($cloud['os_type'] ?? 'linux') : ($input['os_type'] ?? 'linux');
+            $routerOS=!empty($cloud['routeros']);
+            if ($routerOS && (!$generatedPassword || $privateNetwork)) {
+                throw new DomainException('Для CHR выберите обычный сетевой пул. Задайте пароль в VNC и добавьте приватные сети после установки.');
+            }
+            $sshKeys=orderSshKeys($pdo,isset($GLOBALS['hv_project_scope'])?(int)$_SESSION['user']['id']:(int)$user_id,$input,!$routerOS && $fromCloud && $osType==='linux');
+            if ($routerOS) {
+                $generatedPassword=false;
+            } elseif ($sshKeys) {
+                if (!$generatedPassword) throw new DomainException('Выберите один способ доступа.');
+                $generatedPassword=false;
+            } elseif ($generatedPassword) {
+                $password = $confirmPassword = generateGuestPassword();
+            }
             $firmware = cloudGuestFirmware($input['cloud_firmware'] ?? 'ovmf', $fromCloud && $osType === 'linux');
             $osVersion = $fromCloud ? mb_substr($cloud['label'], 0, 20) : ($vmType === 'qemu' ? ($input['os_version'] ?? '') : 'linux');
 
@@ -119,7 +142,7 @@ function performGuestOrder(int $user_id, array $input): array
 
             if (!$zoneId) throw new Exception('Не выбрана зона доступности');
             if (empty($hostname)) throw new Exception('Укажите имя хоста');
-            if (strlen($password) < 8 || strlen($password) > 1024 || preg_match('/[\x00\r\n]/', $password)) {
+            if (!$routerOS && !$sshKeys && (strlen($password) < 8 || strlen($password) > 1024 || preg_match('/[\x00\r\n]/', $password))) {
                 throw new InvalidArgumentException('Пароль должен содержать 8–1024 символа и быть в одной строке');
             }
             if ($password !== $confirmPassword) throw new Exception('Пароли не совпадают');
@@ -177,9 +200,7 @@ function performGuestOrder(int $user_id, array $input): array
                 $total_disk = $tariff['disk'];
 
                 $daily_cost = $tariff['price'] / 30;
-                if (($user['balance'] + $user['bonus_balance']) < $daily_cost) {
-                    throw new Exception("Недостаточно средств на балансе для создания. Требуется минимум: " . number_format($daily_cost, 6) . " ₽");
-                }
+                checkGuestOrderBalance($user, $daily_cost);
             } else {
                 if ($custom_cpu < 1 || $custom_cpu > 8) throw new Exception('Количество CPU должно быть от 1 до 8');
                 if ($custom_ram < 512 || $custom_ram > 16384) throw new Exception('RAM должна быть от 512MB до 16GB');
@@ -197,9 +218,7 @@ function performGuestOrder(int $user_id, array $input): array
                               ($custom_ram * $price_per_hour_ram) +
                               ($custom_disk * $price_per_hour_disk);
 
-                if (($user['balance'] + $user['bonus_balance']) < $hourly_cost) {
-                    throw new Exception("Недостаточно средств на балансе для создания. Требуется минимум: " . number_format($hourly_cost, 6) . " ₽");
-                }
+                checkGuestOrderBalance($user, $hourly_cost);
 
                 $stmt = $pdo->prepare("
                     INSERT INTO tariffs
@@ -249,7 +268,7 @@ function performGuestOrder(int $user_id, array $input): array
             $media = $vmType === 'qemu' ? ($fromCloud ? '' : (string)($input['iso'] ?? '')) : (string)$template;
             [$creationResult, $node] = withGuestOperationLocks(['placement-zone:' . $zoneId], function () use (
                 $pdo, $zoneId, $vmType, $networkPool, $storagePool, $media, $total_cpu, $total_ram, $total_disk,
-                $osType, $hostname, $password, $generatedPassword, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware, $input, $privateNetwork, $privatePrimary
+                $osType, $hostname, $password, $generatedPassword, $sshKeys, $template, $osVersion, $user_id, $tariffId, $is_custom, $cloudKey, $firmware, $input, $privateNetwork, $privatePrimary
             ) {
                 if (!zoneAllowsUser($pdo, $zoneId, $user_id)) {
                     throw new Exception('Зона доступности недоступна');
@@ -270,10 +289,12 @@ function performGuestOrder(int $user_id, array $input): array
                     'private_network_primary' => $privatePrimary,
                     'private_network_dns' => $privatePrimary?substr($privateNetwork['subnet'],0,strrpos($privateNetwork['subnet'],'.')).'.1':null,
                     'order_request' => $input['order_request'] ?? null,
+                    'project_id' => isset($GLOBALS['hv_project_scope'])?projectId():0,
                     'vm_type' => $vmType,
                     'hostname' => $hostname,
                     'password' => $password,
                     'show_initial_password' => $generatedPassword,
+                    'ssh_keys' => $sshKeys,
                     'cpu' => $total_cpu,
                     'ram' => $total_ram,
                     'disk' => $total_disk,
