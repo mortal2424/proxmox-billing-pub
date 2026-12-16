@@ -20,3 +20,4 @@
         </div>
     </details>
 </header>
+<?php require __DIR__ . '/../../includes/interface/workspace-bar.php'; ?>

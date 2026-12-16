@@ -379,7 +379,7 @@ html[data-panel-interface="new"] .cloud-main :is(.cloud-panel,.cloud-activity) {
 }
 html[data-panel-interface="new"] .ui-customer-overview {
     grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
-    grid-template-areas: "quotas quotas" "inventory wallet" "expenses expenses";
+    grid-template-areas: "inventory wallet" "quotas wallet" "expenses expenses";
     align-items: start;
 }
 html[data-panel-interface="new"] .ui-wallet {
@@ -478,7 +478,7 @@ html[data-panel-interface="new"] .ui-inline-switch {
 @media (max-width: 1050px) {
     html[data-panel-interface="new"] .ui-customer-overview {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "quotas" "wallet" "inventory" "expenses";
+        grid-template-areas: "inventory" "wallet" "quotas" "expenses";
     }
 }
 @media (max-width: 460px) {
@@ -498,27 +498,6 @@ html[data-panel-interface="new"] .ui-inline-switch {
 .panel-interface-status { grid-column: 1 / -1; flex-basis: 100%; font-size: .82rem; }
 html[data-panel-interface="new"] .panel-interface-choice button[aria-pressed="true"] { text-decoration: none; }
 
-html[data-panel-interface="new"] a.interface-rail-brand {
-    display: flex;
-    min-inline-size: 0;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: .7rem;
-    padding: .7rem .55rem .85rem;
-    color: var(--ui-rail-ink);
-    border-block-end: 1px solid var(--ui-rail-border);
-    font-weight: 710;
-    letter-spacing: -.02em;
-    text-decoration: none;
-}
-html[data-panel-interface="new"] .interface-rail-brand i {
-    inline-size: 1.45rem;
-    flex-shrink: 0;
-    color: var(--ui-link);
-}
-html[data-panel-interface="new"] .interface-rail-brand span {
-    overflow-wrap: anywhere;
-}
 html[data-panel-interface="new"] :is(.workspace-sidebar,.aw-nav) :is(.portal-nav-group,.aw-nav-group) {
     border-color: var(--ui-rail-border);
 }
@@ -642,7 +621,7 @@ html[data-panel-interface="new"] .aw-guest-table .aw-row-name {
 }
 @media (min-width: 1051px) and (max-width: 1330px) {
     html[data-panel-interface="new"] .ui-customer-overview:not(.ui-project-overview) {
-        grid-template-areas: "quotas quotas" "inventory inventory" "expenses wallet";
+        grid-template-areas: "inventory wallet" "quotas wallet" "expenses expenses";
     }
 }
 @media (min-width: 1051px) {
@@ -741,24 +720,202 @@ html[data-panel-interface="new"] :is(.cloud-resource-icon,.cloud-guest-icon,.aw-
     background: var(--ui-selected);
     color: var(--ui-link);
 }
-html[data-panel-interface="new"] .workspace[data-portal-sidebar="compact"] a.interface-rail-brand span,
-html[data-panel-interface="new"] body[data-aw-sidebar="compact"] a.interface-rail-brand span {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-@media (min-width: 961px) {
-    html[data-panel-interface="new"] :is(.workspace .workspace-sidebar,#aw-navigation) {
-        border-radius: 0;
-        border-inline-start: 0;
-        border-block-start: 0;
-        border-block-end: 0;
-    }
-}
 @media (max-width: 720px) {
     html[data-panel-interface="new"] .ui-customer-overview .cloud-limits .cloud-limit-grid {
         grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+/* Both workspaces open onto the content. Full navigation is a searchable
+   dialog. Short links scroll within their own bar on small screens. */
+html[data-panel-interface="new"] :is(#portal-sidebar-toggle,#aw-navigation-toggle) {
+    display: none;
+}
+html[data-panel-interface="new"] body:has(.interface-workspace-bar) {
+    --sidebar: 0px;
+    --legacy-nav-offset: 0px;
+}
+html[data-panel-interface="new"] body.workspace:has(.interface-workspace-bar) .workspace-layout {
+    --portal-sidebar-width: 0px;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 1680px;
+    margin-inline: auto;
+    padding: var(--ui-page);
+}
+html[data-panel-interface="new"] body.workspace:has(.interface-workspace-bar) .workspace-layout > :is(main,.main-content,.private-networks) {
+    margin-inline: 0;
+    max-inline-size: none;
+    min-inline-size: 0;
+}
+html[data-panel-interface="new"] body:has(.interface-workspace-bar) > .aw-main {
+    inline-size: auto;
+    max-inline-size: 1680px;
+    margin-inline: auto;
+    padding-inline: var(--ui-page);
+}
+html[data-panel-interface="new"] .interface-workspace-bar {
+    display: flex;
+    gap: .65rem;
+    align-items: center;
+    min-inline-size: 0;
+    padding-inline: var(--ui-page);
+    border-block-end: 1px solid var(--ui-line);
+    background: var(--ui-paper);
+}
+html[data-panel-interface="new"] .interface-workspace-links {
+    display: flex;
+    flex: 1 1 auto;
+    gap: .2rem;
+    min-inline-size: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+html[data-panel-interface="new"] .interface-workspace-bar :is(a,button) {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-block-size: 2.7rem;
+    padding: .375rem .75rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font: 620 .875rem/1.2 var(--ui-font);
+    white-space: nowrap;
+    text-decoration: none;
+}
+html[data-panel-interface="new"] .interface-workspace-bar a[aria-current="page"] {
+    color: var(--ui-link);
+    box-shadow: inset 0 -2px var(--ui-link);
+}
+html[data-panel-interface="new"] .interface-workspace-bar :is(a,button):hover {
+    color: var(--ui-ink);
+    background: var(--ui-soft);
+}
+html[data-panel-interface="new"] .interface-workspace-bar button {
+    cursor: pointer;
+    color: var(--ui-ink);
+    border-inline-start: 1px solid var(--ui-line);
+}
+html[data-panel-interface="new"] .interface-sections {
+    inline-size: min(52rem, calc(100vw - 1.5rem));
+    max-block-size: min(83dvh, 48rem);
+    padding: 0;
+    margin: min(10dvh, 4.5rem) auto auto;
+    border: 1px solid var(--ui-line);
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    box-shadow: 0 18px 68px rgb(21 16 10 / 26%);
+}
+html[data-panel-interface="new"] .interface-sections-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .85rem 1rem;
+    border-block-end: 1px solid var(--ui-line);
+    background: var(--ui-paper);
+}
+html[data-panel-interface="new"] .interface-sections-header h2 {
+    margin: 0;
+    font: 700 1.2rem/1.2 var(--ui-font);
+}
+html[data-panel-interface="new"] .interface-sections-header button {
+    min-block-size: 2.5rem;
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-line);
+    border-radius: .4rem;
+    background: var(--ui-paper);
+    padding: .45rem .75rem;
+    cursor: pointer;
+}
+html[data-panel-interface="new"] .interface-sections :is(.workspace-sidebar,#aw-navigation.aw-nav) {
+    display: flex;
+    position: static;
+    inset: auto;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: none;
+    min-block-size: 0;
+    padding: 1rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: var(--ui-paper);
+    color: var(--ui-ink);
+    box-shadow: none;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-sidebar-heading,.an-heading,#portal-sidebar-close,#an-close) {
+    display: none;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-sidebar-scroll,.an-scroll) {
+    overflow: visible;
+}
+html[data-panel-interface="new"] .interface-sections :is(.workspace-nav,.an-scroll nav) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-nav-group,.aw-nav-group) {
+    margin: 0;
+    padding: .35rem;
+    min-inline-size: 0;
+    border: 1px solid var(--ui-line);
+    border-radius: .4rem;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-nav-group,.aw-nav-group) a {
+    justify-content: start;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-nav-group h2,.aw-nav-group > strong,.workspace-menu-search,.an-search) {
+    display: flex;
+}
+html[data-panel-interface="new"] .interface-sections :is(.portal-link-label,.aw-nav-group a > span,.workspace-sidebar-footer a > span,.an-footer a > span,.portal-create-resource span) {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+html[data-panel-interface="new"] .interface-sections :is(.an-overview,.portal-balance) {
+    display: block;
+    max-inline-size: 22rem;
+}
+html[data-panel-interface="new"] .interface-sections a.portal-balance-amount {
+    line-height: 1.15;
+}
+html[data-panel-interface="new"] .ui-customer-overview > .cloud-inventory {
+    min-block-size: min(15rem, 40dvh);
+}
+html[data-panel-interface="new"] .ui-customer-overview .cloud-inventory .cloud-section-head {
+    padding-inline: 1rem;
+    border-block-end: 1px solid var(--ui-line);
+}
+html[data-panel-interface="new"] .ui-customer-overview .cloud-inventory .cloud-table-wrap {
+    margin: 0;
+}
+@media (max-width: 650px) {
+    html[data-panel-interface="new"] .interface-workspace-bar {
+        padding-inline: .5rem;
+        gap: .2rem;
+    }
+    html[data-panel-interface="new"] .interface-workspace-bar :is(a,button) {
+        padding-inline: .55rem;
+        font-size: .8rem;
+    }
+    html[data-panel-interface="new"] .interface-sections :is(.workspace-nav,.an-scroll nav) {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: .6rem;
+    }
+}
+@media (max-width: 420px) {
+    html[data-panel-interface="new"] .interface-sections :is(.workspace-nav,.an-scroll nav) {
+        grid-template-columns: minmax(0,1fr);
     }
 }

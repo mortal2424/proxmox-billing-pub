@@ -5,8 +5,8 @@ if ($panelInterfaceRole === null) {
     return;
 }
 ?>
-<script src="/js/panel-interface.js?v=2" defer></script>
-<link rel="stylesheet" href="/css/panel-interface.css?v=4">
+<script src="/js/panel-interface.js?v=3" defer></script>
+<link rel="stylesheet" href="/css/panel-interface.css?v=5">
 <?php if (panelInterfacePreference($panelInterfaceRole) === 'new'): ?>
 <script>
 document.documentElement.dataset.panelInterface = 'new';

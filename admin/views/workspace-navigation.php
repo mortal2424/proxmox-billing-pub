@@ -22,8 +22,8 @@ $navigation = [
     'Система' => [['Настройки','/admin/settings.php','fa-gear'],['Настройки VNC','/admin/console_settings.php','fa-terminal'],['CAPTCHA','/admin/captcha_settings.php','fa-shield-halved'],['Вход через Google','/admin/google_settings.php','fa-right-to-bracket'],['Лицензия','/admin/license_status.php','fa-key'],['Резервные копии','/admin/backup.php','fa-database'],['Журналы','/admin/logs.php','fa-list'],['Обновления','/admin/update.php','fa-rotate'],['Юридические данные','/admin/legal_info.php','fa-file-contract']],
 ];
 ?>
+<?php require __DIR__ . '/../../includes/interface/sections-start.php'; ?>
 <aside id="aw-navigation" class="aw-nav" aria-label="Навигация администратора">
-    <?php require __DIR__ . '/../../includes/interface/rail-brand.php'; ?>
     <div class="an-heading"><span><i class="fas fa-layer-group" aria-hidden="true"></i> Администрирование</span><button id="an-close" type="button" aria-label="Закрыть меню"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
     <a class="an-overview" href="/admin/" aria-label="Открыть обзор платформы" data-tooltip="Обзор платформы">
         <span class="an-overview-label"><?= panelNameHtml() ?></span><strong>Центр управления</strong><small>Инфраструктура · клиенты · биллинг</small>
@@ -46,4 +46,5 @@ $navigation = [
     </div>
     <footer class="an-footer"><a href="/templates/dashboard.php" data-tooltip="Личный кабинет"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Личный кабинет</span><i class="fas fa-arrow-right an-arrow" aria-hidden="true"></i></a><a href="/admin/update.php" data-tooltip="Версия <?= $h(HOMEVLAD_VERSION) ?>"><i class="fas fa-code-branch" aria-hidden="true"></i><span class="an-version">Версия <?= $h(HOMEVLAD_VERSION) ?></span></a></footer>
 </aside>
+<?php if ($useSectionsDialog): ?></dialog><?php endif ?>
 <button id="an-backdrop" class="an-backdrop" type="button" aria-label="Закрыть меню" tabindex="-1" hidden></button>

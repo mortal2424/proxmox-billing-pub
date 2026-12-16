@@ -51,6 +51,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
     </div>
 
 </header>
+<?php require __DIR__ . '/../../includes/interface/workspace-bar.php'; ?>
 <script src="/js/cabinet-dialogs.js?v=3" defer></script>
 <script src="/js/workspace-navigation.js?v=2" defer></script>
 <script>

@@ -225,6 +225,17 @@ async function reportLayout(page) {
             }
         }
 
+        async function sectionMenuCustomer() {
+            await account('customer');
+            await openPage(page, '/templates/my_vms.php');
+            await page.getByRole('button', {name:'Все разделы', exact:true}).press('/');
+            const customerSections = page.getByRole('dialog', {name:'Все разделы'});
+            await customerSections.waitFor({state:'visible'});
+            await customerSections.getByRole('link', {name:'Топология сети', exact:true}).waitFor({state:'visible'});
+            await page.keyboard.press('Escape');
+            await customerSections.waitFor({state:'hidden'});
+        }
+
         await account('admin');
         await page.setViewportSize({width: 390, height: 860});
         await openPage(page, '/admin/proxmox.php');
@@ -235,6 +246,17 @@ async function reportLayout(page) {
         await page.keyboard.press('Escape');
         await page.locator('#aw-detail').waitFor({state:'hidden'});
         assert.ok(await guest.evaluate(node => document.activeElement === node), 'Focus did not return to the VM row');
+        const sectionsButton = page.getByRole('button', {name:'Все разделы', exact:true});
+        await sectionsButton.click();
+        const adminSections = page.getByRole('dialog', {name:'Все разделы'});
+        await adminSections.waitFor({state:'visible'});
+        await adminSections.getByRole('link', {name:'Резервные копии',exact:true}).waitFor({state:'visible'});
+        await page.keyboard.press('Escape');
+        await adminSections.waitFor({state:'hidden'});
+        assert.ok(await sectionsButton.evaluate(button => document.activeElement === button), 'Focus did not return to the section menu button');
+        await sectionMenuCustomer();
+        await account('admin');
+        await openPage(page, '/admin/proxmox.php');
         await page.setViewportSize({width: 1440, height: 1000});
         await page.locator('#aw-theme').click();
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');

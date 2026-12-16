@@ -29,6 +29,33 @@
 
     if (document.documentElement.dataset.panelInterface !== 'new') return;
 
+    const sections = document.getElementById('interface-all-sections');
+    const sectionButton = document.querySelector('[data-open-interface-sections]');
+    if (sections && sectionButton) {
+        function openSections() {
+            if (sections.open) return;
+            sections.showModal();
+            sections.querySelector('input[type="search"]')?.focus();
+        }
+        sectionButton.addEventListener('click', openSections);
+        sections.addEventListener('close', () => sectionButton.focus());
+        sections.addEventListener('click', event => {
+            if (event.target === sections) {
+                const bounds = sections.getBoundingClientRect();
+                if (event.clientX < bounds.left || event.clientX > bounds.right ||
+                    event.clientY < bounds.top || event.clientY > bounds.bottom) sections.close();
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== '/' || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+                event.target.closest('input, textarea, select, [contenteditable], dialog[open]')) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            openSections();
+        }, {capture: true});
+    }
+
+
     // Tables added by existing filters and requests need the same scroll
     // affordance as the initial server-rendered rows. Leave tables in their
     // original DOM position when an existing wrapper handles overflow.
