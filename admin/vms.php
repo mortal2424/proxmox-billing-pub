@@ -127,6 +127,7 @@ $title = "Административные ВМ | HomeVlad Cloud";
 require 'admin_header.php';
 ?>
 
+<link rel="stylesheet" href="/css/metrics-dialog.css?v=1">
 <style>
 /* ОСНОВНЫЕ ПЕРЕМЕННЫЕ (СИНХРОНИЗИРОВАНЫ С ШАПКОЙ И САЙДБАРОМ) */
 :root {
@@ -1096,7 +1097,7 @@ require 'admin_header.php';
 
                                 <button class="vm-action-btn vm-action-stats"
                                         title="Быстрые метрики" aria-label="Быстрые метрики"
-                                        onclick="showVmStats(<?= $vm['vm_id'] ?>, <?= $vm['node_id'] ?>, '<?= htmlspecialchars($vm['hostname']) ?>')">
+                                        onclick="showVmStats(this, <?= $vm['vm_id'] ?>, <?= $vm['node_id'] ?>, '<?= htmlspecialchars($vm['hostname']) ?>')">
                                     <i class="fas fa-chart-line"></i>
                                 </button>
                                 <a class="vm-action-btn vm-action-stats"
@@ -1122,11 +1123,11 @@ require 'admin_header.php';
 </div>
 
 <!-- Модальное окно для графиков -->
-<div id="statsModal" class="modal">
+<dialog data-metrics id="statsModal" class="modal" aria-labelledby="modalTitle">
     <div class="modal-content">
         <div class="modal-header">
             <h3><i class="fas fa-chart-line"></i> <span id="modalTitle">Статистика ВМ</span></h3>
-            <span class="close" onclick="closeModal()">&times;</span>
+            <button type="button" class="close" autofocus aria-label="Закрыть статистику" onclick="closeModal()">&times;</button>
         </div>
         <div class="modal-body">
             <div class="timeframe-filter">
@@ -1168,7 +1169,8 @@ require 'admin_header.php';
             </div>
         </div>
     </div>
-</div>
+</dialog>
+<script src="/js/metrics-dialog.js?v=1" defer></script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1245,13 +1247,14 @@ function openAdminVncConsole(nodeId, vmId) {
 }
 
 // Показать модальное окно с графиками
-function showVmStats(vmId, nodeId, vmName) {
+function showVmStats(trigger, vmId, nodeId, vmName) {
+    trigger.focus({preventScroll: true});
     currentVm.id = vmId;
     currentVm.nodeId = nodeId;
     currentVm.name = vmName;
 
     document.getElementById('modalTitle').textContent = `Статистика ВМ ${vmId} (${vmName})`;
-    document.getElementById('statsModal').style.display = 'block';
+    document.getElementById('statsModal').showModal();
 
     // Загружаем данные
     updateStats();
@@ -1259,7 +1262,10 @@ function showVmStats(vmId, nodeId, vmName) {
 
 // Закрыть модальное окно
 function closeModal() {
-    document.getElementById('statsModal').style.display = 'none';
+    document.getElementById('statsModal').close();
+}
+
+document.getElementById('statsModal').addEventListener('close', () => {
 
     // Уничтожаем все графики
     Object.values(currentCharts).forEach(chart => {
@@ -1272,7 +1278,7 @@ function closeModal() {
         network: null,
         disk: null
     };
-}
+});
 
 // Обновить данные статистики
 async function updateStats() {

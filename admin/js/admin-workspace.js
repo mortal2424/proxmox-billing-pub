@@ -14,10 +14,29 @@
     const toggle = document.getElementById('aw-navigation-toggle');
     if (!nav) toggle.hidden = true;
     const search = document.getElementById('aw-search');
+    const openSearch = document.getElementById('aw-open-search');
+    function focusSearch() {
+        openSearch.setAttribute('aria-expanded', 'true');
+        search.focus();
+    }
+    openSearch.addEventListener('pointerdown', event => {
+        if (document.activeElement === search) event.preventDefault();
+    });
+    openSearch.addEventListener('click', () => {
+        if (document.activeElement === search) openSearch.focus();
+        else focusSearch();
+    });
+    search.addEventListener('blur', () => openSearch.setAttribute('aria-expanded', 'false'));
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && openSearch.offsetWidth) {
+            event.preventDefault();
+            openSearch.focus();
+        }
+    });
     document.addEventListener('keydown', event => {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
             event.preventDefault();
-            search.focus();
+            focusSearch();
         }
     });
     if (document.body.classList.contains('admin-workspace-shell') && nav) {
