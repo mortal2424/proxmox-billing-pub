@@ -583,6 +583,7 @@ CREATE TABLE `proxmox_nodes` (
   `setup_message` varchar(255) DEFAULT NULL,
   `setup_at` datetime DEFAULT NULL,
   `available_for_users` tinyint(1) DEFAULT 1,
+  `l3vpn_bridge` varchar(15) DEFAULT NULL,
   `is_cluster_master` tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Флаг главной ноды кластера',
   `ip` varchar(45) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

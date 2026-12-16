@@ -11,8 +11,7 @@ document.querySelectorAll('[data-vpn-create]').forEach(form => {
     const submit = form.querySelector('button[type="submit"], button:not([type])');
     if (!submit || submit.disabled) return;
     const update = () => {
-        const zones = new Set(Array.from(form.querySelectorAll('[data-zone]:checked'), field => field.dataset.zone));
-        submit.disabled = zones.size < 2;
+        submit.disabled = form.querySelectorAll('[data-zone]:checked:not(:disabled)').length < 2;
     };
     form.addEventListener('change', update);
     update();

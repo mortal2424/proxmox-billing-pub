@@ -5,6 +5,9 @@ if (!$dsn || str_contains($dsn,'dbname=')) { fwrite(STDERR,"Set isolated HOMEVLA
 $p=new PDO($dsn,getenv('HOMEVLAD_TEST_MYSQL_USER'),getenv('HOMEVLAD_TEST_MYSQL_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $schema='homevlad_private_qa_'.bin2hex(random_bytes(8)); $p->exec("CREATE DATABASE `$schema` CHARACTER SET utf8mb4");
 try {
+    $p->exec("USE `$schema`");
+    $p->exec('CREATE TABLE proxmox_nodes(id INT PRIMARY KEY)');
+    $p->exec('INSERT INTO proxmox_nodes VALUES(2)');
     $p->exec("USE `$schema`"); $sql=file_get_contents(__DIR__.'/../install/private-networks.sql'); $p->exec($sql);
     $p->exec("INSERT INTO private_networks(user_id,node_id,name,subnet,bridge,marker) VALUES(1,2,'Тест 🖧','10.1.0.0/24','vmbr123456789','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')");
     $p->exec("INSERT INTO private_network_members VALUES(1,10,'net1','02:AA:BB:CC:DD:EE','ready')");
@@ -21,6 +24,7 @@ try {
     if (l3vpnReady($p)) throw new RuntimeException('Legacy schema reported ready');
     l3vpnMigrate($p);
     l3vpnMigrate($p);
+    if($p->query('SELECT l3vpn_bridge FROM proxmox_nodes WHERE id=2')->fetchColumn()!==null)throw new RuntimeException('Migration unexpectedly selected an external bridge');
     if (!l3vpnReady($p) || (int)$p->query('SELECT COUNT(*) FROM private_networks WHERE transport_port IS NULL')->fetchColumn()!==1 ||
         $p->query('SELECT state FROM private_network_members')->fetchColumn()!=='ready') {
         throw new RuntimeException('L3VPN migration did not retain existing data');

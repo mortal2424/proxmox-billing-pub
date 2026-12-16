@@ -50,6 +50,7 @@ jobs:
           php tools/test-customer-network-view.php
           php tools/test-private-network-services.php
           python3 tools/test-network-services.py
+          node tools/test-cloud-backgrounds.cjs
           php tools/test-node-setup.php
           php tools/test-node-capacity-placement.php
           php tools/test-node-hardware.php

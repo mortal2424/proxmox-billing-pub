@@ -13,7 +13,7 @@ $_SESSION['private_network_csrf']??=bin2hex(random_bytes(32));
 $ready=privateNetworksReady($pdo); $error=null;
 $vpnReady=$ready && l3vpnReady($pdo);
 $vpnConfig=[];
-try { $vpnConfig=l3vpnConfig(); }
+try { $vpnConfig=l3vpnConfig($pdo); }
 catch (Throwable $e) { error_log('Invalid L3VPN configuration'); }
 
 if ($_SERVER['REQUEST_METHOD']==='POST') {
@@ -23,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $action=$_POST['action']??'';
         $ticket=0;
         if (in_array($action,['vpn_create','vpn_expand','vpn_delete'],true)) {
+            @set_time_limit(300);
             if (!$vpnReady) throw new DomainException('Межзонные сети ещё не настроены');
             $id=(int)($_POST['vpn_id']??0);
             if ($action!=='vpn_create' && $id<1) throw new DomainException('Межзонная сеть не найдена');
@@ -113,4 +114,4 @@ function pnFields(string $action, int $networkId=0): void { ?>
 <aside><section class="pn-card"><h2>Создать сеть</h2><p class="pn-muted">Выберите хост. Подключать можно только свои ресурсы на этом хосте.</p><form method="post" class="pn-create"><?php pnFields('create'); ?><label for="pn-name">Название</label><input id="pn-name" name="name" maxlength="60" placeholder="Например, База данных" required><label for="pn-node">Нода</label><select id="pn-node" name="node_id" required><option value=""><?= $nodes?'Выберите хост':'Нет нод с вашими ресурсами' ?></option><?php foreach ($nodes as $node): ?><option value="<?= (int)$node['id'] ?>"><?= pnEscape($node['zone'].' · '.$node['node_name']) ?></option><?php endforeach; ?></select><label for="pn-subnet">Подсеть для ручной настройки</label><input id="pn-subnet" name="subnet" value="10.42.0.0/24" required><small>Например, 10.42.0.10/24 и 10.42.0.11/24 внутри ВМ. Шлюз не указывайте. Выберите подсеть, не совпадающую с основной сетью ВМ.</small><button class="pn-button" <?= count($networks)-count($vpnByNetwork)>=10 || !$nodes?'disabled':'' ?>>Создать изолированную сеть</button></form></section><section class="pn-card pn-guide"><h3>Как подключиться</h3><ol><li>Создайте сеть на нужной ноде.</li><li>Выключите ВМ и добавьте её в сеть.</li><li>Запустите ВМ и настройте новый адаптер в ОС.</li><li>Проверьте связь с другой ВМ этой сети.</li></ol><p>Для новой ВМ выберите сеть в форме заказа — планировщик закрепит её за нужной нодой. Подключения к сетям не переносятся между хостами.</p></section></aside></div>
 <?php endif; ?>
 </main><?php if ($workspaceLite): ?></div><?php endif; ?>
-<script src="/js/private-networks.js?v=4" defer></script><script src="/js/customer-network.js?v=1" defer></script></body></html>
+<script src="/js/private-networks.js?v=5" defer></script><script src="/js/customer-network.js?v=1" defer></script></body></html>

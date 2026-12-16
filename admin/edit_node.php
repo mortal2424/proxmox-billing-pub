@@ -18,6 +18,8 @@ requireNodeAdministrator($pdo);
 require_once __DIR__.'/../includes/node_setup.php';
 require_once __DIR__ . '/../includes/node_resource_capacity.php';
 $capacitySchemaReady = nodeCapacityPolicySchema($pdo)['ready'];
+require_once __DIR__.'/../includes/l3vpn.php';
+$l3vpnBridgeReady=l3vpnBridgeSchemaReady($pdo);
 
 // Получаем данные ноды
 $node = null;
@@ -149,6 +151,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!preg_match('/^[A-Za-z0-9_.-]+$/D', $node_name)) throw new InvalidArgumentException('Некорректное имя ноды');
             $client->request('GET', '/nodes/' . $node_name . '/status');
             $new_status = 'online';
+            $l3vpnBridge=$l3vpnBridgeReady?trim((string)($_POST['l3vpn_bridge']??$node['l3vpn_bridge']??'')):'';
+            if($l3vpnBridge!=='' && $l3vpnBridge!==($node['l3vpn_bridge']??'')){
+                if(!preg_match('/^vmbr[0-9]+$/D',$l3vpnBridge)||strlen($l3vpnBridge)>10)throw new DomainException('Выберите внешний vmbr-мост из списка');
+                $bridges=$client->request('GET','/nodes/'.rawurlencode($node_name).'/network',['type'=>'bridge']);$found=false;
+                foreach($bridges as$bridge)if(($bridge['iface']??'')===$l3vpnBridge&&($bridge['type']??'')==='bridge'&&!str_starts_with(trim((string)($bridge['comments']??'')),'HomeVlad private'))$found=true;
+                if(!$found)throw new DomainException('Внешний мост не найден на выбранной ноде');
+            }
 
             // Подготавливаем данные для обновления
             $update_data = [
@@ -168,6 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
 
             // Если пароль не пустой, обновляем его
+            if($l3vpnBridgeReady)$update_data['l3vpn_bridge']=$l3vpnBridge!==''?$l3vpnBridge:null;
             if ($hostname!==$node['hostname'] || $node_name!==$node['node_name'] || $api_port!==(int)$node['api_port'] || $username!==$node['username'] || $password!=='') {
                 $sql_parts[]="setup_state = 'pending'";
                 $sql_parts[]='setup_at = NULL';
@@ -983,6 +993,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             gap: 6px;
         }
     </style>
+<script src="/admin/js/node-l3vpn.js?v=1" defer></script>
 </head>
 <body>
     <!-- Подключаем сайдбар -->
@@ -1121,6 +1132,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
                             </div>
 
+                            <div class="form-group">
+                                <label class="form-label" for="l3vpn-bridge">Внешний vmbr-мост для VLAN-сетей (L3VPN)</label>
+                                <?php $selectedL3Bridge=(string)($_POST['l3vpn_bridge']??$node['l3vpn_bridge']??''); ?>
+                                <select class="form-select" id="l3vpn-bridge" name="l3vpn_bridge" data-node="<?= (int)$node['id'] ?>" <?= $l3vpnBridgeReady?'':'disabled' ?>>
+                                    <option value="">Не использовать для VLAN-сетей</option>
+                                    <?php if($selectedL3Bridge!==''): ?><option value="<?= htmlspecialchars($selectedL3Bridge,ENT_QUOTES) ?>" selected><?= htmlspecialchars($selectedL3Bridge,ENT_QUOTES) ?></option><?php endif; ?>
+                                </select>
+                                <small class="form-hint" id="l3vpn-bridge-state"><?= $l3vpnBridgeReady?'Список загружается из Proxmox.':'Сначала выполните php cronjobs/migrate_l3vpn.php --apply' ?></small>
+                                <button type="button" class="form-btn form-btn-secondary" id="l3vpn-bridge-refresh">Обновить мосты</button>
+                            </div>
                             <div class="form-group">
                                 <label class="form-label">
                                     <i class="fas fa-align-left"></i> Описание

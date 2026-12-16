@@ -3,7 +3,7 @@ require_once __DIR__.'/private_networks.php';
 
 function l3vpnReady(PDO $pdo): bool
 {
-    return l3vpnTransportColumnExists($pdo) && (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables
+    return l3vpnTransportColumnExists($pdo) && l3vpnBridgeSchemaReady($pdo) && (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables
         WHERE table_schema=DATABASE() AND table_name IN ('l3vpn_networks','l3vpn_nodes','l3vpn_history')")->fetchColumn()===3;
 }
 
@@ -19,15 +19,26 @@ function l3vpnMigrate(PDO $pdo): void
         if (!l3vpnTransportColumnExists($pdo)) {
             $pdo->exec('ALTER TABLE private_networks ADD COLUMN transport_port VARCHAR(15) DEFAULT NULL');
         }
+        if (!l3vpnBridgeSchemaReady($pdo)) $pdo->exec('ALTER TABLE proxmox_nodes ADD COLUMN l3vpn_bridge VARCHAR(15) DEFAULT NULL');
         if (!l3vpnReady($pdo)) throw new RuntimeException('Схема L3VPN не подтверждена');
     });
 }
 
-function l3vpnConfig(): array
+function l3vpnBridgeSchemaReady(PDO $pdo): bool
+{
+    if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite')return (bool)array_filter($pdo->query('PRAGMA table_info(proxmox_nodes)')->fetchAll(PDO::FETCH_ASSOC),fn($c)=>$c['name']==='l3vpn_bridge');
+    return (bool)$pdo->query("SHOW COLUMNS FROM proxmox_nodes LIKE 'l3vpn_bridge'")->fetch();
+}
+
+function l3vpnFreshConnection(PDO $pdo): PDO
+{
+    return $pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql' ? (new Database())->getConnection() : $pdo;
+}
+
+function l3vpnConfig(?PDO $pdo=null): array
 {
     $raw=getenv('HOMEVLAD_L3VPN_CONFIG');
-    if (!$raw) return [];
-    $config=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+    $config=$raw?json_decode($raw,true,16,JSON_THROW_ON_ERROR):['first_vlan'=>2,'last_vlan'=>4094,'trunks'=>[]];
     $first=$config['first_vlan']??null;
     $last=$config['last_vlan']??null;
     if (!is_array($config) || !is_int($first) || !is_int($last) || $first<2 || $last>4094 || $first>$last || !is_array($config['trunks']??null)) {
@@ -38,7 +49,8 @@ function l3vpnConfig(): array
             throw new RuntimeException('Некорректная настройка выделенного транка');
         }
     }
-    return $config;
+    if($pdo && l3vpnBridgeSchemaReady($pdo))foreach($pdo->query("SELECT id,l3vpn_bridge FROM proxmox_nodes WHERE l3vpn_bridge IS NOT NULL AND l3vpn_bridge<>''")->fetchAll(PDO::FETCH_ASSOC)as$row)$config['trunks'][(int)$row['id']]=$row['l3vpn_bridge'];
+    return $config['trunks']?$config:[];
 }
 
 function l3vpnCustomerNodes(PDO $pdo,int $userId,array $config): array
@@ -84,16 +96,17 @@ function l3vpnRequireAudit(callable $request,string $base): void
 function l3vpnInventory(callable $request,array $interfaces,string $base,string $trunk): array
 {
     $parent=$interfaces[$trunk]??[];
-    if (!in_array($parent['type']??null,['eth','bond'],true) || empty($parent['active'])) {
-        throw new DomainException('Выделенный транк ноды не подтверждён');
+    if (!in_array($parent['type']??null,['eth','bond','bridge'],true) || empty($parent['active'])) {
+        throw new DomainException('Внешний мост или транк ноды не подтверждён');
     }
-    foreach (['address','address6','cidr','cidr6','gateway','gateway6','vrf'] as $field) {
+    if(($parent['type']??'')==='bridge' && (!preg_match('/^vmbr[0-9]+$/D',$trunk)||str_starts_with(trim((string)($parent['comments']??'')),'HomeVlad private')))throw new DomainException('Выберите внешний мост, а не клиентскую сеть');
+    foreach (($parent['type']==='bridge'?['vrf']:['address','address6','cidr','cidr6','gateway','gateway6','vrf']) as $field) {
         if (!empty($parent[$field])) throw new DomainException('Транк должен быть отдельным интерфейсом без IP и VRF');
     }
     l3vpnRequireAudit($request,$base);
     $sdn=$request('GET','/access/permissions',['path'=>'/sdn/zones']);
     if (!isset($sdn['/sdn/zones']['SDN.Audit'])) throw new DomainException('Токену нужно право проверки всех зон SDN');
-    $used=[];
+    $used=[1=>true];
     foreach ($interfaces as $row) {
         foreach (['bridge_ports','ovs_ports','slaves','ovs_bonds'] as $key) {
             if (in_array($trunk,preg_split('/[\s,]+/',trim((string)($row[$key]??''))),true)) {
@@ -136,7 +149,7 @@ function l3vpnInventory(callable $request,array $interfaces,string $base,string 
 
 function l3vpnPickVlan(array $used,int $first,int $last): int
 {
-    for ($vlan=$first;$vlan<=$last;$vlan++) if (!isset($used[$vlan])) return $vlan;
+    for ($vlan=max(2,$first);$vlan<=$last;$vlan++) if (!isset($used[$vlan])) return $vlan;
     throw new DomainException('На выбранных нодах нет общего свободного VLAN');
 }
 
@@ -164,11 +177,12 @@ function l3vpnAudit(PDO $pdo,array $vpn,int $actor,string $event,array $detail):
 
 function l3vpnTicket(PDO $pdo,array $vpn,string $action,array $endpoints): int
 {
-    $labels=array_map(static fn(array $node): string => sprintf('%s · %s (нода #%d, транк %s)',
-        $node['zone_name'],$node['node_name'],$node['node_id'],$node['trunk']),$endpoints);
+    $labels=array_map(static fn(array $node): string => sprintf('%s · %s (нода #%d, внешний мост/транк %s%s)',
+        $node['zone_name'],$node['node_name'],$node['node_id'],$node['trunk'],isset($node['bridge'])?', гостевой мост '.$node['bridge']:''),$endpoints);
     $text=$action.' для межзонной сети #'.$vpn['id'].' «'.$vpn['name'].'», VLAN '.$vpn['vlan'].
         ', подсеть '.$vpn['subnet'].".\n\n".implode("\n",$labels).
-        "\n\nПроверьте изоляцию VLAN в сетевом оборудовании. После настройки подтвердите действие в разделе «Межзонные VLAN».";
+        "\n\nСоедините перечисленные ноды общим VLAN ".$vpn['vlan']." на коммутаторах/маршрутизаторах. VLAN-интерфейсы и гостевые мосты на Proxmox создаёт панель; ниже указано состояние каждой ноды. Проверьте изоляцию и связность после настройки внешнего оборудования.";
+    foreach($endpoints as$endpoint)$text.="\n".$endpoint['node_name'].': '.($endpoint['state']??'pending').(!empty($endpoint['error'])?' — '.$endpoint['error']:'');
     // Some installations still store ticket text in utf8mb3.
     $text=preg_replace('/[\x{10000}-\x{10FFFF}]/u','�',$text);
     $pdo->prepare("INSERT INTO tickets (user_id,subject,message,department,priority,status) VALUES (?,?,?,'technical','medium','open')")
@@ -179,7 +193,7 @@ function l3vpnTicket(PDO $pdo,array $vpn,string $action,array $endpoints): int
 function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $name='',string $subnet=''): int
 {
     $ids=l3vpnNodeIds($rawNodes);
-    $config=l3vpnConfig();
+    $config=l3vpnConfig($pdo);
     if (!$config) throw new DomainException('Межзонные сети пока не настроены');
     return withGuestOperationLocks(array_merge(['l3vpn-registry','user:'.$userId],array_map(static fn(int $id): string=>'private-network-node:'.$id,$ids)),
         function()use($pdo,$userId,$vpnId,$name,$subnet,$ids,$config): int {
@@ -198,7 +212,7 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
                 $new[]=['node_id'=>$id,'zone_id'=>$node['cluster_id'],'zone_name'=>$node['zone'],'node_name'=>$node['node_name'],
                     'trunk'=>$config['trunks'][$id],'bridge'=>'vmbr'.random_int(100000000,999999999),'marker'=>bin2hex(random_bytes(16))];
             }
-            if (count(array_unique($zones))<2) throw new DomainException('Выберите ноды минимум из двух зон');
+            if (count($old)+count($new)<2) throw new DomainException('Выберите минимум две ноды одной или разных зон');
             if (!$vpn) {
                 $name=trim($name);
                 $subnet=privateNetworkSubnet(trim($subnet));
@@ -214,6 +228,7 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
                 if (isset($interfaces[$node['bridge']])) throw new RuntimeException('Имя моста уже занято. Повторите запрос');
                 $used+=l3vpnInventory([$api,'request'],$interfaces,$base,$node['trunk']);
             }
+            $pdo=l3vpnFreshConnection($pdo);
             if ($vpn) {
                 $vlan=(int)$vpn['vlan'];
                 if (isset($used[$vlan])) throw new DomainException('VLAN этой сети уже занят на одной из новых нод');
@@ -221,6 +236,8 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
                 foreach ($pdo->query('SELECT reserved_vlan FROM l3vpn_networks WHERE reserved_vlan IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN) as $reserved) $used[(int)$reserved]=true;
                 $vlan=l3vpnPickVlan($used,$config['first_vlan'],$config['last_vlan']);
             }
+            foreach($new as$endpoint)if(strlen($endpoint['trunk'].'.'.$vlan)>15)throw new DomainException('Имя VLAN-интерфейса слишком длинное. Выберите более короткий внешний мост');
+            $pdo=l3vpnFreshConnection($pdo);
             $pdo->beginTransaction();
             try {
                 if (!$vpn) {
@@ -230,16 +247,14 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
                 }
                 $insert=$pdo->prepare('INSERT INTO l3vpn_nodes (vpn_id,node_id,zone_id,zone_name,node_name,trunk,bridge,marker) VALUES (?,?,?,?,?,?,?,?)');
                 foreach ($new as $node) $insert->execute([$vpn['id'],$node['node_id'],$node['zone_id'],$node['zone_name'],$node['node_name'],$node['trunk'],$node['bridge'],$node['marker']]);
-                $ticket=l3vpnTicket($pdo,$vpn,$vpnId?'Расширение сети':'Настройка сети',array_merge($old,$new));
-                $pdo->prepare('UPDATE l3vpn_networks SET ticket_id=? WHERE id=?')->execute([$ticket,$vpn['id']]);
-                l3vpnAudit($pdo,$vpn,$userId,$vpnId?'expanded':'requested',['ticket'=>$ticket,'nodes'=>array_map(static fn(array $node): array =>
+                l3vpnAudit($pdo,$vpn,$userId,$vpnId?'expanded':'requested',['nodes'=>array_map(static fn(array $node): array =>
                     array_intersect_key($node,array_flip(['node_id','node_name','zone_id','zone_name','trunk'])),$new)]);
                 $pdo->commit();
-                return $ticket;
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 throw $e;
             }
+            return l3vpnProvisionRequest($pdo,$vpn,$userId,$new,$vpnId?'Расширение сети':'Настройка сети',static function(PDO $db,int $id,int $nodeId)use($userId):void{l3vpnApplyEndpoint($db,$userId,$id,$nodeId,'activate');});
         });
 }
 
@@ -288,7 +303,11 @@ function l3vpnAdminNode(PDO $pdo,int $id): array
 
 function l3vpnAdminApply(PDO $pdo,int $actor,int $id,int $nodeId,string $action): void
 {
-    withGuestOperationLocks(['l3vpn-registry','private-network-node:'.$nodeId],function()use($pdo,$actor,$id,$nodeId,$action): void {
+    withGuestOperationLocks(['l3vpn-registry','private-network-node:'.$nodeId],fn()=>l3vpnApplyEndpoint($pdo,$actor,$id,$nodeId,$action));
+}
+
+function l3vpnApplyEndpoint(PDO $pdo,int $actor,int $id,int $nodeId,string $action): void
+{
         $query=$pdo->prepare('SELECT * FROM l3vpn_networks WHERE id=? AND reserved_vlan IS NOT NULL');
         $query->execute([$id]);
         $vpn=$query->fetch(PDO::FETCH_ASSOC);
@@ -304,7 +323,7 @@ function l3vpnAdminApply(PDO $pdo,int $actor,int $id,int $nodeId,string $action)
         if ($node['node_name']!==$endpoint['node_name'] || (int)$node['cluster_id']!==(int)$endpoint['zone_id']) {
             throw new DomainException('Имя ноды или зона изменились. Проверьте привязку вручную');
         }
-        if (!$delete && !isset(l3vpnCustomerNodes($pdo,(int)$vpn['user_id'],l3vpnConfig())[$nodeId])) {
+        if (!$delete && !isset(l3vpnCustomerNodes($pdo,(int)$vpn['user_id'],l3vpnConfig($pdo))[$nodeId])) {
             throw new DomainException('У владельца больше нет ресурсов на настроенной ноде');
         }
         $vlan=(int)$vpn['vlan'];
@@ -330,6 +349,7 @@ function l3vpnAdminApply(PDO $pdo,int $actor,int $id,int $nodeId,string $action)
             }
         }
 
+        $pdo=l3vpnFreshConnection($pdo);
         $networkId=(int)$endpoint['network_id'];
         if ($delete) {
             l3vpnRequireAudit([$api,'request'],$base);
@@ -355,16 +375,17 @@ function l3vpnAdminApply(PDO $pdo,int $actor,int $id,int $nodeId,string $action)
             $api->request('DELETE',$base.'/network/'.$port);
             privateNetworkApply($api,$base,$network,true);
         } elseif (!$delete && !$bridgeExists) {
-            $config=l3vpnConfig();
+            $config=l3vpnConfig($pdo);
             if (($config['trunks'][$nodeId]??null)!==$endpoint['trunk']) throw new DomainException('Конфигурация транка изменилась');
             if (isset(l3vpnInventory([$api,'request'],$interfaces,$base,$endpoint['trunk'])[$vlan])) {
                 throw new DomainException('VLAN уже занят на ноде. Настройка остановлена');
             }
-            $api->request('POST',$base.'/network',['iface'=>$port,'type'=>'vlan','autostart'=>1,'comments'=>'HomeVlad private '.$endpoint['marker'].' VLAN']);
+            $api->request('POST',$base.'/network',['iface'=>$port,'type'=>'vlan','vlan-raw-device'=>$endpoint['trunk'],'vlan-id'=>$vlan,'autostart'=>1,'comments'=>'HomeVlad private '.$endpoint['marker'].' VLAN']);
             $api->request('POST',$base.'/network',privateNetworkBridgeParameters($network)+['bridge_ports'=>$port]);
             privateNetworkApply($api,$base,$network,false);
             l3vpnVlanSafe(privateNetworkInterfaces($api,$base)[$port]??[],$network,$vlan);
         }
+        $pdo=l3vpnFreshConnection($pdo);
         $pdo->beginTransaction();
         try {
             if ($delete) {
@@ -385,7 +406,24 @@ function l3vpnAdminApply(PDO $pdo,int $actor,int $id,int $nodeId,string $action)
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
-    });
+}
+
+function l3vpnProvisionRequest(PDO $pdo,array $vpn,int $actor,array $nodes,string $action,callable $apply): int
+{
+    $errors=[];
+    foreach($nodes as$endpoint){
+        try{$pdo=l3vpnFreshConnection($pdo);$apply($pdo,(int)$vpn['id'],(int)$endpoint['node_id']);}
+        catch(Throwable $error){$errors[(int)$endpoint['node_id']]='Настройка не подтверждена; требуется проверка администратора';error_log('L3VPN automatic provisioning failed vpn='.$vpn['id'].' node='.$endpoint['node_id'].' class='.get_class($error));}
+    }
+    $pdo=l3vpnFreshConnection($pdo);$endpoints=l3vpnEndpoints($pdo,(int)$vpn['id']);
+    foreach($endpoints as&$endpoint)if(isset($errors[(int)$endpoint['node_id']]))$endpoint['error']=$errors[(int)$endpoint['node_id']];unset($endpoint);
+    $pdo->beginTransaction();
+    try{
+        $ticket=l3vpnTicket($pdo,$vpn,$action,$endpoints);
+        $pdo->prepare('UPDATE l3vpn_networks SET ticket_id=? WHERE id=?')->execute([$ticket,$vpn['id']]);
+        l3vpnAudit($pdo,$vpn,$actor,'provisioned_request',['ticket'=>$ticket,'failed_nodes'=>array_keys($errors)]);
+        $pdo->commit();return $ticket;
+    }catch(Throwable $error){if($pdo->inTransaction())$pdo->rollBack();throw $error;}
 }
 
 function l3vpnAdminRelease(PDO $pdo,int $actor,int $id): void

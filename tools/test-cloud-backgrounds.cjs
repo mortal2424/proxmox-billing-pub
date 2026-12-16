@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const code=fs.readFileSync(require('node:path').join(__dirname,'../js/cloud-backgrounds.js'),'utf8');
+let now=11*3600000+3599000,timer,images=[],css='',events={};
+const root={dataset:{},style:{setProperty:(key,value)=>{css=value;}}};
+const document={documentElement:root,hidden:false,addEventListener:(key,fn)=>events[key]=fn};
+const context={document,window:{addEventListener:(key,fn)=>events[key]=fn},Date:{now:()=>now},Image:class{constructor(){images.push(this);}},setTimeout:(fn,delay)=>{timer={fn,delay};return 1;},clearTimeout:()=>{}};
+vm.runInNewContext(code,context);assert.equal(images.length,1);assert.match(images[0].src,/cloud-12.webp$/);images[0].onload();assert.equal(root.dataset.cloudBackground,'12');assert.equal(timer.delay,1100);
+now=12*3600000+100;timer.fn();assert.match(images[1].src,/cloud-01.webp$/);images[1].onload();assert.equal(root.dataset.cloudBackground,'1');
+now=16*3600000;events.visibilitychange();assert.match(images[2].src,/cloud-05.webp$/);images[2].onerror();assert.match(css,/cloud-01.webp/);assert.equal(timer.delay,60000);timer.fn();images[3].onload();assert.equal(root.dataset.cloudBackground,'5');
+const count=images.length;events.pageshow();assert.equal(images.length,count);vm.runInNewContext(code,context);assert.equal(images.length,count);
+console.log('PASS hourly boundary, twelve-image wrap, sleeping tab, load failure retry and duplicate initialization');

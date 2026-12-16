@@ -1,6 +1,6 @@
 <?php
 if (!isset($vpnReady,$vpns,$vpnChoices)) { http_response_code(404); return; }
-$vpnLabels=['pending'=>'Ожидает настройки', 'active'=>'Настроена', 'deleting'=>'Ожидает очистки'];
+$vpnLabels=['pending'=>'Требуется настройка нод', 'active'=>'VLAN созданы', 'deleting'=>'Ожидает очистки'];
 $renderVpnChoices=static function(array $choices,array $endpoints=[]): void {
     $known=array_map('intval',array_column($endpoints,'node_id'));
     foreach ($choices as $node) {
@@ -12,33 +12,33 @@ $renderVpnChoices=static function(array $choices,array $endpoints=[]): void {
 ?>
 <section class="pn-card" aria-labelledby="pn-vpn-heading">
     <h2 id="pn-vpn-heading">Межзонные сети L3VPN</h2>
-    <?php $canRequestVpn=$vpnReady && count(array_unique(array_column($vpnChoices,'cluster_id')))>=2; ?>
+    <?php $canRequestVpn=$vpnReady && count($vpnChoices)>=2; ?>
     <details class="pn-service-disclosure pn-vpn-create">
-        <summary><i class="fas fa-plus" aria-hidden="true"></i><span>Создать L3VPN между зонами</span></summary>
+        <summary><i class="fas fa-plus" aria-hidden="true"></i><span>Создать VLAN-сеть между нодами</span></summary>
         <form method="post" class="pn-service-settings" data-vpn-create>
             <?php pnFields('vpn_create'); ?>
             <label for="vpn-name">Название</label><input id="vpn-name" name="name" maxlength="60" required>
             <label for="vpn-subnet">Подсеть /24</label><input id="vpn-subnet" name="subnet" placeholder="10.42.0.0/24" required>
             <fieldset>
-                <legend>Ноды минимум из двух зон</legend>
+                <legend>Минимум две ноды одной или разных зон</legend>
                 <?php if (!$nodes): ?><p class="pn-muted">На доступных нодах пока нет ваших ресурсов.</p><?php endif; ?>
                 <?php foreach ($nodes as $node): $eligible=isset($vpnChoices[$node['id']]); ?>
                     <label class="pn-vpn-node">
                         <input type="checkbox" name="vpn_nodes[]" value="<?= (int)$node['id'] ?>"
                                data-zone="<?= (int)$node['cluster_id'] ?>"<?= $eligible?'':' disabled' ?>>
                         <span><?= pnEscape($node['zone'].' · '.$node['node_name']) ?>
-                            <?php if (!$eligible): ?><small>Транк не настроен или нода не подготовлена</small><?php endif; ?></span>
+                            <?php if (!$eligible): ?><small>Администратор не выбрал внешний мост или нода не подготовлена</small><?php endif; ?></span>
                     </label>
                 <?php endforeach; ?>
             </fieldset>
             <?php if (!$vpnReady || !$vpnConfig): ?>
-                <p class="pn-muted" id="vpn-request-help">Администратор ещё не настроил диапазон VLAN и выделенные транки. После настройки здесь можно отправить запрос.</p>
+                <p class="pn-muted" id="vpn-request-help">Администратору нужно выбрать внешний vmbr-мост в настройках нод. После настройки здесь можно создать сеть.</p>
             <?php elseif (!$canRequestVpn): ?>
-                <p class="pn-muted" id="vpn-request-help">Нужны свои ресурсы на подготовленных нодах минимум в двух зонах.</p>
+                <p class="pn-muted" id="vpn-request-help">Нужны свои ресурсы минимум на двух подготовленных нодах одной или разных зон.</p>
             <?php else: ?>
-                <p class="pn-muted" id="vpn-request-help">Панель проверит общий VLAN и автоматически откроет технический тикет с выбранными зонами и нодами.</p>
+                <p class="pn-muted" id="vpn-request-help">Панель выберет первый общий свободный VLAN (кроме VLAN 1), создаст его на выбранных нодах и откроет тикет для соединения на внешнем оборудовании.</p>
             <?php endif; ?>
-            <button class="pn-button" aria-describedby="vpn-request-help"<?= $canRequestVpn?'':' disabled' ?>>Запросить настройку</button>
+            <button class="pn-button" aria-describedby="vpn-request-help"<?= $canRequestVpn?'':' disabled' ?>>Создать VLAN и открыть тикет</button>
         </form>
     </details>
     <?php foreach ($vpns as $vpn): $endpoints=$vpnEndpoints[$vpn['id']]; ?>

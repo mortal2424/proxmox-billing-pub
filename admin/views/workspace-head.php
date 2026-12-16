@@ -18,6 +18,7 @@ $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
     <script src="/admin/js/admin-navigation.js?v=1" defer></script>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=4" defer></script>
+    <?php require_once __DIR__.'/../../includes/cloud_background_head.php'; ?>
 </head>
 <body class="admin-cloud-background guest-layout<?= $operations ? ' dashboard-workspace' : '' ?>">
 <?php require __DIR__ . '/workspace-top.php'; ?>

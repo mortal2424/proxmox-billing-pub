@@ -29,14 +29,19 @@ CREATE TABLE l3vpn_networks(id INTEGER PRIMARY KEY,user_id INT,vlan INT,reserved
 CREATE TABLE l3vpn_nodes(vpn_id INT,node_id INT,zone_id INT,zone_name TEXT,node_name TEXT,trunk TEXT,network_id INT,state TEXT);
 CREATE TABLE l3vpn_history(vpn_id INT,user_id INT,actor_id INT,event TEXT,detail TEXT);
 CREATE TABLE tickets(id INTEGER PRIMARY KEY,user_id INT,subject TEXT,message TEXT,department TEXT,priority TEXT,status TEXT);');
+$pdo->exec('ALTER TABLE proxmox_nodes ADD COLUMN l3vpn_bridge TEXT');
 $pdo->exec("INSERT INTO proxmox_clusters VALUES (1,'Зона 1',1,0,NULL),(2,'Зона 2',1,0,'10'),(3,'Тест',1,0,'20');
-INSERT INTO proxmox_nodes VALUES (1,1,'one',1,1,'ready'),(2,2,'two',1,1,'ready'),(3,1,'foreign',1,1,'ready'),
+INSERT INTO proxmox_nodes(id,cluster_id,node_name,is_active,available_for_users,setup_state) VALUES (1,1,'one',1,1,'ready'),(2,2,'two',1,1,'ready'),(3,1,'foreign',1,1,'ready'),
 (4,3,'hidden',1,1,'ready'),(5,1,'removed',1,1,'ready'),(6,1,'disabled',1,0,'ready');
 INSERT INTO vms VALUES (1,10,'qemu','running'),(2,10,'lxc','suspended'),(3,20,'lxc','running'),
 (4,10,'qemu','running'),(5,10,'qemu','deleted'),(6,10,'lxc','running');");
 verify(array_keys(customerNetworkNodes($pdo,10))===[1,2],'The picker leaked unavailable or unowned nodes');
 verify(array_keys(l3vpnCustomerNodes($pdo,10,['trunks'=>[2=>'bond1',3=>'bond1']]))===[2],'The picker accepted a node without a trunk');
 verify(l3vpnNodeIds(['2','1','2'])===[1,2],'Node selection was not canonical');
+verify(l3vpnPickVlan([],1,4094)===2,'VLAN 1 was allocated');
+$pdo->exec("UPDATE proxmox_nodes SET l3vpn_bridge='vmbr0' WHERE id IN (1,2)");
+$bridgeConfig=l3vpnConfig($pdo);
+verify($bridgeConfig['first_vlan']===2&&$bridgeConfig['last_vlan']===4094&&$bridgeConfig['trunks'][1]==='vmbr0','Configured external bridges were ignored');
 rejects(static fn()=>l3vpnNodeIds(['1','bad']));
 
 $interfaces=['bond1'=>['iface'=>'bond1','type'=>'bond','active'=>1],
@@ -59,6 +64,9 @@ verify(l3vpnPickVlan($used,100,110)===107,'A host, SDN, guest or reserved VLAN w
 rejects(static fn()=>l3vpnPickVlan($used,100,106));
 rejects(static fn()=>l3vpnInventory($request,array_replace_recursive($interfaces,[
     'vmbr9'=>['bridge_ports'=>'bond1']]),'/nodes/beta','bond1'));
+$bridged=$interfaces+['vmbr0'=>['iface'=>'vmbr0','type'=>'bridge','active'=>1,'address'=>'192.0.2.1','bridge_ports'=>'eno1']];
+verify(isset(l3vpnInventory($request,$bridged,'/nodes/beta','vmbr0')[103]),'External bridge with management IP was rejected or guest VLAN was ignored');
+rejects(static fn()=>l3vpnInventory($request,array_replace_recursive($bridged,['vmbr0'=>['comments'=>'HomeVlad private '.str_repeat('a',32)]]),'/nodes/beta','vmbr0'));
 
 $vpn=['id'=>7,'user_id'=>10,'vlan'=>107,'subnet'=>'10.42.0.0/24','name'=>'Зоны'];
 $pdo->exec("INSERT INTO l3vpn_networks VALUES (7,10,107,107,'Зоны','10.42.0.0/24','pending',NULL)");
@@ -70,6 +78,16 @@ $ticket=l3vpnTicket($pdo,$vpn,'Настройка сети',[
 l3vpnAudit($pdo,$vpn,10,'requested',['ticket'=>$ticket]);
 $body=$pdo->query('SELECT message FROM tickets')->fetchColumn();
 verify(str_contains($body,'VLAN 107')&&str_contains($body,'Зона 2 · two'),'Ticket misses topology or VLAN number');
+$pdo->exec("INSERT INTO l3vpn_nodes VALUES (7,2,1,'Зона 1','two','vmbr0',NULL,'pending')");
+$ticket=l3vpnProvisionRequest($pdo,$vpn,10,[['node_id'=>2]],'Автонастройка',static function(PDO $db,int $vpnId,int $nodeId):void{
+    $db->prepare("UPDATE l3vpn_nodes SET state='ready' WHERE vpn_id=? AND node_id=?")->execute([$vpnId,$nodeId]);
+});
+verify((int)$pdo->query('SELECT ticket_id FROM l3vpn_networks WHERE id=7')->fetchColumn()===$ticket,'Provisioning did not attach ticket');
+$text=$pdo->query('SELECT message FROM tickets ORDER BY id DESC LIMIT 1')->fetchColumn();
+verify(str_contains($text,'VLAN 107')&&str_contains($text,'vmbr0')&&str_contains($text,'ready'),'Ticket was created before confirmed provisioning');
+l3vpnProvisionRequest($pdo,$vpn,10,[['node_id'=>2]],'Сбой',static function(){throw new RuntimeException('simulated API failure');});
+verify(str_contains($pdo->query('SELECT message FROM tickets ORDER BY id DESC LIMIT 1')->fetchColumn(),'требуется проверка администратора'),'Partial failure did not produce support context');
+$pdo->exec('DELETE FROM l3vpn_nodes WHERE vpn_id=7');
 $pdo->exec("UPDATE l3vpn_networks SET state='deleting' WHERE id=7;
 INSERT INTO l3vpn_nodes VALUES (7,1,1,'Зона 1','one','bond1',5,'attention')");
 $locks=sys_get_temp_dir().'/homevlad-l3vpn-test-'.bin2hex(random_bytes(8));
