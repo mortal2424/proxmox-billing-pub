@@ -24,6 +24,13 @@ try {
     if (l3vpnReady($p)) throw new RuntimeException('Legacy schema reported ready');
     l3vpnMigrate($p);
     l3vpnMigrate($p);
+    $p->exec('CREATE TABLE users(id INT PRIMARY KEY) ENGINE=InnoDB');
+    $p->exec('CREATE TABLE vms(id INT PRIMARY KEY,user_id INT NOT NULL)');
+    foreach (['20261216_projects','20261216_rename_projects'] as $migration) {
+        $sql=file_get_contents(__DIR__.'/../migrations/'.$migration.'.sql');
+        $p->exec($sql);
+        $p->exec($sql);
+    }
     require_once __DIR__.'/../includes/l3vpn_jobs.php';
     $p->exec("INSERT INTO l3vpn_jobs(user_id,payload,active_key) VALUES(1,'[0,[1,2],\"Example\",\"10.0.0.0/24\"]','same')");
     $job=$p->lastInsertId();
