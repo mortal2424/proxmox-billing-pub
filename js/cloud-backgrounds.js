@@ -12,7 +12,7 @@
         if(hour===loadedHour||hour===pendingHour)return;
         pendingHour=hour;
         const index=hour%12+1;
-        const url='/img/cloud-backgrounds/cloud-'+String(index).padStart(2,'0')+'.webp';
+        const url='/img/server-art/cloud-'+String(index).padStart(2,'0')+'.webp';
         const picture=new Image();
         picture.onload=()=>{
             if(pendingHour!==hour)return;
