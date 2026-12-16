@@ -5,7 +5,7 @@ $projectDb=($pdo??null) instanceof PDO?$pdo:(new Database())->getConnection();
 $projectOptions=projectList($projectDb,(int)$_SESSION['user']['id']);
 $activeProject=(int)($_SESSION['active_project']??0);
 ?>
-<link rel="stylesheet" href="/css/projects.css?v=1">
+<link rel="stylesheet" href="/css/projects.css?v=2">
 <?php if (isset($projectOptions[$activeProject]) && $projectOptions[$activeProject]['role']==='reader'): ?>
 <style>
 body.workspace :is(.vm-console,.container-console,.vm-start,.vm-stop,.vm-reboot,.container-start,.container-stop,.container-reboot,.guest-power-switch,.portal-create-resource,.btn-order,.net-new,.net-fast,.vpn-edit,.vpn-attach,.vpn-create,.pn-attach,.pn-vpn-actions form,.volume-actions,.pn-service-settings button,.settings-card button[type=submit],.settings-card form button,.cloud-main a[href*="order_vm.php"],a[href*="#guest-password"],.pn-member-actions button,.pn-actions form,.pn-actions a[href*="order_vm.php"]){display:none!important}

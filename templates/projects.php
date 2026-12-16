@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $id=withGuestOperationLocks(['user:'.$actor,'l3vpn-registry'],fn()=>projectManage($pdo,$actor,$id,$_POST));
         } else $id=projectManage($pdo,$actor,$id,$_POST);
         projectSwitch($id);
-        if ($action==='switch') {header('Location: /templates/dashboard.php',true,303);exit;}
+        if ($action==='switch' && !isset($_POST['manage'])) {header('Location: /templates/dashboard.php',true,303);exit;}
         $_SESSION['project_flash']=match($action){
             'rename'=>'Название проекта изменено.',
             'invite'=>'Приглашение создано. Участник увидит его в разделе «Проекты» после подтверждения почты.',
@@ -61,9 +61,9 @@ $q->execute([$actor]);$incoming=$q->fetchAll(PDO::FETCH_ASSOC);
 <?php require __DIR__.'/headers/workspace_nav.php'; ?>
 <div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; ?>
 <main class="private-networks project-page">
-<header class="pn-heading"><div><h1>Проекты</h1><p>Управляйте доступом к ВМ, контейнерам и сетям.</p></div><a class="pn-button" href="/templates/my_vms.php">Мои ресурсы</a></header>
+<header class="pn-heading"><div><h1>Проекты</h1><p>Ресурсы, участники и права доступа</p></div><a class="pn-button" href="/templates/my_vms.php">Мои ресурсы</a></header>
 <?php foreach(['project_flash','project_error'] as $flash) if (isset($_SESSION[$flash])): ?>
-<p class="pn-alert <?= $flash==='project_error'?'pn-error':'' ?>" role="status"><?= projEsc($_SESSION[$flash]) ?></p><?php unset($_SESSION[$flash]);endif ?>
+<p class="pn-alert <?= $flash==='project_error'?'pn-error':'' ?>" role="status"><?= projEsc($_SESSION[$flash]) ?><button type="button" aria-label="Закрыть" onclick="this.parentElement.remove()">×</button></p><?php unset($_SESSION[$flash]);endif ?>
 <?php if (isset($_SESSION['invite_code'])): ?>
 <section class="pn-card"><h2>Код приглашения</h2><p>Передайте пользователю этот одноразовый код. Он виден только сейчас. Для замены повторите приглашение.</p>
 <input type="text" readonly onclick="this.select()" aria-label="Одноразовый код приглашения" value="<?= projEsc($_SESSION['invite_code']) ?>"></section>
@@ -71,22 +71,60 @@ $q->execute([$actor]);$incoming=$q->fetchAll(PDO::FETCH_ASSOC);
 <?php foreach($incoming as $invite): ?>
 <form method="post" class="pn-alert project-line"><?php projectFields('accept',0,$invite['id']) ?><strong>Приглашение · <?= projEsc($invite['name']) ?> · <?= PROJECT_ROLES[$invite['role']] ?></strong><input type="text" name="code" required autocomplete="off" maxlength="32" placeholder="Код приглашения" aria-label="Код приглашения"><button class="pn-button">Принять</button></form>
 <?php endforeach ?>
-<div class="project-grid"><div>
-<section class="pn-card"><header class="pn-heading"><h2><i class="fas fa-layer-group"></i> <?= projEsc($current['name']) ?></h2><span class="pn-badge"><?= $owner===$actor?'Владелец':PROJECT_ROLES[$current['role']] ?></span></header>
+<section class="pn-card project-hub">
+<nav aria-label="Доступные проекты" class="hub-list">
+<h2>Мои проекты <small><?= count($items) ?></small></h2>
+<form method="post" class="hub-create"><?php projectFields('create',0) ?>
+<input name="name" required maxlength="80" aria-label="Название нового проекта" placeholder="Новый проект">
+<button class="pn-button" title="Создать проект" aria-label="Создать проект"><i class="fas fa-plus"></i> Создать</button></form>
+<?php if(count($items)>1): ?><input type="search" id="hub-search" placeholder="Поиск по проектам" aria-label="Поиск по проектам"><?php endif ?>
+<form method="post" id="hub-options">
+<input type="hidden" name="form_csrf" value="<?= projEsc(formCsrfToken()) ?>">
+<input type="hidden" name="action" value="switch"><input type="hidden" name="manage" value="1">
+<?php foreach($items as $p): ?>
+<button name="project" value="<?= (int)$p['id'] ?>" <?= $id==$p['id']?'aria-current="true" disabled':'' ?>>
+<i class="fas <?= $p['id']?'fa-layer-group':'fa-user' ?>"></i>
+<span><?= projEsc($p['name']) ?><small><?= $p['id']?'№'.(int)$p['id']:'Личный' ?> · <?= $actor==$p['owner_id']?'Владелец':PROJECT_ROLES[$p['role']] ?></small></span>
+<i class="fas <?= $id==$p['id']?'fa-check':'fa-chevron-right' ?>"></i></button>
+<?php endforeach ?>
+<p hidden>Проекты не найдены</p></form>
+<details class="hub-help"><summary>Права участников</summary>
+<p><b>Администратор</b> управляет ресурсами, названием проекта, участниками и ролями.</p>
+<p><b>Редактор</b> управляет ресурсами, включая удаление, и работает с консолью.</p>
+<p><b>Только просмотр</b> открывает конфигурацию и мониторинг без доступа к консоли и паролям.</p></details>
+</nav>
+<div class="hub-content">
+<header><h2><?= projEsc($current['name']) ?></h2><span class="pn-badge"><?= !$id?'Личный проект':($owner===$actor?'Владелец':PROJECT_ROLES[$current['role']]) ?></span>
+<?php if (!$id || $canManage): ?><button class="pn-button pn-secondary" id="hub-edit" type="button" aria-expanded="false" aria-controls="hub-rename"><i class="fas fa-pen"></i> Переименовать</button><?php endif ?></header>
 <?php if (!$id || $canManage): ?>
-<details class="pn-service-disclosure">
-<summary><i class="fas fa-pen" aria-hidden="true"></i> Переименовать проект</summary>
-<form class="project-line" method="post">
-<?php projectFields('rename',$id) ?>
-<label for="project-name">Название</label>
-<input id="project-name" name="name" value="<?= projEsc($current['name']) ?>" required maxlength="80">
-<button class="pn-button">Сохранить</button>
-</form>
-</details>
+<form class="project-line" id="hub-rename" method="post" hidden>
+<?php projectFields('rename',$id) ?><input aria-label="Новое название проекта" name="name" value="<?= projEsc($current['name']) ?>" required maxlength="80">
+<button class="pn-button">Сохранить</button><button class="pn-button pn-secondary" type="button" onclick="document.getElementById('hub-edit').click()">Отмена</button></form>
 <?php endif ?>
-<p class="pn-muted">Баланс и квоты общие для всех проектов владельца. Расходы за созданные ресурсы несёт владелец.</p>
-<?php if (!$id): ?><p>Личный проект доступен только вам. Для совместной работы создайте проект и перенесите в него нужные ресурсы.</p>
-<?php elseif ($canManage): ?>
+<p class="pn-muted"><?= !$id?'Доступ есть только у вас. Для совместной работы создайте отдельный проект.':'Баланс и квоты общие для всех проектов владельца.' ?></p>
+<?php
+$canTransfer=$owner===$actor && $targets && $inventory;
+$groups=['vm'=>['Серверы','fa-server','my_vms'],'net'=>['Приватные сети','fa-network-wired','my_networks'],'vpn'=>['L3VPN','fa-globe','my_networks']];
+?>
+<div class="hub-stats">
+<?php foreach($groups as $kind=>[$label,$icon,$path]): ?>
+<a href="/templates/<?= $path ?>.php"><i class="fas <?= $icon ?>"></i><span><?= $label ?></span><b><?= count(array_filter(array_keys($inventory),fn($k)=>str_starts_with($k,$kind.':'))) ?></b></a>
+<?php endforeach ?></div>
+<h3>Доступные ресурсы</h3>
+<?php if(!$inventory): ?><p class="pn-muted">Нет доступных ресурсов. Здесь появятся готовые ВМ, контейнеры и сети.</p>
+<?php else: ?>
+<?php if($canTransfer): ?><form method="post" id="hub-transfer" onsubmit="return confirm('Перенести выбранные ресурсы и предоставить участникам проекта назначения доступ к ним?')"><?php projectFields('transfer',$id) ?><?php endif ?>
+<div class="hub-rows">
+<?php foreach($inventory as $key=>$name):
+$kind=explode(':',$key)[0];[$type,$title]=explode(' · ',$name,2); ?>
+<label><?php if($canTransfer): ?><input type="checkbox" name="resources[]" value="<?= projEsc($key) ?>"><?php endif ?>
+<i class="fas <?= $groups[$kind][1] ?>"></i><strong><?= projEsc($title) ?></strong><small><?= projEsc($type) ?></small></label>
+<?php endforeach ?></div>
+<?php if($canTransfer): ?><p class="pn-muted">Для переноса выберите серверы вместе со связанными сетями. Участники проекта назначения получат доступ согласно своей роли.</p>
+<div class="project-line"><select name="target" aria-label="Проект назначения" required><option value="">Выберите проект</option><?php foreach($targets as $p): ?><option value="<?= (int)$p['id'] ?>"><?= projEsc($p['name']) ?></option><?php endforeach ?></select><button class="pn-button" id="hub-move">Перенести</button></div></form>
+
+<?php endif; endif ?>
+<?php if ($canManage): ?>
 <h3>Участники</h3>
 <?php $q=$pdo->prepare('SELECT m.user_id,m.role,u.email FROM project_members m JOIN users u ON u.id=m.user_id WHERE m.project_id=? ORDER BY u.email');$q->execute([$id]); ?>
 <div class="project-line"><strong>Владелец проекта · #<?= $owner ?></strong><span class="pn-badge">Администратор</span></div>
@@ -100,17 +138,33 @@ $q->execute([$actor]);$incoming=$q->fetchAll(PDO::FETCH_ASSOC);
 <form class="project-line" method="post"><?php projectFields('invite',$id) ?><input name="email" type="email" placeholder="name@example.com" aria-label="Почта участника" required><?php projectRoles() ?><button class="pn-button">Создать приглашение</button></form>
 <?php $q=$pdo->prepare('SELECT * FROM project_invites WHERE project_id=? AND expires_at>NOW()');$q->execute([$id]);foreach($q as $i): ?>
 <form class="project-line" method="post"><?php projectFields('cancel',$id,$i['id']) ?><strong><?= projEsc($i['email']) ?></strong><small><?= PROJECT_ROLES[$i['role']] ?> · Ожидает</small><button class="pn-button pn-secondary">Отменить</button></form>
-<?php endforeach; else: ?><p>Состав участников меняет администратор проекта.</p><?php endif ?>
-</section>
-<?php if ($owner===$actor && $targets): ?>
-<section class="pn-card"><h2>Перенос ресурсов</h2><p>Отметьте ВМ и все связанные с ними приватные сети и L3VPN. Проект назначения получит доступ к этим ресурсам, включая консоль. Перенос не меняет размещение на хосте. Административные ВМ и ресурсы с незавершёнными операциями недоступны для переноса.</p>
-<?php if ($inventory): ?><form method="post" onsubmit="return confirm('Перенести выбранные ресурсы и изменить доступ к ним?')"><?php projectFields('transfer',$id) ?>
-<?php foreach($inventory as $key=>$name): ?><label class="project-check"><input type="checkbox" name="resources[]" value="<?= projEsc($key) ?>"><?= projEsc($name) ?></label><?php endforeach ?>
-<div class="project-line"><select name="target" aria-label="Проект назначения" required><option value="">Выберите проект</option><?php foreach($targets as $p): ?><option value="<?= (int)$p['id'] ?>"><?= projEsc($p['name']) ?></option><?php endforeach ?></select><button class="pn-button">Перенести</button></div></form>
-<?php else: ?><p class="pn-muted">Нет доступных ресурсов. Для переноса откройте исходный проект.</p><?php endif ?></section><?php endif ?>
-</div><aside><section class="pn-card"><h2>Доступные проекты</h2>
-<?php foreach($items as $p): ?><form method="post" class="project-line"><?php projectFields('switch',$p['id']) ?><strong><?= projEsc($p['name']) ?><br><small><?= PROJECT_ROLES[$p['role']] ?><?= $p['id']?' · #'.$p['id']:' · Личный' ?></small></strong>
-<?php if ($id==$p['id']): ?><span class="pn-badge">Открыт</span><?php else: ?><button class="pn-button pn-secondary">Открыть</button><?php endif ?></form><?php endforeach ?>
-<form method="post" class="project-line"><?php projectFields('create',0) ?><input name="name" placeholder="Название проекта" aria-label="Название проекта" required maxlength="80"><button class="pn-button">Создать проект</button></form></section>
-<section class="pn-card"><h2>Роли проекта</h2><p><strong>Администратор</strong> управляет ресурсами, участниками и ролями.</p><p><strong>Редактор</strong> создаёт, изменяет и удаляет ресурсы, работает с консолью.</p><p><strong>Только просмотр</strong> видит конфигурации и мониторинг без консоли и паролей.</p></section>
-</aside></div></main></div></body></html>
+
+<?php endforeach; endif ?>
+</div></section></main></div>
+<script>
+const hubSearch=document.querySelector('#hub-search');
+hubSearch?.addEventListener('input',()=>{
+    const options=document.querySelector('#hub-options');
+    const search=hubSearch.value.trim().toLocaleLowerCase();
+    for(const row of options.querySelectorAll('button')) row.hidden=!row.textContent.toLocaleLowerCase().includes(search);
+    options.querySelector('p').hidden=!!options.querySelector('button:not([hidden])');
+});
+const editProject=document.querySelector('#hub-edit');
+editProject?.addEventListener('click',()=>{
+    const form=document.querySelector('#hub-rename');
+    form.hidden=!form.hidden;
+    editProject.setAttribute('aria-expanded',String(!form.hidden));
+    if(!form.hidden) form.elements.name.select();
+});
+const moveProject=document.querySelector('#hub-transfer');
+if(moveProject){
+    const updateMove=()=>{
+        const count=moveProject.querySelectorAll('input:checked').length;
+        const btn=document.querySelector('#hub-move');
+        btn.disabled=!count;
+        btn.textContent=count?'Перенести ('+count+')':'Перенести';
+    };
+    moveProject.addEventListener('change',updateMove);
+    updateMove();
+}
+</script></body></html>
