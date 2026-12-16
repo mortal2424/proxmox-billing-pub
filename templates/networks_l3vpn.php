@@ -1,6 +1,6 @@
 <?php
 if (!isset($vpnReady,$vpns,$vpnChoices)) { http_response_code(404); return; }
-$vpnLabels=['pending'=>'Требуется настройка нод', 'active'=>'VLAN созданы', 'deleting'=>'Ожидает очистки'];
+$vpnLabels=['pending'=>'Требуется настройка нод', 'provisioned'=>'Ожидает подтверждения связности', 'active'=>'Активна · связность подтверждена', 'deleting'=>'Ожидает очистки'];
 $renderVpnChoices=static function(array $choices,array $endpoints=[]): void {
     $known=array_map('intval',array_column($endpoints,'node_id'));
     foreach ($choices as $node) {
@@ -45,6 +45,7 @@ $renderVpnChoices=static function(array $choices,array $endpoints=[]): void {
         <article class="pn-card">
             <header class="pn-heading"><div><h3><?= pnEscape($vpn['name']) ?></h3><p>VLAN <?= (int)$vpn['vlan'] ?> · <?= pnEscape($vpn['subnet']) ?></p></div>
                 <span class="pn-badge"><?= pnEscape($vpnLabels[$vpn['state']]??$vpn['state']) ?></span></header>
+            <?php if($vpn['state']==='provisioned'): ?><p class="pn-muted">VLAN создан на нодах. Администратор должен соединить внешнюю трассу и подтвердить связность по тикету. После подтверждения станет доступно подключение ВМ.</p><?php endif; ?>
             <ul><?php foreach ($endpoints as $endpoint): ?>
                 <li><?= isset($nodes[$endpoint['node_id']]) ? pnEscape($endpoint['zone_name'].' · '.$endpoint['node_name']) : 'Нода без ваших ресурсов' ?>
                     · <?= $endpoint['state']==='ready'?'готова':($endpoint['state']==='attention'?'требует проверки':($endpoint['state']==='removed'?'очищена':'ожидает настройки')) ?></li>

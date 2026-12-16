@@ -247,6 +247,7 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
                 }
                 $insert=$pdo->prepare('INSERT INTO l3vpn_nodes (vpn_id,node_id,zone_id,zone_name,node_name,trunk,bridge,marker) VALUES (?,?,?,?,?,?,?,?)');
                 foreach ($new as $node) $insert->execute([$vpn['id'],$node['node_id'],$node['zone_id'],$node['zone_name'],$node['node_name'],$node['trunk'],$node['bridge'],$node['marker']]);
+                $pdo->prepare("UPDATE l3vpn_networks SET state='pending' WHERE id=?")->execute([$vpn['id']]);
                 l3vpnAudit($pdo,$vpn,$userId,$vpnId?'expanded':'requested',['nodes'=>array_map(static fn(array $node): array =>
                     array_intersect_key($node,array_flip(['node_id','node_name','zone_id','zone_name','trunk'])),$new)]);
                 $pdo->commit();
@@ -397,7 +398,7 @@ function l3vpnApplyEndpoint(PDO $pdo,int $actor,int $id,int $nodeId,string $acti
             } else {
                 $pdo->prepare("UPDATE private_networks SET state='ready' WHERE id=?")->execute([$networkId]);
                 $pdo->prepare("UPDATE l3vpn_nodes SET state='ready' WHERE vpn_id=? AND node_id=?")->execute([$id,$nodeId]);
-                $pdo->prepare("UPDATE l3vpn_networks SET state='active' WHERE id=? AND NOT EXISTS
+                $pdo->prepare("UPDATE l3vpn_networks SET state='provisioned' WHERE id=? AND NOT EXISTS
                     (SELECT 1 FROM l3vpn_nodes WHERE vpn_id=? AND state<>'ready')")->execute([$id,$id]);
             }
             l3vpnAudit($pdo,$vpn,$actor,$delete?'node_removed':'node_ready',['node_id'=>$nodeId]);
@@ -424,6 +425,36 @@ function l3vpnProvisionRequest(PDO $pdo,array $vpn,int $actor,array $nodes,strin
         l3vpnAudit($pdo,$vpn,$actor,'provisioned_request',['ticket'=>$ticket,'failed_nodes'=>array_keys($errors)]);
         $pdo->commit();return $ticket;
     }catch(Throwable $error){if($pdo->inTransaction())$pdo->rollBack();throw $error;}
+}
+
+function l3vpnAssertConfirmable(array $vpn,array $endpoints): void
+{
+    if(($vpn['state']??'')!=='provisioned'||empty($vpn['reserved_vlan']))throw new DomainException('Сначала завершите создание VLAN на нодах');
+    if(count(array_unique(array_column($endpoints,'node_id')))<2||array_filter($endpoints,fn($e)=>$e['state']!=='ready'||empty($e['network_id'])))throw new DomainException('Все выбранные ноды должны быть настроены');
+}
+
+function l3vpnConfirmConnectivity(PDO $pdo,int $actor,int $id): void
+{
+    $q=$pdo->prepare('SELECT 1 FROM users WHERE id=? AND is_admin=1 AND is_active=1');$q->execute([$actor]);
+    if(!$q->fetchColumn())throw new DomainException('Подтвердить связность может только администратор');
+    $initial=l3vpnEndpoints($pdo,$id);$ids=array_map('intval',array_column($initial,'node_id'));
+    withGuestOperationLocks(array_merge(['l3vpn-registry'],array_map(fn($nodeId)=>'private-network-node:'.$nodeId,$ids)),function()use($pdo,$actor,$id,$ids){
+        $pdo=l3vpnFreshConnection($pdo);$q=$pdo->prepare('SELECT * FROM l3vpn_networks WHERE id=?');$q->execute([$id]);$vpn=$q->fetch(PDO::FETCH_ASSOC);
+        if(!$vpn)throw new DomainException('Сеть не найдена');if($vpn['state']==='active')return;
+        $endpoints=l3vpnEndpoints($pdo,$id);if(array_map('intval',array_column($endpoints,'node_id'))!==$ids)throw new DomainException('Список нод изменился. Обновите страницу');
+        l3vpnAssertConfirmable($vpn,$endpoints);
+        foreach($endpoints as$endpoint){
+            $pdo=l3vpnFreshConnection($pdo);$node=l3vpnAdminNode($pdo,(int)$endpoint['node_id']);
+            if($node['node_name']!==$endpoint['node_name']||(int)$node['cluster_id']!==(int)$endpoint['zone_id'])throw new DomainException('Нода или зона изменились');
+            $api=new ProxmoxApiClient($node);$interfaces=privateNetworkInterfaces($api,'/nodes/'.$node['node_name']);
+            $network=['marker'=>$endpoint['marker'],'bridge'=>$endpoint['bridge'],'transport_port'=>$endpoint['trunk'].'.'.$vpn['vlan']];
+            privateNetworkBridgeSafe($interfaces[$endpoint['bridge']]??[],$network);
+            l3vpnVlanSafe($interfaces[$network['transport_port']]??[],$network,(int)$vpn['vlan']);
+        }
+        $pdo=l3vpnFreshConnection($pdo);$pdo->beginTransaction();
+        try{$pdo->prepare("UPDATE l3vpn_networks SET state='active' WHERE id=? AND state='provisioned'")->execute([$id]);l3vpnAudit($pdo,$vpn,$actor,'connectivity_confirmed',['ticket'=>$vpn['ticket_id'],'external_connectivity_checked'=>true]);$pdo->commit();}
+        catch(Throwable$error){if($pdo->inTransaction())$pdo->rollBack();throw$error;}
+    });
 }
 
 function l3vpnAdminRelease(PDO $pdo,int $actor,int $id): void

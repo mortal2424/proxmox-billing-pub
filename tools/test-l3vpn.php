@@ -39,6 +39,14 @@ verify(array_keys(customerNetworkNodes($pdo,10))===[1,2],'The picker leaked unav
 verify(array_keys(l3vpnCustomerNodes($pdo,10,['trunks'=>[2=>'bond1',3=>'bond1']]))===[2],'The picker accepted a node without a trunk');
 verify(l3vpnNodeIds(['2','1','2'])===[1,2],'Node selection was not canonical');
 verify(l3vpnPickVlan([],1,4094)===2,'VLAN 1 was allocated');
+$confirmation=['state'=>'provisioned','reserved_vlan'=>2];$confirmedNodes=[['node_id'=>1,'state'=>'ready','network_id'=>11],['node_id'=>2,'state'=>'ready','network_id'=>12]];
+l3vpnAssertConfirmable($confirmation,$confirmedNodes);
+rejects(static fn()=>l3vpnAssertConfirmable(['state'=>'pending','reserved_vlan'=>2],$confirmedNodes));
+rejects(static fn()=>l3vpnAssertConfirmable($confirmation,[$confirmedNodes[0]]));
+rejects(static fn()=>l3vpnAssertConfirmable($confirmation,[$confirmedNodes[0],['node_id'=>2,'state'=>'attention','network_id'=>12]]));
+rejects(static fn()=>l3vpnAssertConfirmable($confirmation,[$confirmedNodes[0],['node_id'=>2,'state'=>'ready','network_id'=>null]]));
+$pdo->exec('CREATE TABLE users(id INT,is_admin INT,is_active INT);INSERT INTO users VALUES(10,0,1)');
+rejects(static fn()=>l3vpnConfirmConnectivity($pdo,10,7));
 $pdo->exec("UPDATE proxmox_nodes SET l3vpn_bridge='vmbr0' WHERE id IN (1,2)");
 $bridgeConfig=l3vpnConfig($pdo);
 verify($bridgeConfig['first_vlan']===2&&$bridgeConfig['last_vlan']===4094&&$bridgeConfig['trunks'][1]==='vmbr0','Configured external bridges were ignored');

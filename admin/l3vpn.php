@@ -20,10 +20,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             header('Location: /admin/l3vpn.php',true,303); exit;
         }
         if (!$ready) throw new DomainException('Сначала примените миграцию');
-        if (!in_array($action,['activate','cleanup','release'],true) || ($_POST['confirmed']??'')!=='yes') {
+        if (!in_array($action,['activate','cleanup','release','confirm_connectivity'],true) || ($_POST['confirmed']??'')!=='yes') {
             throw new DomainException('Подтвердите выбранное действие');
         }
-        if ($action==='release') l3vpnAdminRelease($pdo,$actor,$selected);
+        if ($action==='confirm_connectivity') l3vpnConfirmConnectivity($pdo,$actor,$selected);
+        elseif ($action==='release') l3vpnAdminRelease($pdo,$actor,$selected);
         else l3vpnAdminApply($pdo,$actor,$selected,(int)($_POST['node']??0),$action);
         $_SESSION['l3vpn_flash']='Действие подтверждено';
         header('Location: /admin/l3vpn.php?id='.$selected,true,303); exit;
@@ -51,7 +52,7 @@ if ($ready) {
 }
 $more=count($rows)>30;
 if ($more) array_pop($rows);
-$label=['pending'=>'Ожидает настройки','active'=>'Активна','deleting'=>'На удалении','released'=>'Освобождён',
+$label=['pending'=>'Ожидает настройки нод','provisioned'=>'Ожидает подтверждения связности','active'=>'Связность подтверждена','deleting'=>'На удалении','released'=>'Освобождён','connectivity_confirmed'=>'Администратор подтвердил внешнюю связность',
     'attention'=>'Требует проверки','ready'=>'Готова','removed'=>'Очищена','requested'=>'Выдан резерв',
     'expanded'=>'Запрошено расширение','delete_requested'=>'Запрошено удаление','activation_started'=>'Начата настройка ноды',
     'cleanup_started'=>'Начата очистка ноды','node_removed'=>'Нода очищена','node_ready'=>'Нода настроена'];
@@ -87,6 +88,14 @@ require __DIR__.'/admin_sidebar.php';
 <?php if ($vpn): ?>
 <section class="aw-card" id="vpn"><header class="aw-card-head"><h2><?= $e($vpn['name']) ?> · VLAN <?= (int)$vpn['vlan'] ?></h2>
 <?php if ($vpn['ticket_id']): ?><a href="/admin/ticket.php?ticket_id=<?= (int)$vpn['ticket_id'] ?>">Тикет #<?= (int)$vpn['ticket_id'] ?></a><?php endif; ?></header>
+<?php if($vpn['state']==='provisioned'): ?>
+<form method="post" class="aw-service-form">
+    <input type="hidden" name="form_csrf" value="<?= $e(formCsrfToken()) ?>"><input type="hidden" name="id" value="<?= (int)$vpn['id'] ?>">
+    <p>VLAN создан на нодах. Настройте общую трассу на коммутаторах/маршрутизаторах и проверьте передачу трафика между выбранными хостами. Панель повторно проверит интерфейсы Proxmox; проверку внешней трассы подтверждает администратор.</p>
+    <label><input type="checkbox" name="confirmed" value="yes" required> VLAN соединён и изолирован на внешнем оборудовании, связность между хостами проверена</label>
+    <button type="submit" name="action" value="confirm_connectivity">Подтвердить связность и разрешить подключение ВМ</button>
+</form>
+<?php elseif($vpn['state']==='active'): ?><p role="status">Связность подтверждена администратором. Пользователь может подключать ВМ к сети. Дата и исполнитель записаны в истории ниже.</p><?php endif; ?>
 <div class="aw-table-scroll"><table class="aw-table"><thead><tr><th>Зона</th><th>Нода</th><th>Транк</th><th>Состояние</th><th>Действие</th></tr></thead><tbody>
 <?php foreach ($endpoints as $node): $deleting=$vpn['state']==='deleting'; ?>
 <tr><td><?= $e($node['zone_name']) ?></td><td><?= $e($node['node_name']) ?> #<?= (int)$node['node_id'] ?></td>
@@ -96,7 +105,7 @@ require __DIR__.'/admin_sidebar.php';
     <input type="hidden" name="form_csrf" value="<?= $e(formCsrfToken()) ?>">
     <input type="hidden" name="id" value="<?= (int)$vpn['id'] ?>">
     <input type="hidden" name="node" value="<?= (int)$node['node_id'] ?>">
-    <label><input type="checkbox" name="confirmed" value="yes" required> <?= $deleting?'Подтверждаю очистку ноды':'VLAN изолирован и настроен на сетевом оборудовании' ?></label>
+    <label><input type="checkbox" name="confirmed" value="yes" required> <?= $deleting?'Подтверждаю очистку ноды':'Подтверждаю создание VLAN на ноде' ?></label>
     <button type="submit" name="action" value="<?= $deleting?'cleanup':'activate' ?>"><?= $deleting?'Удалить VLAN с ноды':'Настроить VLAN на ноде' ?></button>
 </form>
 <?php endif; ?></td></tr>
