@@ -66,6 +66,7 @@ if ($manualKey !== null) {
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<?php require __DIR__ . '/interface/head.php'; ?>
 <title>Двухфакторная аутентификация</title>
 <link rel="icon" type="image/png" href="/img/app-icon-180.png">
 <style>
@@ -84,6 +85,7 @@ summary{cursor:pointer;color:var(--accent)}code{overflow-wrap:anywhere;user-sele
 
 </style>
 <main>
+<div class="ui-inline-switch"><?php require __DIR__ . '/interface/switch.php'; ?></div>
 <a href="<?= $escape($backUrl) ?>">Вернуться в кабинет</a>
 <h1>Двухфакторная аутентификация</h1>
 <p>Google Authenticator · <?= $enabled ? 'включён' : 'выключен' ?></p>

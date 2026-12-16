@@ -5,3 +5,4 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="stylesheet" href="/css/mobile.css?v=3">
     <script src="/js/app-shell.js?v=2" defer></script>
+    <?php require __DIR__ . '/interface/head.php'; ?>

@@ -66,6 +66,7 @@ try {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<?php require __DIR__ . '/interface/head.php'; ?>
 <title>Вход через Google</title>
 <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
 <link rel="stylesheet" href="/admin/css/admin-services.css?v=1">

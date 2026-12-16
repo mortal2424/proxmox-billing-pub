@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Защита входа</title>
+<?php require __DIR__ . '/interface/head.php'; ?>
 <link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
 <link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
 <link rel="stylesheet" href="/admin/css/admin-finish.css?v=1">

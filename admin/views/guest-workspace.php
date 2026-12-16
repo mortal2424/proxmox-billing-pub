@@ -35,7 +35,7 @@ require __DIR__ . '/workspace-head.php';
                 <a class="aw-button" href="/admin/image.php"><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i> Образы ОС</a>
                 <button type="button" id="aw-export"><i class="fas fa-download" aria-hidden="true"></i> Экспорт</button>
             </div></div>
-            <div class="aw-card aw-guest-metrics">
+            <div class="aw-card aw-guest-metrics<?= panelInterfacePreference('admin') === 'new' ? ' ui-dashboard-band' : '' ?>">
                 <?php foreach ([['ВМ и LXC','—','fa-server','/admin/proxmox.php'],['Пользователи',$counts['users'],'fa-users','/admin/users.php'],['Тикеты',$counts['tickets'],'fa-ticket','/admin/ticket.php'],['Ноды',count($nodes),'fa-layer-group','/admin/nodes.php']] as $index=>[$label,$value,$icon,$url]): ?>
                     <a class="aw-stat" href="<?= $h($url) ?>"><span class="aw-tile"><i class="fas <?= $h($icon) ?>" aria-hidden="true"></i></span><span><small><?= $h($label) ?></small><strong<?= $index === 0 ? ' id="aw-total"' : '' ?>><?= $h($value) ?></strong><?php if ($index === 0): ?><small id="aw-running"></small><?php endif ?></span></a>
                 <?php endforeach ?>

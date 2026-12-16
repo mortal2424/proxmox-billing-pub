@@ -23,6 +23,7 @@ $navigation = [
 ];
 ?>
 <aside id="aw-navigation" class="aw-nav" aria-label="Навигация администратора">
+    <?php require __DIR__ . '/../../includes/interface/rail-brand.php'; ?>
     <div class="an-heading"><span><i class="fas fa-layer-group" aria-hidden="true"></i> Администрирование</span><button id="an-close" type="button" aria-label="Закрыть меню"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
     <a class="an-overview" href="/admin/" aria-label="Открыть обзор платформы" data-tooltip="Обзор платформы">
         <span class="an-overview-label"><?= panelNameHtml() ?></span><strong>Центр управления</strong><small>Инфраструктура · клиенты · биллинг</small>

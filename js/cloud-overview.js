@@ -1,5 +1,5 @@
 const expenseChart = document.querySelector('.cloud-chart');
-const expenseSeries = JSON.parse(expenseChart.dataset.expenses);
+const expenseSeries = expenseChart ? JSON.parse(expenseChart.dataset.expenses) : [];
 const expenseTotal = document.getElementById('cloud-expense-total');
 const periodButtons = document.querySelectorAll('.cloud-periods button');
 const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });
@@ -10,7 +10,7 @@ function renderExpenses(days) {
     const series = expenseSeries.slice(-days);
     if (expenseTotal) expenseTotal.textContent = currency.format(series.reduce((total, [, amount]) => total + amount, 0));
     periodButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.days) === days)));
-    if (typeof Chart !== 'function') return;
+    if (!canvas || typeof Chart !== 'function') return;
 
     const colors = getComputedStyle(document.body);
     const data = {

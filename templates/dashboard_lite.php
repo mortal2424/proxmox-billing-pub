@@ -52,6 +52,8 @@ $resources = [
 $money = static fn ($value) => number_format((float) $value, 2, ',', ' ') . ' ₽';
 require_once __DIR__ . '/../includes/license_guard.php';
 $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_mib'=>1]);
+$newOverview = panelInterfacePreference('customer') === 'new';
+$ownsDashboard = $userId === (int) $_SESSION['user']['id'];
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -80,7 +82,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                     <a href="/templates/support.php"><i class="fas fa-headset" aria-hidden="true"></i> Поддержка</a>
                 </div>
             </header>
-            <div class="cloud-columns">
+            <div class="cloud-columns<?= $newOverview ? ' ui-customer-overview' . ($ownsDashboard ? '' : ' ui-project-overview') : '' ?>">
                 <section class="cloud-panel cloud-limits" aria-labelledby="cloud-resources">
                     <header class="cloud-section-head">
                         <h2 id="cloud-resources">Общие квоты владельца</h2>
@@ -104,7 +106,7 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                     </div>
                 </section>
 
-                <?php if ($userId===(int)$_SESSION['user']['id']) { $financeUserId = $userId; require __DIR__ . '/headers/workspace_finances.php'; } ?>
+                <?php if ($ownsDashboard) { $financeUserId = $userId; require __DIR__ . '/headers/workspace_finances.php'; } ?>
 
                 <section class="cloud-panel cloud-inventory" aria-labelledby="cloud-servers">
                     <header class="cloud-section-head">
@@ -161,6 +163,9 @@ $orderBlock = homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_
                     <?php endif; ?>
                 </section>
 
+                <?php if ($newOverview && $ownsDashboard): ?>
+                    <?php require __DIR__ . '/headers/interface_activity.php'; ?>
+                <?php endif ?>
             </div>
         </main>
     </div>

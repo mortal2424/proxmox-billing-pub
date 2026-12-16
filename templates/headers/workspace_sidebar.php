@@ -13,6 +13,7 @@ $workspaceOrderBlock = isset($pdo) && $pdo instanceof PDO
     ? homevladLicenseBlockReason($pdo, ['vms_created'=>1,'vcpu'=>1,'ram_mib'=>1]) : null;
 ?>
 <aside class="workspace-sidebar" id="portal-sidebar" aria-label="Навигация личного кабинета">
+    <?php require __DIR__ . '/../../includes/interface/rail-brand.php'; ?>
     <div class="portal-sidebar-heading"><span><i class="fas fa-layer-group" aria-hidden="true"></i> Моё облако</span><button type="button" id="portal-sidebar-close" aria-label="Закрыть меню"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
     <section class="portal-balance" aria-label="Баланс аккаунта">
         <div><span><?= !empty($activeProject)?'Личный баланс':'Доступно на балансе' ?></span><a href="/templates/billing.php#topup" title="Пополнить баланс" aria-label="Пополнить баланс"><i class="fas fa-plus" aria-hidden="true"></i></a></div>
