@@ -55,8 +55,8 @@ async function choose(page, label) {
     assert.equal(page.url(), priorUrl);
 }
 
-async function controls(page) {
-    return page.locator('main, .main-content, .aw-main').first().evaluate(root => ({
+async function controls(page, selector = 'main, .main-content, .aw-main, .dashboard-wrapper') {
+    return page.locator(selector).first().evaluate(root => ({
         actions: [...root.querySelectorAll('button,a,form')].map(node => [
             node.tagName,
             node.getAttribute('href') || node.getAttribute('action') || node.getAttribute('name') || node.id,
@@ -116,12 +116,17 @@ async function reportLayout(page) {
         const route = '/templates/billing.php?history_tab=debits&debits_per_page=10#history';
         await openPage(page, route);
         await variant(page, 'classic');
-        const classic = await controls(page);
+        const classic = await controls(page, '.billing-history');
+        const classicTopup = await controls(page, '#payment-form');
+        for (const field of ['amount', 'payment_method', 'topup_csrf', 'topup_request']) {
+            assert.ok(classicTopup.fields.includes(field), 'Missing configured top-up field: ' + field);
+        }
         await choose(page, 'Новый');
         await variant(page, 'new');
         await page.reload();
         await variant(page, 'new');
-        const updated = await controls(page);
+        const updated = await controls(page, '.billing-history');
+        assert.deepEqual((await controls(page, '#payment-form')).fields, classicTopup.fields);
         assert.deepEqual(updated, classic, 'Debit filters, form fields and actions differ');
         await choose(page, 'Классический');
         await page.reload();
@@ -187,6 +192,9 @@ async function reportLayout(page) {
         }
         await fs.writeFile(path.join(output, 'checks.json'), JSON.stringify({results, violations}, null, 2));
         assert.deepEqual(violations, [], 'Layout or route errors, see checks.json');
+    } catch (error) {
+        await page.screenshot({path: path.join(output, 'failure.png')}).catch(() => {});
+        throw error;
     } finally {
         await browser.close();
     }

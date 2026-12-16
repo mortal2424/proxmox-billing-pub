@@ -32,7 +32,7 @@
     // Tables added by existing filters and requests need the same scroll
     // affordance as the initial server-rendered rows. Leave tables in their
     // original DOM position when an existing wrapper handles overflow.
-    const content = document.querySelector('main, #main-content, .main-content');
+    const content = document.querySelector('main, #main-content, .main-content, .dashboard-wrapper, .admin-content, .content-wrapper');
     if (!content) return;
 
     function prepareTables() {

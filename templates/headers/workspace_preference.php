@@ -6,4 +6,4 @@ $viewPreference = $_COOKIE['homevlad_view_' . (int)($_SESSION['user']['id'] ?? 0
 $workspaceLite = !empty($_SESSION['active_project'])
     || panelInterfacePreference('customer') === 'new'
     || customerUsesNewLayout($panelAppearance, in_array($viewPreference, ['lite', 'classic', 'focus'], true)
-        ? $viewPreference : 'classic');
+        ? $viewPreference : ($_COOKIE['homevlad_layout'] ?? null));

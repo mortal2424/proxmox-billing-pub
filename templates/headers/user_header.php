@@ -149,6 +149,9 @@
                                 Светлая / тёмная тема
                             </button>
                         <?php endif; ?>
+                        <a href="/templates/projects.php" class="menu-link">
+                            <i class="fas fa-layer-group" aria-hidden="true"></i> Проекты
+                        </a>
                         <a href="/templates/settings.php" class="menu-link">
                             <i class="fas fa-user-cog"></i> Настройки профиля
                         </a>

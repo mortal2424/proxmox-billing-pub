@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/cli_only.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/payment_settings.php';
 
 if (DB_HOST !== '127.0.0.1' || DB_NAME !== 'homevlad_browser') {
     throw new RuntimeException('An isolated browser database is required');
@@ -41,4 +42,10 @@ $credit = $db->prepare("INSERT INTO transactions (user_id, amount, type, descrip
     VALUES (?, 1500, 'credit', 'Тестовое пополнение', 'main'),
            (?, 18.40, 'debit', 'Тестовое списание', 'main')");
 $credit->execute([$users['customer'], $users['customer']]);
+savePanelPaymentSettings($db, [
+    'invoice_style'=>'classic',
+    'sbp_recipient'=>'Синтетический получатель',
+    'sbp_bank'=>'Тестовый банк',
+    'sbp_phone'=>'+70000000000',
+]);
 echo json_encode(['cookie'=>session_name(), 'sessions'=>$sessions, 'users'=>$users], JSON_THROW_ON_ERROR);
