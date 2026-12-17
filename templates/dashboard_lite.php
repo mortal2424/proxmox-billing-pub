@@ -24,6 +24,10 @@ $query = $pdo->prepare("SELECT COUNT(*) AS guests,
     SUM(cpu) AS cpu, SUM(ram) AS ram, SUM(disk) AS disk $guestScope");
 $query->execute([$userId]);
 $usage = $query->fetch();
+require_once __DIR__.'/../includes/service_capacity.php';
+$svcUsage=addServiceUsage($pdo,$userId,['vm_count'=>0,'total_cpu'=>0,'total_ram'=>0,'total_disk'=>0]);
+$usage['guests']+=$svcUsage['vm_count'];
+foreach (['cpu','ram','disk'] as $resource) $usage[$resource]+=$svcUsage['total_'.$resource];
 
 $query = $pdo->prepare("SELECT v.*, t.price AS tariff_price, t.disk AS tariff_disk
     FROM vms v LEFT JOIN tariffs t ON t.id = v.tariff_id

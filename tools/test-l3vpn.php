@@ -47,6 +47,13 @@ INSERT INTO vms VALUES (1,10,'qemu','running'),(2,10,'lxc','suspended'),(3,20,'l
 (4,10,'qemu','running'),(5,10,'qemu','deleted'),(6,10,'lxc','running');");
 verify(array_keys(customerNetworkNodes($pdo,10))===[1,2],'The picker leaked unavailable or unowned nodes');
 verify(array_keys(l3vpnCustomerNodes($pdo,10,['trunks'=>[2=>'bond1',3=>'bond1',4=>'bond1',6=>'bond1']]))===[3,2],'The picker accepted a node without a trunk');
+$pdo->exec('ALTER TABLE vms ADD COLUMN project_id INT DEFAULT 0');
+$pdo->exec('UPDATE vms SET project_id=7 WHERE node_id=1');
+$config=['trunks'=>array_fill(1,6,'vmbr0')];
+verify(array_keys(l3vpnCustomerNodes($pdo,10,$config,7))===[1],'Project should only see its own node');
+verify(array_keys(l3vpnCustomerNodes($pdo,10,$config,0))===[2],'Personal project leaked nodes');
+verify(l3vpnCustomerNodes($pdo,10,$config,8)===[],'Empty project leaked nodes');
+echo "PASS L3VPN project host isolation\n";
 verify(l3vpnNodeIds(['2','1','2'])===[1,2],'Node selection was not canonical');
 verify(l3vpnPickVlan([],1,4094)===2,'VLAN 1 was allocated');
 $confirmation=['state'=>'provisioned','reserved_vlan'=>2];$confirmedNodes=[['node_id'=>1,'state'=>'ready','network_id'=>11],['node_id'=>2,'state'=>'ready','network_id'=>12]];

@@ -23,7 +23,7 @@ $clusters = $pdo->query("
 
 // Получаем список нод с именами зон доступности
 $nodes = $pdo->query("
-    SELECT n.*, c.name as cluster_name
+    SELECT n.*, c.name as cluster_name,c.service_flags AS zone_flags
     FROM proxmox_nodes n
     JOIN proxmox_clusters c ON c.id = n.cluster_id
     ORDER BY c.name, n.node_name
@@ -39,21 +39,13 @@ $inactiveNodes = $totalNodes - $activeNodes;
 
 $title = "Ноды и зоны доступности | HomeVlad Cloud";
 $adminHeadContent = '<link rel="stylesheet" href="/admin/css/node-hardware.css?v=3"><script src="/admin/js/node-hardware.js?v=2" defer></script>';
-require 'admin_header.php';
+require_once __DIR__.'/../includes/node_services.php';
+ob_start();
 require_once __DIR__ . '/../includes/license_guard.php';
 $zoneBlock = homevladLicenseBlockReason($pdo, ['zones'=>1]);
 $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
 ?>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?></title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
-
-    <style>
+<style>
         <?php include __DIR__ . '/../admin/css/admin_style.css'; ?>
 
         /* ========== СТИЛИ ДЛЯ СТРАНИЦЫ НОД ========== */
@@ -777,8 +769,10 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
             border-bottom: none;
         }
     </style>
-</head>
-<body>
+<?php
+$adminHeadContent.=ob_get_clean();
+require 'admin_header.php';
+?>
     <!-- Подключаем сайдбар -->
     <?php require 'admin_sidebar.php'; ?>
 
@@ -939,6 +933,11 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
                                     <div style="display: flex; flex-direction: column;">
                                         <strong><?= htmlspecialchars($node['node_name']) ?></strong>
                                         <small><?= ($node['setup_state']??'pending')==='ready'?'Настроена':'Требуется настройка' ?></small>
+                                        <?php $enabledLabels=[];
+                                        foreach(nodeFamilies($node) as $family){
+                                            if(in_array(HV_NODE_SERVICES[$family][2],explode(',',(string)$node['zone_flags']),true)) $enabledLabels[]=HV_NODE_SERVICES[$family][0];
+                                        } ?>
+                                        <small><a href="edit_node.php?id=<?=(int)$node['id']?>#node-services" title="<?=htmlspecialchars(implode(', ',$enabledLabels)?:'В зоне нет доступных сервисов',ENT_QUOTES)?>">Сервисы · <?=count($enabledLabels)?></a></small>
                                         <small style="color: var(--nodes-text-muted);">ID: <?= $node['id'] ?></small>
                                     </div>
                                 </td>
@@ -1492,5 +1491,3 @@ $nodeBlock = homevladLicenseBlockReason($pdo, ['nodes'=>1]);
     });
     </script>
     <?php require 'admin_footer.php'; ?>
-</body>
-</html>

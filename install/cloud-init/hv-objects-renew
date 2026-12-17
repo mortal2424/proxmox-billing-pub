@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+umask 077
+cd /etc/hv-objects
+ssh -T -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -i acme root@10.178.57.26 <wildcard.csr >cert.new
+openssl x509 -in cert.new -noout -checkhost test.s3.dvcloud.ru | grep -q 'does match'
+openssl x509 -in cert.new -noout -checkend 86400
+if ! cmp -s cert.pem cert.new; then
+ cp cert.pem cert.old
+ mv cert.new cert.pem
+ nginx -t && systemctl reload nginx || { mv cert.old cert.pem; exit 1; }
+fi

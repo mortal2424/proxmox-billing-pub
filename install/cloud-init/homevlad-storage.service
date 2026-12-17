@@ -1,0 +1,14 @@
+[Unit]
+Description=HomeVlad private storage appliance
+After=network.target
+ConditionPathExists=/etc/hv-store
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /usr/local/lib/storage-guest.sh
+TimeoutStartSec=150
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

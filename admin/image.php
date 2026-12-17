@@ -196,6 +196,7 @@ if ($image_type === 'cloud' && getenv('HOMEVLAD_CLOUD_IMAGE_SOURCE_DIR')) {
     }
 }
 $cloudSettings = [];
+$referenceJobs = [];
 $cloudCanDelete = [];
 $cloudExisting = [];
 $image_delete_permissions = [];
@@ -241,6 +242,11 @@ if ($current_node_id) {
                         !preg_match('~:import/homevlad-.*-[a-f0-9]{12}\.qcow2$~D',$volume));
                 }
                 $cloudSettings = cloudImageSettings($pdo, (int)$current_node_id);
+                if (is_file(__DIR__.'/../install/cloud-init/windows-references.json')) {
+                    $rq=$pdo->prepare('SELECT * FROM windows_reference_jobs WHERE node_id=?');
+                    $rq->execute([$current_node_id]);
+                    $referenceJobs=array_column($rq->fetchAll(PDO::FETCH_ASSOC),null,'image_key');
+                }
                 $permissions = $proxmoxApi->request('GET', '/access/permissions');
                 foreach ($cloudStores as $store) {
                     if (!empty($permissions['/storage/' . $store]['Datastore.Allocate']) ||
@@ -1186,6 +1192,26 @@ require __DIR__ . '/admin_header.php';
                                     <?php endif ?>
                                 </div>
                             </form>
+                            <?php if (in_array($key,['windows-server-2022','windows-server-2025'],true) && is_file(__DIR__.'/../install/cloud-init/windows-references.json')):
+                                $job=$referenceJobs[$key]??null;
+                                $pending=in_array($job['state']??'',['queued','running'],true);
+                            ?>
+                            <section class="cloud-image-method" style="padding:14px;border:1px solid #8298a44d;border-radius:12px;margin:12px 0">
+                                <strong><i class="fas fa-hard-drive"></i> Общие эталоны · hv-img</strong>
+                                <form class="cloud-image-form" method="post" action="cloud_image_action.php">
+                                    <input type="hidden" name="node_csrf" value="<?= htmlspecialchars($_SESSION['node_csrf'],ENT_QUOTES) ?>">
+                                    <input type="hidden" name="node_id" value="<?= (int)$current_node_id ?>">
+                                    <input type="hidden" name="image_key" value="<?= htmlspecialchars($key,ENT_QUOTES) ?>">
+                                    <label>Куда загрузить · 50 ГиБ
+                                        <select class="form-control" name="storage" required>
+                                        <?php foreach ($cloudStores as $store): ?><option <?= ($job['storage']??'')===$store?'selected':'' ?>><?= htmlspecialchars($store) ?></option><?php endforeach ?>
+                                        </select>
+                                    </label>
+                                    <button class="btn-update" name="action" value="reference" <?= !$cloudStores||$pending?'disabled':'' ?> title="Загрузка самостоятельного QCOW2 в Import. Для публикации выберите готовый диск ниже.">Загрузить из общего хранилища</button>
+                                </form>
+                                <?php if ($job): ?><p role="status"><?= htmlspecialchars($job['storage']) ?> · <?= ['queued'=>'В очереди','running'=>'Идёт передача','ready'=>'Готово · выберите hv-reference-'.$key.' в разделе «Добавить готовый диск из Import»','error'=>'Ошибка · проверьте доступ к NAS и свободное место'][$job['state']]??'' ?></p><?php endif ?>
+                            </section>
+                            <?php endif ?>
                             <?php if ($cloudExisting): ?>
                                 <details class="cloud-image-method">
                                     <summary>Добавить готовый диск из Import</summary>

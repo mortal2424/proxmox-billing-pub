@@ -20,8 +20,8 @@ foreach (['qemu','lxc'] as $type) {
             }
             if ($case!=='delayed') $live=$config;
         },'n1');
-        if ($type==='qemu' && $case==='net0') {
-            $config['ipconfig0']=$live['ipconfig0']='ip=dhcp';
+        if ($case==='net0') {
+            if ($type==='qemu') $config['ipconfig0']=$live['ipconfig0']='ip=dhcp';
             $after=$api->removeNetwork(101,$type,'net0');
             if (isset($after['net0']) || isset($live['ipconfig0']) || $writes!==1) throw new LogicException('Last NIC or IP remained');
             $api->addNetwork(101,$type,'net0','vmbr2');
@@ -35,7 +35,6 @@ foreach (['qemu','lxc'] as $type) {
         }
         $ok=in_array($case,['running','stopped'],true)||($case==='disabled'&&$type==='lxc');
         try {
-            if ($case==='net0') $api->removeNetwork(101,$type,'net0');
             $api->addNetwork(101,$type,'net1','vmbr1');
             $api->removeNetwork(101,$type,'net1');
             if (!$ok || isset($live['net1'])) throw new LogicException('Unexpected result '.$case);

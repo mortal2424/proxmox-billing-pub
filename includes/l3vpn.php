@@ -54,13 +54,22 @@ function l3vpnConfig(?PDO $pdo=null): array
     return $config['trunks']?$config:[];
 }
 
-function l3vpnCustomerNodes(PDO $pdo,int $userId,array $config): array
+// Creation requires an existing guest in the selected project. Expansion can provision a host in advance.
+function l3vpnCustomerNodes(PDO $pdo,int $userId,array $config,?int $project=null): array
 {
+    $params=[$userId];
+    $scope='';
+    if ($project!==null) {
+        $scope="AND EXISTS (SELECT 1 FROM vms v WHERE v.node_id=n.id AND v.user_id=? AND v.project_id=?
+            AND v.vm_type IN ('qemu','lxc') AND v.status IN ('running','stopped','suspended'))";
+        $params[]=$userId;
+        $params[]=$project;
+    }
     $q=$pdo->prepare("SELECT n.*,z.name AS zone FROM proxmox_nodes n
         JOIN proxmox_clusters z ON z.id=n.cluster_id WHERE n.is_active=1 AND n.available_for_users=1
         AND n.setup_state='ready' AND z.is_active=1 AND COALESCE(z.maintenance_mode,0)=0 AND ".ZONE_ACCESS_FILTER."
-        ORDER BY z.name,n.node_name,n.id");
-    $q->execute([$userId]);
+        $scope ORDER BY z.name,n.node_name,n.id");
+    $q->execute($params);
     $nodes=[];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $node) {
         if (isset($config['trunks'][$node['id']])) $nodes[(int)$node['id']]=$node;
@@ -211,7 +220,7 @@ function l3vpnRequest(PDO $pdo,int $userId,int $vpnId,mixed $rawNodes,string $na
     if (!$config) throw new DomainException('Межзонные сети пока не настроены');
     return withGuestOperationLocks(array_merge(['l3vpn-registry','user:'.$userId],array_map(static fn(int $id): string=>'private-network-node:'.$id,$ids)),
         function()use($pdo,$userId,$vpnId,$name,$subnet,$ids,$config,$project): int {
-            $allowed=l3vpnCustomerNodes($pdo,$userId,$config);
+            $allowed=l3vpnCustomerNodes($pdo,$userId,$config,$vpnId?null:$project);
             $vpn=$vpnId?l3vpnOwned($pdo,$vpnId,$userId):null;
             if ($vpn && (int)($vpn['project_id']??0)!==$project) throw new DomainException('Проект сети изменился.');
             if ($vpn && $vpn['state']==='deleting') throw new DomainException('Сеть ожидает удаления');

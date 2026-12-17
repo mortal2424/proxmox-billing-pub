@@ -15,6 +15,7 @@ $pdo = $db->getConnection();
 require_once __DIR__ . '/../includes/node_admin_guard.php';
 require_once __DIR__ . '/../includes/zone_access.php';
 requireNodeAdministrator($pdo);
+require_once __DIR__.'/../includes/zone_services.php';
 
 // Обработка POST запроса
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -48,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             // Подготовка SQL запроса
-            $sql = "INSERT INTO proxmox_clusters (name, description, is_active, allowed_user_ids, created_at) VALUES (?, ?, ?, ?, NOW())";
+            $sql = "INSERT INTO proxmox_clusters (name, description, is_active, allowed_user_ids, service_flags, created_at) VALUES (?, ?, ?, ?, ?, NOW())";
             $stmt = $pdo->prepare($sql);
 
             if (!$stmt) {
@@ -57,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $clusterId = homevladLicensedMutation($pdo, ['zones' => 1],
                 static function () use ($pdo, $stmt, $name, $description, $is_active, $allowedUsers): string {
-                    $stmt->execute([$name, $description, $is_active, $allowedUsers]);
+                    $stmt->execute([$name, $description, $is_active, $allowedUsers, zoneServiceInput($_POST)]);
                     return $pdo->lastInsertId();
                 });
 
@@ -749,7 +750,8 @@ require 'admin_header.php';
 
                     <?php require __DIR__ . '/zone_access_fields.php'; ?>
 
-                    <div class="form-actions">
+                    <?php zoneServiceFields(''); ?>
+                            <div class="form-actions">
                         <button type="submit"
                                 name="add_cluster"
                                 class="form-btn form-btn-primary"

@@ -17,9 +17,9 @@ $navigation = [
     'Обзор' => [['Дашборд','/admin/','fa-gauge-high'],['Мониторинг','/admin/monitoring.php','fa-chart-line']],
     'Инфраструктура' => [['Управление ВМ','/admin/proxmox.php','fa-server'],['Ноды и зоны','/admin/nodes.php','fa-layer-group'],['Межзонные VLAN','/admin/l3vpn.php','fa-network-wired'],['Образы ОС','/admin/image.php','fa-compact-disc'],['Административные ВМ','/admin/vms.php','fa-box']],
     'Клиенты' => [['Пользователи','/admin/users.php','fa-users'],['Квоты','/admin/quotas.php','fa-sliders']],
-    'Биллинг' => [['Платежи','/admin/payments.php','fa-wallet']],
+    'Биллинг' => [['Хранилища','/admin/storage.php','fa-folder-open'],['Базы данных','/admin/databases.php','fa-database'],['Балансировщики','/admin/load_balancers.php','fa-scale-balanced'],['Платежи','/admin/payments.php','fa-wallet']],
     'Поддержка' => [['Тикеты','/admin/ticket.php','fa-ticket'],['Документация','/docs/docs.php','fa-book'],['Категории документации','/admin/docs_categories.php','fa-folder']],
-    'Система' => [['Настройки','/admin/settings.php','fa-gear'],['Настройки VNC','/admin/console_settings.php','fa-terminal'],['CAPTCHA','/admin/captcha_settings.php','fa-shield-halved'],['Вход через Google','/admin/google_settings.php','fa-right-to-bracket'],['Лицензия','/admin/license_status.php','fa-key'],['Резервные копии','/admin/backup.php','fa-database'],['Журналы','/admin/logs.php','fa-list'],['Обновления','/admin/update.php','fa-rotate'],['Юридические данные','/admin/legal_info.php','fa-file-contract']],
+    'Система' => [['Настройки','/admin/settings.php','fa-gear'],['Настройки VNC','/admin/console_settings.php','fa-terminal'],['CAPTCHA','/admin/captcha_settings.php','fa-shield-halved'],['Вход через Google','/admin/google_settings.php','fa-right-to-bracket'],['Лицензия','/admin/license_status.php','fa-key'],['Резервные копии','/admin/backup.php','fa-database'],['Управление DNS','/admin/dns.php','fa-globe'],['Яндекс Диск','/admin/yandex_disk.php','fa-cloud-arrow-up'],['Журналы','/admin/logs.php','fa-list'],['Обновления','/admin/update.php','fa-rotate'],['Юридические данные','/admin/legal_info.php','fa-file-contract']],
 ];
 ?>
 <aside id="aw-navigation" class="aw-nav" aria-label="Навигация администратора">

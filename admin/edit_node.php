@@ -178,9 +178,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Если пароль не пустой, обновляем его
             if($l3vpnBridgeReady)$update_data['l3vpn_bridge']=$l3vpnBridge!==''?$l3vpnBridge:null;
+            $chosen=nodeProfileInput($node,$_POST);
+            $connectionChanged=false;
             if ($hostname!==$node['hostname'] || $node_name!==$node['node_name'] || $api_port!==(int)$node['api_port'] || $username!==$node['username'] || $password!=='') {
-                $sql_parts[]="setup_state = 'pending'";
-                $sql_parts[]='setup_at = NULL';
+                $connectionChanged=true;
+                $update_data['setup_state']='pending';
+                $update_data['setup_at']=null;
             }
             $sql_parts = [];
             $params = [];
@@ -208,8 +211,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception("Ошибка подготовки запроса: " . implode(", ", $pdo->errorInfo()));
             }
 
+            $addedStorage=array_intersect(['shares','objects'],array_diff($chosen,nodeFamilies($node)));
+            if(!$connectionChanged && $addedStorage && $node['setup_state']==='ready'){
+                nodeCheckStorage(new ProxmoxApiClient($node,10),$node['node_name'],$addedStorage);
+            }
             // Выполнение запроса
-            $result = $stmt->execute($params);
+            $result=withGuestOperationLocks(['placement-node:'.$node['id'],'placement-zone:'.$node['cluster_id']],function()use($pdo,$node,$params,$stmt,$chosen,$connectionChanged){
+                $pdo->beginTransaction();
+                try {
+                    $current=nodeProfileRow($pdo,(int)$node['id'],true);
+                    nodeProfileInput($current,$_POST);
+                    if ($connectionChanged) {
+                        $pending=$pdo->prepare('SELECT 1 FROM node_service_cleanup WHERE node_id=?');
+                        $pending->execute([$node['id']]);
+                        if ($pending->fetchColumn() || $chosen!==nodeFamilies($current))
+                            throw new DomainException('Завершите изменение сервисов перед сменой подключения.');
+                    }
+                    if (!$stmt->execute($params)) throw new RuntimeException('Ошибка изменения ноды.');
+                    if (!$connectionChanged) nodeApplyProfile($pdo,$current,$chosen);
+                    $pdo->commit();
+                    return true;
+                }catch(Throwable $e){
+                    if($pdo->inTransaction()) $pdo->rollBack();
+                    throw $e;
+                }
+            });
 
             if (!$result) {
                 $errorInfo = $stmt->errorInfo();
@@ -261,19 +287,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$title='Редактирование ноды | HomeVlad Cloud';
+ob_start();
 ?>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Редактирование ноды | HomeVlad</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
-    <link rel="icon" href="../img/cloud.png" type="image/png">
-        <style>
-        <?php include __DIR__ . '/../admin/css/admin_style.css'; ?>
-
+<style>
         /* ========== СТИЛИ ДЛЯ РЕДАКТИРОВАНИЯ НОДЫ ========== */
         :root {
             --edit-bg: #f8fafc;
@@ -994,10 +1011,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 <script src="/admin/js/node-l3vpn.js?v=1" defer></script>
-</head>
-<body>
-    <!-- Подключаем сайдбар -->
-    <?php require __DIR__ . '/admin_header.php'; ?>
+<?php
+    $adminHeadContent=ob_get_clean();
+    require __DIR__ . '/admin_header.php'; ?>
     <?php require __DIR__ . '/admin_sidebar.php'; ?>
 
     <!-- Основной контент -->
@@ -1193,6 +1209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             </div>
 
+                            <?php nodeServiceFields($pdo,$node); ?>
                             <div class="form-actions">
                                 <button type="submit"
                                         name="update_node"
@@ -1335,5 +1352,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
     <?php require 'admin_footer.php'; ?>
-</body>
-</html>

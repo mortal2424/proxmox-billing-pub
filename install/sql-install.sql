@@ -2119,3 +2119,240 @@ ALTER TABLE vms ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_proje
 ALTER TABLE private_networks ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
 ALTER TABLE l3vpn_networks ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
 ALTER TABLE l3vpn_jobs ADD COLUMN project_id INT NOT NULL DEFAULT 0, ADD INDEX hv_project_scope(user_id,project_id);
+
+CREATE TABLE IF NOT EXISTS managed_service_plans (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    kind VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    code VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    title VARCHAR(80) NOT NULL,
+    vcpu SMALLINT UNSIGNED NOT NULL,
+    ram_mib INT UNSIGNED NOT NULL,
+    disk_gib INT UNSIGNED NOT NULL,
+    hourly_price DECIMAL(12,6) UNSIGNED NULL,
+    UNIQUE KEY service_plan_code(kind,code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS managed_services (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    project_id INT NOT NULL DEFAULT 0,
+    kind VARCHAR(32) CHARACTER SET ascii NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    plan_id INT UNSIGNED NOT NULL,
+    revision INT UNSIGNED NOT NULL DEFAULT 1,
+    spec TEXT NOT NULL,
+    state VARCHAR(20) CHARACTER SET ascii NOT NULL DEFAULT 'queued',
+    artifact MEDIUMTEXT NULL,
+    message VARCHAR(255) NULL,
+    changed_by INT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY service_name(user_id,project_id,kind,name),
+    CONSTRAINT managed_service_plan FOREIGN KEY(plan_id) REFERENCES managed_service_plans(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS managed_service_jobs (
+    service_id INT UNSIGNED PRIMARY KEY,
+    revision INT UNSIGNED NOT NULL,
+    attempt SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    lease CHAR(32) CHARACTER SET ascii NULL,
+    available_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY service_due(available_at),
+    CONSTRAINT managed_service_job FOREIGN KEY(service_id) REFERENCES managed_services(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO managed_service_plans(kind,code,title,vcpu,ram_mib,disk_gib)
+VALUES ('load_balancer','standard','Standard',1,1024,10), ('load_balancer','plus','Plus',2,2048,20)
+ON DUPLICATE KEY UPDATE code=VALUES(code);
+
+CREATE TABLE IF NOT EXISTS managed_service_nodes (
+ node_id INT PRIMARY KEY,
+ template_vmid INT UNSIGNED NOT NULL,
+ enabled TINYINT NOT NULL DEFAULT 0,
+ CONSTRAINT service_template_node FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS managed_instances (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ service_id INT UNSIGNED NOT NULL UNIQUE,
+ user_id INT NOT NULL,
+ project_id INT NOT NULL,
+ actor_id INT NOT NULL,
+ node_id INT NOT NULL,
+ network_id INT NOT NULL,
+ address VARCHAR(15) CHARACTER SET ascii NOT NULL,
+ marker CHAR(32) CHARACTER SET ascii NOT NULL UNIQUE,
+ template_vmid INT UNSIGNED NOT NULL,
+ vmid INT UNSIGNED NULL,
+ spec TEXT NOT NULL,
+ vcpu INT NOT NULL,
+ ram_mib INT NOT NULL,
+ disk_gib INT NOT NULL,
+ hourly_cents INT UNSIGNED NOT NULL,
+ state VARCHAR(24) CHARACTER SET ascii NOT NULL,
+ paid_until BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ next_check BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ message VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY service_vmid(node_id,vmid),
+ UNIQUE KEY service_address(network_id,address),
+ KEY service_owner(user_id,project_id),
+ KEY service_tick(next_check),
+ CONSTRAINT runtime_service FOREIGN KEY(service_id) REFERENCES managed_services(id),
+ CONSTRAINT runtime_node FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id),
+ CONSTRAINT runtime_network FOREIGN KEY(network_id) REFERENCES private_networks(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS managed_service_charges (
+ instance_id INT UNSIGNED NOT NULL,
+ period_start BIGINT UNSIGNED NOT NULL,
+ user_id INT NOT NULL,
+ service_id INT UNSIGNED NOT NULL,
+ cents INT UNSIGNED NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(instance_id,period_start),
+ KEY service_debits(user_id,service_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS service_image_jobs (
+ node_id INT PRIMARY KEY,
+ desired VARCHAR(24) NOT NULL,
+ installed VARCHAR(24) NULL,
+ installed_vmid INT UNSIGNED NULL,
+ state VARCHAR(16) NOT NULL,
+ changed TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS managed_database_templates (
+ node_id INT NOT NULL,
+ engine VARCHAR(16) NOT NULL,
+ template_vmid INT UNSIGNED NOT NULL,
+ version VARCHAR(24) NOT NULL,
+ PRIMARY KEY(node_id,engine),
+ UNIQUE KEY database_template_id(node_id,template_vmid),
+ FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+INSERT INTO managed_service_plans(kind,code,title,vcpu,ram_mib,disk_gib)
+VALUES ('database','standard','Standard',2,2048,20), ('database','plus','Plus',4,4096,40)
+ON DUPLICATE KEY UPDATE code=VALUES(code);
+
+ALTER TABLE proxmox_clusters ADD COLUMN IF NOT EXISTS service_flags VARCHAR(120) NULL;
+UPDATE proxmox_clusters z SET service_flags=IF(EXISTS(SELECT 1 FROM proxmox_nodes n JOIN managed_database_templates t ON t.node_id=n.id WHERE n.cluster_id=z.id),'load_balancer,database','load_balancer') WHERE service_flags IS NULL;
+CREATE TABLE IF NOT EXISTS managed_db_accounts (
+ instance_id INT UNSIGNED NOT NULL,
+ db_name VARCHAR(32) NOT NULL,
+ login VARCHAR(32) NOT NULL,
+ secret VARCHAR(255) NOT NULL,
+ PRIMARY KEY(instance_id,login),
+ FOREIGN KEY(instance_id) REFERENCES managed_instances(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS managed_db_tasks (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ instance_id INT UNSIGNED NOT NULL,
+ actor_id INT NOT NULL,
+ operation VARCHAR(24) NOT NULL,
+ payload TEXT NOT NULL,
+ state VARCHAR(16) NOT NULL DEFAULT 'queued',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ KEY db_pending(state,id),
+ FOREIGN KEY(instance_id) REFERENCES managed_instances(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS managed_db_stats (
+ instance_id INT UNSIGNED NOT NULL PRIMARY KEY,
+ sample TEXT NULL,
+ checked_at DATETIME NULL,
+ backups TEXT NULL,
+ last_backup DATETIME NULL,
+ last_attempt DATETIME NULL,
+ FOREIGN KEY(instance_id) REFERENCES managed_instances(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS database_image_jobs (
+ node_id INT NOT NULL,
+ engine VARCHAR(16) NOT NULL,
+ desired VARCHAR(24) NOT NULL,
+ installed VARCHAR(24) NULL,
+ installed_vmid INT UNSIGNED NULL,
+ state VARCHAR(16) NOT NULL,
+ changed TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(node_id,engine),
+ FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+INSERT IGNORE INTO database_image_jobs(node_id,engine,desired,installed,installed_vmid,state)
+ SELECT node_id,engine,version,version,template_vmid,'ready' FROM managed_database_templates;
+
+CREATE TABLE IF NOT EXISTS windows_reference_jobs (
+ node_id INT NOT NULL,
+ image_key VARCHAR(48) NOT NULL,
+ storage VARCHAR(64) NOT NULL,
+ state VARCHAR(16) NOT NULL,
+ changed TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(node_id,image_key),
+ FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS project_services (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ owner_id INT NOT NULL,
+ project_id INT NOT NULL,
+ cluster_id INT NOT NULL,
+ kind VARCHAR(16) NOT NULL,
+ name VARCHAR(180) NOT NULL,
+ details TEXT NOT NULL,
+ state VARCHAR(24) NOT NULL,
+ revision INT UNSIGNED NOT NULL DEFAULT 1,
+ changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY project_service_name(owner_id,project_id,kind,name),
+ KEY service_tasks(kind,state),
+ FOREIGN KEY(cluster_id) REFERENCES proxmox_clusters(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS project_secret_versions (
+ service_id INT UNSIGNED NOT NULL,
+ revision INT UNSIGNED NOT NULL,
+ sealed MEDIUMBLOB NOT NULL,
+ actor_id INT NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(service_id,revision),
+ FOREIGN KEY(service_id) REFERENCES project_services(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS dns_config (
+ id TINYINT PRIMARY KEY,
+ nameservers TEXT NOT NULL,
+ reverse_zones TEXT NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS dns_guest_links (
+ guest_id INT PRIMARY KEY,
+ service_id INT UNSIGNED NOT NULL,
+ label VARCHAR(63) NOT NULL,
+ UNIQUE KEY dns_name(service_id,label),
+ FOREIGN KEY(service_id) REFERENCES project_services(id),
+ FOREIGN KEY(guest_id) REFERENCES vms(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS dns_guest_sync (
+ guest_id INT PRIMARY KEY,
+ zone_name VARCHAR(180) NOT NULL,
+ label VARCHAR(63) NOT NULL,
+ applied CHAR(64) NOT NULL DEFAULT '',
+ checked_at DATETIME DEFAULT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'pending'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE proxmox_nodes ADD COLUMN IF NOT EXISTS service_profile VARCHAR(128) DEFAULT NULL;
+CREATE TABLE IF NOT EXISTS node_service_cleanup (
+ node_id INT NOT NULL,
+ family VARCHAR(16) NOT NULL,
+ identity_hash CHAR(64) NOT NULL,
+ state VARCHAR(20) NOT NULL DEFAULT 'waiting',
+ changed TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(node_id,family),
+ FOREIGN KEY(node_id) REFERENCES proxmox_nodes(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS dns_record_jobs (
+ service_id INT UNSIGNED PRIMARY KEY,
+ revision INT UNSIGNED NOT NULL,
+ payload TEXT NOT NULL,
+ state VARCHAR(16) NOT NULL DEFAULT 'queued',
+ FOREIGN KEY(service_id) REFERENCES project_services(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO managed_service_plans(kind,code,title,vcpu,ram_mib,disk_gib)
+VALUES ('shares','nas','Файловое хранилище',2,1536,3),('objects','nas','Объектное хранилище',2,1536,3)
+ON DUPLICATE KEY UPDATE code=VALUES(code);

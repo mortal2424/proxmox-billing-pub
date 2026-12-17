@@ -10,7 +10,8 @@ function enqueueVpn(PDO $db,int $owner,int $vpnId,mixed $selection,string $name,
 {
     if (!vpnQueueReady($db)) throw new DomainException('Администратору нужно обновить схему L3VPN');
     $ids=l3vpnNodeIds($selection);
-    $eligible=l3vpnCustomerNodes($db,$owner,l3vpnConfig($db));
+    $project=isset($GLOBALS['hv_project_scope'])?projectId():0;
+    $eligible=l3vpnCustomerNodes($db,$owner,l3vpnConfig($db),$vpnId?null:$project);
     if (array_diff($ids,array_keys($eligible))) throw new DomainException('Выберите доступные подготовленные ноды');
     if ($vpnId) {
         $vpn=l3vpnOwned($db,$vpnId,$owner);
@@ -23,7 +24,6 @@ function enqueueVpn(PDO $db,int $owner,int $vpnId,mixed $selection,string $name,
         if ($name===''||!mb_check_encoding($name,'UTF-8')||mb_strlen($name)>60||preg_match('/[[:cntrl:]]/u',$name)) throw new DomainException('Укажите название от 1 до 60 символов');
         $subnet=privateNetworkSubnet(trim($subnet));
     }
-    $project=isset($GLOBALS['hv_project_scope'])?projectId():0;
     $payload=json_encode([$vpnId,$ids,$name,$subnet,$project],JSON_THROW_ON_ERROR);
     $key=hash('sha256',$owner.'|'.$payload);
     $db->prepare('INSERT INTO l3vpn_jobs(user_id,payload,active_key,project_id) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)')->execute([$owner,$payload,$key,$project]);

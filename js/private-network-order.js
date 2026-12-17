@@ -6,6 +6,8 @@
         const primary=document.getElementById('network-select');
         network.disabled=Boolean(primary?.value.startsWith('private:'));
         if(network.disabled)network.value='0';
+        network.title=network.disabled?'Основной адаптер уже подключён к приватной сети. Внешний адаптер не создаётся.':'Дополнительная сеть на хосте ресурса';
+        network.options[0].textContent=network.disabled?'Только основная приватная сеть':'Без дополнительной сети';
         for (const option of network.options) {
             if (!option.dataset.zone) continue;
             option.disabled = option.dataset.zone !== zone.value;

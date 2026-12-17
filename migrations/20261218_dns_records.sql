@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS dns_record_jobs (
+ service_id INT UNSIGNED PRIMARY KEY,
+ revision INT UNSIGNED NOT NULL,
+ payload TEXT NOT NULL,
+ state VARCHAR(16) NOT NULL DEFAULT 'queued',
+ FOREIGN KEY(service_id) REFERENCES project_services(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

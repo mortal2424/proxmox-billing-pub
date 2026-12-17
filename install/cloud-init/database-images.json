@@ -1,0 +1,8 @@
+{
+  "mysql": {
+    "v1": "c3c79760b9bdb86ac60c677657f1ed6b228d575803fe515b04e1d649f74d2140"
+  },
+  "pgsql": {
+    "v1": "5afcb4670dd010d82860caf80ff40cf5038e29df4f9dbec681cb1b19aad29d9c"
+  }
+}

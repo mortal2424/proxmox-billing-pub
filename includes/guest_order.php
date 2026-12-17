@@ -39,7 +39,8 @@ function guestOrderContext(PDO $pdo, int $user_id): array
         WHERE user_id = $user_id AND status != 'deleted'
     ")->fetch();
 
-    return [$resourcePrices, $quota, $usage];
+    require_once __DIR__.'/service_capacity.php';
+    return [$resourcePrices, $quota, addServiceUsage($pdo,$user_id,$usage)];
 }
 
 function guestOrderZones(PDO $pdo, int $userId): array
@@ -90,11 +91,20 @@ function performGuestOrder(int $user_id, array $input): array
                 $privateNode=privateNetworkNode($pdo,(int)$privateNetwork['node_id'],$user_id);
                 if ($privateNetwork['state']!=='ready' || (!empty($privateNetwork['transport_port']) && ($privateNetwork['vpn_state']??null)!=='active') || (int)$privateNode['cluster_id']!==$zoneId) throw new DomainException('Выберите готовую изолированную сеть в выбранной зоне');
                 if ($privatePrimary) {
-                    if (!privateNetworkIsPrimaryReady($privateNetwork)) throw new DomainException('Для основной сети включите NAT и DHCP/DNS');
-                    privateNetworkServiceRpc($privateNode,$privateNetwork,'status');
+                    if (!privateNetworkIsPrimaryReady($privateNetwork)) throw new DomainException('Основная приватная сеть недоступна.');
+                    if ($privateNetwork['services_state']==='ready') privateNetworkServiceRpc($privateNode,$privateNetwork,'status');
                 }
             }
             $hostname = trim($input['hostname'] ?? '');
+            if (($input['dns_zone']??'')!=='') {
+                require_once __DIR__.'/dns_config.php';
+                $dnsId=filter_var($input['dns_zone'],FILTER_VALIDATE_INT);
+                if ($privatePrimary || !$dnsId || !isset(dnsGuestZones($pdo,$user_id,projectId())[$dnsId]))
+                    throw new DomainException('Выберите доступный домен проекта и внешнюю сеть.');
+                if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D',$hostname)
+                    || psRows($pdo,'SELECT 1 FROM dns_guest_links WHERE service_id=? AND label=?',[$dnsId,$hostname]))
+                    throw new DomainException('Имя недопустимо или занято в этом домене.');
+            }
             $password = $input['password'] ?? '';
             $confirmPassword = $input['confirm_password'] ?? '';
             if (!is_string($password) || !is_string($confirmPassword)) {
@@ -261,7 +271,7 @@ function performGuestOrder(int $user_id, array $input): array
                 foreach ($quota_errors as $error) {
                     $quota_message .= "<li>{$error}</li>";
                 }
-                $quota_message .= "</ul><br>Для увеличения квот обратитесь к администратору через <a href='https://homevlad.ru/templates/support.php' target='_blank'>тикет систему</a>.";
+                $quota_message .= "</ul><br>Для увеличения квот обратитесь к администратору через <a href='/templates/support.php'>тикет систему</a>.";
                 throw new Exception($quota_message);
             }
 
@@ -279,7 +289,7 @@ function performGuestOrder(int $user_id, array $input): array
                 ]);
                 if ($reason !== null) throw new DomainException($reason);
                 $placement = choosePlacement($pdo, $zoneId, $vmType, $networkPool, $storagePool,
-                    $media, (int)$total_cpu, (int)$total_ram, (int)$total_disk, $osType === 'windows', $cloudKey, null, $privateNetwork===null?null:(int)$privateNetwork['node_id'], $privatePrimary?$privateNetwork['bridge']:null);
+                    $media, (int)$total_cpu, (int)$total_ram, (int)$total_disk, $osType === 'windows', $cloudKey, null, $privateNetwork===null?null:(int)$privateNetwork['node_id'], $privatePrimary?$privateNetwork['bridge']:null,!empty($input['dns_zone']));
                 $node = $placement['node'];
                 $proxmoxApi = placementClient($node, $pdo);
                 $network = $placement['network'];
@@ -287,11 +297,13 @@ function performGuestOrder(int $user_id, array $input): array
                 $vmParams = [
                     'private_network_id' => $privateNetwork===null?0:(int)$privateNetwork['id'],
                     'private_network_primary' => $privatePrimary,
-                    'private_network_dns' => $privatePrimary?substr($privateNetwork['subnet'],0,strrpos($privateNetwork['subnet'],'.')).'.1':null,
+                    'private_manual_ip' => $privatePrimary && empty($privateNetwork['dhcp_enabled']),
+                    'private_network_dns' => $privatePrimary && !empty($privateNetwork['dhcp_enabled'])?substr($privateNetwork['subnet'],0,strrpos($privateNetwork['subnet'],'.')).'.1':null,
                     'order_request' => $input['order_request'] ?? null,
                     'project_id' => isset($GLOBALS['hv_project_scope'])?projectId():0,
                     'vm_type' => $vmType,
                     'hostname' => $hostname,
+                    'dns_zone' => (int)($input['dns_zone']??0),
                     'password' => $password,
                     'show_initial_password' => $generatedPassword,
                     'ssh_keys' => $sshKeys,

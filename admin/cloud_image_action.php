@@ -27,7 +27,7 @@ try {
         exit;
     }
     if (!$nodeId || !is_string($key) || !isset(cloudImageCatalog($pdo)[$key]) ||
-        !in_array($action, ['rename', 'import', 'hide', 'delete_file', 'upload', 'convert_mounted', 'register_existing'], true)) {
+        !in_array($action, ['reference', 'rename', 'import', 'hide', 'delete_file', 'upload', 'convert_mounted', 'register_existing'], true)) {
         throw new InvalidArgumentException('Неизвестный cloud-образ или действие');
     }
     if (!is_string($label) || mb_strlen(trim($label)) > 100 || preg_match('/[[:cntrl:]]/u', $label)) {
@@ -62,6 +62,19 @@ try {
         $api = placementClient($node, $pdo);
         $nodePath = '/nodes/' . rawurlencode($node['node_name']);
         $stores = $api->request('GET', $nodePath . '/storage');
+        if ($action==='reference') {
+            $target=is_string($storage)?(array_column($stores,null,'storage')[$storage]??[]):[];
+            if (!in_array($key,['windows-server-2022','windows-server-2025'],true) ||
+                !preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/D',(string)($target['storage']??'')) ||
+                empty($target['active']) || empty($target['enabled']) || !in_array('import',explode(',',$target['content']??''),true))
+                throw new InvalidArgumentException('Выберите активное хранилище Import.');
+            $stmt=$pdo->prepare("INSERT INTO windows_reference_jobs(node_id,image_key,storage,state) VALUES(?,?,?,'queued')
+                ON DUPLICATE KEY UPDATE storage=IF(state IN ('running','queued'),storage,VALUES(storage)),state=IF(state='running',state,'queued')");
+            $stmt->execute([$nodeId,$key,$storage]);
+            $_SESSION['cloud_image_notice']=['success','Передача эталона в очереди. Каталог заказов сохранён.'];
+            header('Location: image.php?type=cloud&node_id='.(int)$nodeId,true,303);
+            exit;
+        }
         if ($action === 'register_existing') {
             $inventory = cloudImportInventory([$api,'request'],$node['node_name'],$stores);
             $minimum = filter_input(INPUT_POST,'minimum_disk',FILTER_VALIDATE_INT,

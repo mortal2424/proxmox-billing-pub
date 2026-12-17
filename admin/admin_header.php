@@ -9,7 +9,12 @@ $finishingPage = in_array($adminWorkspacePage, [
     'vms.php', 'vm_add.php', 'vm_stats.php', 'docs_categories.php', 'docs_editor.php',
     'legal_info.php', 'monitoring.php', 'node_placement_pools.php', 'backup_restore.php',
 ], true);
-$servicePage = in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php', 'setup_node.php'], true);
+$integrationPage = in_array($adminWorkspacePage, ['captcha_settings.php','google_settings.php','yandex_disk.php'], true);
+if ($integrationPage) {
+    $integrationNonce = base64_encode(random_bytes(18));
+    header("Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$integrationNonce'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+}
+$servicePage = $integrationPage || in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php', 'setup_node.php'], true);
 $maintenancePage = in_array($adminWorkspacePage, ['settings.php', 'image.php', 'quotas.php', 'backup.php'], true);
 $recordListPage = in_array($adminWorkspacePage, [
     'users.php', 'nodes.php', 'payments.php', 'ticket.php',
@@ -27,7 +32,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <?php require __DIR__ . '/../includes/app_head.php'; ?>
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <?php if (!$integrationPage): ?><script src="https://code.jquery.com/jquery-3.6.0.min.js"></script><?php endif; ?>
 
     <link rel="stylesheet" href="/admin/css/admin_style.css">
     <link rel="stylesheet" href="/css/themes.css">
@@ -50,7 +55,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <?php if ($recordListPage || $maintenancePage || $finishingPage || $adminWorkspacePage === 'logs.php'): ?>
         <script src="/admin/js/admin-records.js?v=1" defer></script>
     <?php endif; ?>
-    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
+    <script<?= isset($integrationNonce) ? ' nonce="'.$integrationNonce.'"' : '' ?>>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=5" defer></script>
     <?php require_once __DIR__.'/../includes/cloud_background_head.php'; ?>
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">

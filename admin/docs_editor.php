@@ -824,7 +824,7 @@ require 'admin_header.php';
 
             <?php if ($action === 'edit'): ?>
                 <a href="/docs/docs.php?action=view&doc=<?= $doc['slug'] ?>"
-                   class="btn btn-secondary" target="_blank">
+                   class="btn btn-secondary">
                     <i class="fas fa-eye"></i> Просмотр
                 </a>
             <?php endif; ?>

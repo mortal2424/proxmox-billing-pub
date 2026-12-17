@@ -101,6 +101,11 @@ function homevladLicenseUsage(PDO $pdo): array
             SELECT a.cpu,a.ram,a.status FROM vms_admin a WHERE a.status <> 'deleted'
                 AND NOT EXISTS (SELECT 1 FROM vms v WHERE v.node_id=a.node_id AND v.vm_id=a.vm_id AND v.status <> 'deleted')
         ) licensed_guests")->fetch(PDO::FETCH_ASSOC);
+    require_once __DIR__.'/service_capacity.php';
+    if (serviceRuntimeReady($pdo)) {
+        $svc=$pdo->query('SELECT COUNT(*) AS vms_created, SUM(vcpu) AS vcpu, SUM(ram_mib) AS ram_mib, COUNT(*) AS vms_running FROM managed_instances')->fetch(PDO::FETCH_ASSOC);
+        foreach ($svc as $field=>$value) $guests[$field]+=(int)$value;
+    }
     return array_map('intval', $base + $guests);
 }
 

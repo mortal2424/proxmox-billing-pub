@@ -13,7 +13,9 @@ function privateNetworkServicesSchema(PDO $pdo, bool $apply=false): array
 
 function privateNetworkIsPrimaryReady(array $network): bool
 {
-    return $network['state']==='ready' && !empty($network['nat_enabled']) && !empty($network['dhcp_enabled']) && ($network['services_state']??'off')==='ready';
+    if ($network['state']!=='ready' || !empty($network['transport_port'])) return false;
+    $services=!empty($network['nat_enabled']) || !empty($network['dhcp_enabled']);
+    return ($network['services_state']??null)===($services?'ready':'off');
 }
 
 function privateNetworkServicePayload(array $network, bool $nat, bool $dhcp): array

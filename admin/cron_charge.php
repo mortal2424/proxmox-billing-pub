@@ -40,6 +40,11 @@ if (!$resourcePrices) {
     ];
 }
 
+require_once __DIR__.'/../includes/service_capacity.php';
+$serviceExclusion=serviceRuntimeReady($pdo)
+    ? "AND NOT EXISTS (SELECT 1 FROM managed_instances mi WHERE mi.node_id=v.node_id AND mi.vmid=v.vm_id AND v.vm_type='qemu')"
+    : '';
+
 // 2. Получаем все ВМ (и running, и stopped) с названием тарифа
 $vms = $pdo->query("
     SELECT v.*, u.id as user_id, u.balance, u.bonus_balance, 
@@ -48,7 +53,7 @@ $vms = $pdo->query("
     FROM vms v
     JOIN users u ON u.id = v.user_id
     LEFT JOIN tariffs t ON t.id = v.tariff_id
-    WHERE v.status IN ('running', 'stopped', 'suspended') AND v.admin_managed=0
+    WHERE v.status IN ('running', 'stopped', 'suspended') AND v.admin_managed=0 $serviceExclusion
 ")->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($vms as $vm) {

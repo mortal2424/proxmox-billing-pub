@@ -1,0 +1,14 @@
+[Unit]
+Description=HomeVlad private database
+After=local-fs.target
+ConditionPathExists=/var/lib/homevlad-db-ready
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/sbin/homevlad-db boot
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

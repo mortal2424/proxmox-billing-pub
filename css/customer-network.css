@@ -93,4 +93,45 @@
 .customer-map-node.route-online .customer-map-hint { fill:var(--mint-text,#157451); font-weight:700; }
 .customer-map-node.route-offline .customer-map-hint { fill:#dc5646; font-weight:700; }
 .customer-map-toolbar [data-probe]:disabled { opacity:.6; cursor:wait; }
-.customer-map-toolbar [data-route-report] { color:var(--workspace-muted,#657188); }
+.customer-topology { --map-accent:var(--mint-text,#327669); --map-line:var(--workspace-border,#dbe2ed); container-type:inline-size; }
+.customer-topology .customer-network-toolbar { align-items:center; gap:12px; }
+.customer-topology .customer-network-toolbar :is(input,select) { height:40px;min-height:0;margin:0;box-sizing:border-box; }
+.customer-topology .customer-network-toolbar select { width:auto;min-width:165px; }
+.customer-topology .map-search { position:relative; margin:0 0 0 auto; min-width:0; }
+.map-search i { position:absolute; left:13px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.65 }
+.customer-topology .map-search input { padding-left:36px; width:100% }
+.customer-topology :is(.customer-network-views,.map-actions) { display:inline-flex;gap:3px;padding:3px;margin:0;background:var(--workspace-table,#eff3f7);border-radius:10px; }
+.customer-topology :is(.customer-network-views,.customer-map-toolbar) button { display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;min-height:34px;border-radius:7px;position:relative; }
+.customer-topology .customer-network-views button[aria-pressed=true],.customer-topology .map-check button { background:#347669;color:white; }
+.customer-topology .map-actions button { width:35px;padding:0; }
+.customer-topology .map-actions button[aria-pressed=true],.customer-topology :is(.map-actions,.customer-network-views) button:not([aria-pressed=true]):hover { background:var(--workspace-surface,#fff);color:var(--map-accent);box-shadow:0 1px 4px #13274116; }
+.customer-topology .customer-network-legend { margin:14px 0;padding-bottom:14px;border-bottom:1px solid var(--map-line); }
+.customer-topology .customer-map-toolbar { align-items:center;gap:10px;margin-bottom:12px; }
+.map-check { position:relative;margin-left:auto; }
+.customer-topology .map-check button { min-height:40px;padding:0 16px; }
+.map-check button:hover { filter:brightness(.95); }
+.map-check button:disabled i { animation:map-busy 1.2s linear infinite; }
+@keyframes map-busy { to {transform:rotate(360deg)} }
+.map-actions [data-tip]::after,.map-check [data-route-report] {
+    position:absolute;top:calc(100% + 8px);left:0;z-index:10;background:#1c293e;color:white;
+    box-shadow:0 4px 12px #10243c24;border-radius:7px;padding:8px 11px;width:max-content;
+    max-width:min(240px,70vw);line-height:1.45;font-size:13px;font-weight:500;white-space:normal;
+    pointer-events:none;opacity:0;visibility:hidden;text-align:left;
+}
+.map-actions [data-tip]::after {content:attr(data-tip)}
+.map-check [data-route-report] {left:auto;right:0}
+.map-actions [data-tip]:is(:hover,:focus-visible)::after,.map-check:hover [data-route-report],.map-check:has(:focus-visible) [data-route-report] {opacity:1;visibility:visible;transition:opacity .15s .15s}
+@container (max-width:660px) {
+    .customer-topology .customer-network-toolbar select {flex:1;min-width:130px}
+    .customer-topology .map-search {flex:1 0 100%;max-width:none}
+    .customer-topology .customer-network-legend {gap:8px 14px}
+    .customer-topology .customer-network-legend li {font-size:12px}
+    .customer-map-toolbar .map-actions:nth-child(2) [data-tip]::after {left:auto;right:0}
+}
+@container (max-width:460px) {
+    .customer-topology .map-check,.customer-topology .map-check button {width:100%}
+    .customer-topology .customer-map-toolbar {justify-content:space-between}
+    .customer-topology .customer-network-views {flex:1 0 100%;box-sizing:border-box}
+    .customer-topology .customer-network-views button {flex:1}
+    .customer-topology .map-check [data-route-report] {max-width:90%;box-sizing:border-box}
+}

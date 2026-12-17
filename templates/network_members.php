@@ -1,5 +1,5 @@
 <?php if (!isset($connected,$network,$isReady)) exit; ?>
-<?php foreach ($connected as $m): ?><div class="pn-member"><div><strong><?= pnEscape($m['hostname']??'Ресурс удалён из панели') ?></strong><small><?= pnEscape($m['slot'].($m['slot']==='net0'?' · основной':'')) ?> · <?= pnEscape($m['mac']) ?><?= $m['state']==='ready'?'':' · требуется проверка подключения' ?></small></div><?php if ($m['hostname']!==null && $isReady && ($m['slot']!=='net0' || $m['vm_type']==='qemu')): ?>
+<?php foreach ($connected as $m): ?><div class="pn-member"><div><strong><?= pnEscape($m['hostname']??'Ресурс удалён из панели') ?></strong><small><?= pnEscape($m['slot'].($m['slot']==='net0'?' · основной':'')) ?> · <?= pnEscape($m['mac']) ?><?= $m['state']==='ready'?'':' · требуется проверка подключения' ?></small></div><?php if ($m['hostname']!==null && $isReady): ?>
 <div class="pn-member-actions">
 <?php if ($ipReady && $vpn && $vpn['state']==='active' && $m['vm_type']==='qemu' && $m['state']==='ready'): ?>
 <form method="post" data-vpn-ip id="vpn-member-<?= (int)$network['id'] ?>-<?= (int)$m['vm_record_id'] ?>">

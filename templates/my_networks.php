@@ -115,7 +115,7 @@ function pnFields(string $action, int $networkId=0): void { ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=14"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
 <link rel="stylesheet" href="/css/private-networks.css?v=7"><link rel="stylesheet" href="/css/customer-network.css?v=1">
-<link rel="stylesheet" href="/css/network-list.css?v=1">
+<link rel="stylesheet" href="/css/network-list.css?v=2">
 </head><body<?= $workspaceLite?' class="workspace"':'' ?>>
 <?php if ($workspaceLite): require __DIR__.'/headers/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; else: require __DIR__.'/headers/user_header.php'; require __DIR__.'/headers/user_sidebar.php'; endif; ?>
 <main class="private-networks">
@@ -125,13 +125,15 @@ $networks=array_diff_key($networkIndex,$vpnByNetwork);
 ?>
 <header class="pn-heading net-top"><h1>Мои сети</h1>
 <a class="pn-button pn-secondary" href="/templates/network_topology.php"><i class="fas fa-project-diagram"></i> Топология</a>
-<details class="net-new"><summary class="pn-button"><i class="fas fa-plus"></i> Создать сеть</summary>
+<?php $createNode=(int)($_GET['create_node']??0); if (!isset($nodes[$createNode])) $createNode=0; ?>
+<details class="net-new" <?= $createNode?'open':'' ?>><summary class="pn-button"><i class="fas fa-plus"></i> Создать сеть</summary>
 <div class="pn-card net-picker">
 <?php if ($ready): ?>
-<details class="pn-service-disclosure"><summary>Приватная сеть на одной ноде</summary><div class="net-inner"><p class="pn-muted">Выберите хост. Подключать можно только свои ресурсы на этом хосте.</p><div class="pn-info"><i class="fas fa-shield-halved" aria-hidden="true"></i><div><strong>Приватная сеть на одном хосте</strong><p>По умолчанию сеть связывает только ваши ВМ. Включите NAT для выхода в Интернет через Proxmox и DHCP/DNS для автоматических адресов. Сеть с обоими включёнными сервисами доступна как основная при создании ВМ. Дополнительный адаптер сохраняет существующее подключение гостя.</p></div></div><form method="post" class="pn-create"><?php pnFields('create'); ?><label for="pn-name">Название</label><input id="pn-name" name="name" maxlength="60" placeholder="Например, База данных" required><label for="pn-node">Нода</label><select id="pn-node" name="node_id" required><option value=""><?= $nodes?'Выберите хост':'Нет нод с вашими ресурсами' ?></option><?php foreach ($nodes as $node): ?><option value="<?= (int)$node['id'] ?>"><?= pnEscape($node['zone'].' · '.$node['node_name']) ?></option><?php endforeach; ?></select><label for="pn-subnet">Подсеть для ручной настройки</label><input id="pn-subnet" name="subnet" value="10.42.0.0/24" required><small>Например, 10.42.0.10/24 и 10.42.0.11/24 внутри ВМ. Шлюз не указывайте. Выберите подсеть, не совпадающую с основной сетью ВМ.</small><button class="pn-button" <?= count($networks)>=10 || !$nodes?'disabled':'' ?>>Создать изолированную сеть</button></form></div></details>
+<details name="network-create-type" class="pn-service-disclosure" <?= $createNode?'open':'' ?>><summary><i class="fas fa-lock" aria-hidden="true"></i> Приватная сеть на одной ноде</summary><div class="net-inner"><p class="pn-muted">Выберите хост. Подключать можно только свои ресурсы на этом хосте.</p><div class="pn-info"><i class="fas fa-shield-halved" aria-hidden="true"></i><div><strong>Приватная сеть на одном хосте</strong><p>По умолчанию сеть связывает только ваши ВМ. Включите NAT для выхода в Интернет через Proxmox и DHCP/DNS для автоматических адресов. Без DHCP адрес в основной сети настройте вручную. Дополнительный адаптер сохраняет существующее подключение гостя.</p></div></div><form method="post" class="pn-create"><?php pnFields('create'); ?><label for="pn-name">Название</label><input id="pn-name" name="name" maxlength="60" placeholder="Например, База данных" required><label for="pn-node">Нода</label><select id="pn-node" name="node_id" required><option value=""><?= $nodes?'Выберите хост':'Нет нод с вашими ресурсами' ?></option><?php foreach ($nodes as $node): ?><option value="<?= (int)$node['id'] ?>" <?= $createNode===(int)$node['id']?'selected':'' ?>><?= pnEscape($node['zone'].' · '.$node['node_name']) ?></option><?php endforeach; ?></select><label for="pn-subnet">Подсеть для ручной настройки</label><input id="pn-subnet" name="subnet" value="10.42.0.0/24" required><small>Например, 10.42.0.10/24 и 10.42.0.11/24 внутри ВМ. Шлюз не указывайте. Выберите подсеть, не совпадающую с основной сетью ВМ.</small><button class="pn-button" <?= count($networks)>=10 || !$nodes?'disabled':'' ?>>Создать изолированную сеть</button></form></div></details>
 <?php endif ?>
-    <?php $canRequestVpn=$vpnReady && count($vpnChoices)>=2; ?>
-    <details class="pn-service-disclosure pn-vpn-create">
+    <?php $creationNodes=array_intersect_key($vpnChoices,$nodes);
+       $canRequestVpn=count($creationNodes)>=2; ?>
+    <details name="network-create-type" class="pn-service-disclosure pn-vpn-create">
         <summary><i class="fas fa-plus" aria-hidden="true"></i><span>Межзонная сеть L3VPN</span></summary>
         <form method="post" class="pn-service-settings" data-vpn-create>
             <?php pnFields('vpn_create'); ?>
@@ -139,8 +141,7 @@ $networks=array_diff_key($networkIndex,$vpnByNetwork);
             <label for="vpn-subnet">Подсеть /24</label><input id="vpn-subnet" name="subnet" placeholder="10.42.0.0/24" required>
             <fieldset>
                 <legend>Минимум две ноды одной или разных зон</legend>
-                <?php if (!$vpnChoices): ?><p class="pn-muted">Доступных нод с настроенным мостом пока нет.</p><?php endif; ?>
-                <?php foreach ($vpnChoices + $nodes as $node): $eligible=isset($vpnChoices[$node['id']]); ?>
+                <?php foreach ($nodes as $node): $eligible=isset($vpnChoices[$node['id']]); ?>
                     <label class="pn-vpn-node">
                         <input type="checkbox" name="vpn_nodes[]" value="<?= (int)$node['id'] ?>"
                                data-zone="<?= (int)$node['cluster_id'] ?>"<?= $eligible?'':' disabled' ?>>
@@ -152,11 +153,11 @@ $networks=array_diff_key($networkIndex,$vpnByNetwork);
             <?php if (!$vpnReady || !$vpnConfig): ?>
                 <p class="pn-muted" id="vpn-request-help">Администратору нужно выбрать внешний vmbr-мост в настройках нод. После настройки здесь можно создать сеть.</p>
             <?php elseif (!$canRequestVpn): ?>
-                <p class="pn-muted" id="vpn-request-help">Нужны минимум две подготовленные ноды с внешним мостом.</p>
+                <p class="pn-muted" id="vpn-request-help">Доступно нод в проекте — <?= count($creationNodes) ?>. Для L3VPN нужны ВМ или контейнеры проекта минимум на двух подготовленных нодах.</p>
             <?php else: ?>
-                <p class="pn-muted" id="vpn-request-help">Панель выберет первый общий свободный VLAN (кроме VLAN 1), создаст его на выбранных нодах и откроет тикет для соединения на внешнем оборудовании.</p>
+                <p hidden id="vpn-request-help">Панель выберет первый общий свободный VLAN (кроме VLAN 1), создаст его на выбранных нодах и откроет тикет для соединения на внешнем оборудовании.</p>
             <?php endif; ?>
-            <button class="pn-button" aria-describedby="vpn-request-help"<?= $canRequestVpn?'':' disabled' ?>>Создать VLAN и открыть тикет</button>
+            <button class="pn-button" title="Панель выберет общий свободный VLAN, создаст интерфейсы и откроет тикет для настройки связи." aria-describedby="vpn-request-help"<?= $canRequestVpn?'':' disabled' ?>>Создать VLAN и открыть тикет</button>
         </form>
     </details>
 
@@ -222,4 +223,4 @@ $networks=array_diff_key($networkIndex,$vpnByNetwork);
 .pn-member-actions .pn-button[hidden]{display:none!important}
 .pn-member-actions .pn-button i{margin-right:7px}
 </style>
-<script src="/js/l3vpn-guest-ip.js?v=1" defer></script><script src="/js/private-networks.js?v=5" defer></script><script src="/js/customer-network.js?v=1" defer></script><script src="/js/network-list.js?v=1" defer></script></body></html>
+<script src="/js/l3vpn-guest-ip.js?v=1" defer></script><script src="/js/private-networks.js?v=5" defer></script><script src="/js/customer-network.js?v=7" defer></script><script src="/js/network-list.js?v=2" defer></script></body></html>

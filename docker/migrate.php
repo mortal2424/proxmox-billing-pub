@@ -80,6 +80,45 @@ function dockerUpgrade(PDO $db): void
         '005-project-names' => [static function () use ($db) {
             dockerSql($db,'migrations/20261216_rename_projects.sql');
         }, ['users'=>'personal_project_name']],
+        '006-managed-services' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261217_managed_services.sql');
+        }, ['managed_services'=>'id,user_id,project_id,kind,revision,spec,state,artifact',
+            'managed_service_jobs'=>'service_id,revision,available_at,lease',
+            'managed_service_plans'=>'kind,code,hourly_price']],
+        '007-service-runtime' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261217_service_runtime.sql');
+        }, ['managed_service_nodes'=>'node_id,template_vmid,enabled','managed_instances'=>'id,service_id,paid_until,marker',
+            'managed_service_charges'=>'instance_id,period_start,cents']],
+        '008-service-images' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261217_service_images.sql');
+        }, ['service_image_jobs'=>'node_id,desired,installed,installed_vmid,state,changed']],
+        '009-managed-databases' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261217_managed_databases.sql');
+        }, ['managed_database_templates'=>'node_id,engine,template_vmid,version']],
+        '010-database-runtime' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_database_runtime.sql');
+        }, ['proxmox_clusters'=>'service_flags','managed_db_tasks'=>'operation,state','managed_db_accounts'=>'db_name,login,secret','managed_db_stats'=>'last_backup']],
+        '011-database-images' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_database_images.sql');
+        }, ['database_image_jobs'=>'node_id,engine,desired,installed,installed_vmid,state,changed']],
+        '012-windows-references' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_windows_references.sql');
+        }, ['windows_reference_jobs'=>'node_id,image_key,storage,state,changed']],
+        '013-project-services' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_project_services.sql');
+        }, ['project_services'=>'id,kind,state','project_secret_versions'=>'sealed','dns_config'=>'nameservers,reverse_zones','dns_guest_links'=>'guest_id,service_id,label']],
+        '014-dns-sync' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_dns_sync.sql');
+        }, ['dns_guest_sync'=>'guest_id,zone_name,label,applied,checked_at,status']],
+        '015-node-services' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_node_services.sql');
+        }, ['proxmox_nodes'=>'service_profile','node_service_cleanup'=>'node_id,family,identity_hash,state']],
+        '016-dns-records' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_dns_records.sql');
+        }, ['dns_record_jobs'=>'service_id,revision,payload,state']],
+        '017-storage' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261218_storage.sql');
+        }, ['managed_service_plans'=>'kind,code,hourly_price']],
     ];
     if (array_diff($done,array_keys($steps))) throw new RuntimeException('Unknown schema version. Check image version before downgrade.');
     foreach ($steps as $id=>[$apply,$tables]) {

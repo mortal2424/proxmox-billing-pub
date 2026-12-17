@@ -53,7 +53,7 @@ if ($workspaceCurrent === 'vm_settings.php') {
 </header>
 <script src="/js/cabinet-dialogs.js?v=3" defer></script>
 <script src="/js/workspace-navigation.js?v=2" defer></script>
-<script>
+<script<?= isset($integrationNonce) ? ' nonce="'.$integrationNonce.'"' : '' ?>>
 (() => {
     const menus = document.querySelectorAll('.portal-account details');
     menus.forEach(menu => {

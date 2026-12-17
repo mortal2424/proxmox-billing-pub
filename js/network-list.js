@@ -28,6 +28,17 @@ for (const card of document.querySelectorAll('[data-vpn-card]')) {
     }
     row.before(actions);
 }
+const networkMenu = document.querySelector('.net-new');
+if (networkMenu) {
+    document.addEventListener('click', event => {
+        if (networkMenu.open && !networkMenu.contains(event.target)) networkMenu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !networkMenu.open || event.defaultPrevented) return;
+        networkMenu.open = false;
+        networkMenu.querySelector('summary').focus();
+    });
+}
 function revealNetwork() {
     const target = document.getElementById(location.hash.slice(1));
     if (!target?.closest('.private-networks')) return;

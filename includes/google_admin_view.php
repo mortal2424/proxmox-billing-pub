@@ -60,20 +60,13 @@ try {
     error_log('Google settings write failed: ' . $error::class . ' / ' . $driver);
     $message = 'Не удалось сохранить настройки Google. Попробуйте ещё раз.';
 }
+$pdo = $db;
+$title = 'Вход через Google | HomeVlad Cloud';
+require __DIR__.'/../admin/admin_header.php';
+require __DIR__.'/../admin/admin_sidebar.php';
 ?>
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Вход через Google</title>
-<link rel="stylesheet" href="/admin/css/admin-workspace.css?v=2">
-<link rel="stylesheet" href="/admin/css/admin-services.css?v=1">
-<link rel="stylesheet" href="/admin/css/admin-finish.css?v=1">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
-</head>
-<body class="aw-login-settings"><main class="aw-service-page">
-<header class="aw-titlebar"><h1>Вход через Google</h1><a class="aw-button" target="_top" href="<?= $escape($backUrl) ?>">Настройки панели</a></header>
+<main class="aw-main aw-service-page">
+<header class="aw-titlebar"><h1>Вход через Google</h1><a class="aw-button" href="<?= $escape($backUrl) ?>">Настройки панели</a></header>
 <section class="aw-card">
 <header class="aw-card-head"><h2>Подключение Google OAuth</h2></header>
 <div class="aw-service-form">
@@ -93,5 +86,5 @@ try {
 <?php if ($config['secret_box'] !== ''): ?><p>Секрет сохранён. При том же Client ID поле можно оставить пустым.</p><?php endif; ?>
 <button type="submit" class="aw-primary">Сохранить</button>
 </form>
-</div></section></main></body>
-</html>
+</div></section></main>
+<?php require __DIR__.'/../admin/admin_footer.php'; ?>

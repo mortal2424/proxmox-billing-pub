@@ -23,39 +23,43 @@ header('Cache-Control: no-store');
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1"><?php endif; ?>
 <link rel="stylesheet" href="/css/private-networks.css?v=5">
-<link rel="stylesheet" href="/css/customer-network.css?v=4">
+<link rel="stylesheet" href="/css/customer-network.css?v=5">
 </head>
 <body<?= $workspaceLite?' class="workspace"':'' ?>>
 <?php if ($workspaceLite): require __DIR__.'/headers/workspace_nav.php'; ?><div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; else: require __DIR__.'/headers/user_header.php'; require __DIR__.'/headers/user_sidebar.php'; endif; ?>
 <main class="private-networks" id="network-topology">
 <header class="pn-heading"><div><h1>Топология сети</h1></div><a class="pn-button pn-secondary" href="/templates/my_networks.php">Мои сети</a></header>
 <section class="pn-card customer-topology" aria-label="Схема подключений">
-    <div class="customer-network-views" role="group" aria-label="Вид топологии">
-        <button type="button" data-network-view="tree" aria-controls="network-tree" aria-pressed="false">Схема</button>
-        <button type="button" data-network-view="map" aria-controls="network-map" aria-pressed="true">Граф</button>
-    </div>
     <div class="customer-network-toolbar">
-        <label>Тип сети <select data-network-kind><option value="">Все сети</option><option value="external">Внешние</option><option value="private">Изолированные</option><option value="vpn">L3VPN</option></select></label>
-        <label>Поиск по сети или ресурсу <input type="search" data-network-search></label>
+        <div class="customer-network-views" role="group" aria-label="Вид топологии">
+            <button type="button" data-network-view="map" aria-controls="network-map" aria-pressed="true"><i class="fas fa-diagram-project" aria-hidden="true"></i> Граф</button>
+            <button type="button" data-network-view="tree" aria-controls="network-tree" aria-pressed="false"><i class="fas fa-sitemap" aria-hidden="true"></i> Схема</button>
+        </div>
+        <select data-network-kind aria-label="Тип сети"><option value="">Все сети</option><option value="external">Внешние</option><option value="private">Изолированные</option><option value="vpn">L3VPN</option></select>
+        <label class="map-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" data-network-search placeholder="Поиск по сети или ресурсу" aria-label="Поиск по сети или ресурсу"></label>
     </div>
     <ul class="customer-network-legend">
         <li class="network-external">Внешняя сеть</li><li class="network-private">Изолированная сеть</li><li class="network-vpn">L3VPN</li><li class="network-unconfirmed">Подключение не подтверждено</li>
     </ul>
-    <p class="pn-muted">Линии показывают подключения. Зелёная метка — есть выход по IPv4, красная — проверка не прошла, серая — нет данных. Для ВМ и LXC проверяется TCP 443, для CHR — последний отчёт RouterOS о двух ping-проверках. Нажмите на ресурс, чтобы увидеть подробности.</p>
     <p data-network-progress class="pn-muted" role="status">Проверяем адаптеры ресурсов…</p>
     <div id="network-tree" data-network-graph hidden></div>
     <div id="network-map" data-csrf="<?= htmlspecialchars($_SESSION['route_csrf'],ENT_QUOTES) ?>" data-owner="<?= (int)$_SESSION['user']['id'] ?>-<?= projectId() ?>">
         <div class="customer-map-toolbar" role="group" aria-label="Управление графом">
-            <button type="button" data-map-zoom="out" aria-label="Уменьшить масштаб">−</button>
-            <button type="button" data-map-zoom="in" aria-label="Увеличить масштаб">+</button>
-            <button type="button" data-map-zoom="fit">Вместить граф</button>
-            <button type="button" data-probe>Проверить интернет</button>
-            <small data-route-report role="status"></small>
-            <button type="button" data-map-reset>Сбросить расположение</button>
-            <button type="button" data-map-labels aria-pressed="true">Подписи</button>
+            <div class="map-actions">
+                <button type="button" data-map-zoom="out" aria-label="Уменьшить масштаб" data-tip="Уменьшить масштаб"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                <button type="button" data-map-zoom="in" aria-label="Увеличить масштаб" data-tip="Увеличить масштаб"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                <button type="button" data-map-zoom="fit" aria-label="Вместить граф" data-tip="Вместить граф"><i class="fas fa-expand" aria-hidden="true"></i></button>
+            </div>
+            <div class="map-actions">
+                <button type="button" data-map-labels aria-pressed="true" aria-label="Показать или скрыть подписи" data-tip="Показать или скрыть подписи"><i class="fas fa-font" aria-hidden="true"></i></button>
+                <button type="button" data-map-reset aria-label="Сбросить расположение узлов" data-tip="Сбросить расположение узлов"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
+            </div>
+            <span class="map-check">
+                <button type="button" data-probe aria-describedby="probe-result"><i class="fas fa-globe" aria-hidden="true"></i> Проверить интернет</button>
+                <small data-route-report id="probe-result" role="status">ВМ и LXC — TCP 443. Для CHR используется последний отчёт RouterOS.</small>
+            </span>
         </div>
-        <p id="network-map-help" class="pn-muted">Перемещайте значки мышью или стрелками. Нажмите на узел, чтобы посмотреть подключения.</p>
-        <div class="customer-map-viewport" tabindex="0" role="region" aria-label="Граф сети" aria-describedby="network-map-help">
+        <div class="customer-map-viewport" tabindex="0" role="region" aria-label="Граф сети">
             <svg data-map-canvas aria-label="Связи сетей и ресурсов"></svg>
         </div>
         <section class="customer-map-details" data-map-details hidden aria-label="Сведения об узле" aria-live="polite"></section>
@@ -66,6 +70,6 @@ header('Cache-Control: no-store');
 <script type="application/json" id="customer-network-data"><?= json_encode($networkView,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR) ?></script>
 </main>
 <?php if ($workspaceLite): ?></div><?php endif; ?>
-<script src="/js/customer-network.js?v=6" defer></script>
+<script src="/js/customer-network.js?v=8" defer></script>
 </body>
 </html>

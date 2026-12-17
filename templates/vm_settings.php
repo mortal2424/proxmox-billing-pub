@@ -851,7 +851,7 @@ if (!$passwordUnavailable) try {
             background: linear-gradient(90deg, transparent, rgba(13, 148, 136, 0.5), transparent);
         }
     </style>
-<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/vm-settings-workspace.css?v=2"><script src="/js/vm-settings-layout.js?v=2" defer></script><?php endif; ?>
+<?php if ($workspaceLite): ?><link rel="stylesheet" href="/css/vm-settings-workspace.css?v=3"><script src="/js/panel-dialog.js?v=165" defer></script><script src="/js/vm-settings-layout.js?v=3" defer></script><?php endif; ?>
 </head>
 <body<?= $workspaceLite ? ' class="workspace vm-settings-page"' : '' ?>>
     <?php if ($workspaceLite): ?>
@@ -911,7 +911,9 @@ if (!$passwordUnavailable) try {
                 <button type="button" data-layout="tabs" title="Горизонтальные вкладки" aria-label="Горизонтальные вкладки" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v5M15 4v5"/></svg></button>
                 <button type="button" data-layout="sections" title="Разделы слева" aria-label="Разделы слева" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M3 9h6M3 14h6"/></svg></button>
                 <button type="button" data-layout="form" title="Единая форма" aria-label="Единая форма" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h10"/></svg></button>
-            </div></div><div class="vm-settings-shell"><nav class="vm-settings-navigation" aria-label="Разделы настроек ВМ"></nav><?php endif; ?>
+            </div></div><div class="vm-settings-shell"><nav class="vm-settings-navigation" aria-label="Разделы настроек ВМ"><?php if (!projectReadOnly()): ?>
+                <a class="vm-console-link" href="/templates/vnc_console.php?node_id=<?= (int)$vm['node_id'] ?>&amp;vm_id=<?= (int)$vm['vm_id'] ?>&amp;redirect=1" target="_blank" rel="noopener" data-panel-dialog="Консоль <?= $vm['vm_type']==='lxc'?'LXC':'QEMU' ?>" data-panel-dialog-wide title="Открыть консоль <?= $vm['vm_type']==='lxc'?'LXC':'QEMU' ?>"><i class="fas fa-terminal" aria-hidden="true"></i> VNC</a>
+            <?php endif ?></nav><?php endif; ?>
             <div class="settings-grid">
                 <section class="settings-card" id="guest-password">
                     <div class="card-header"><h5><i class="fas fa-key"></i> Доступ к гостю</h5></div>
@@ -1441,7 +1443,7 @@ if (!$passwordUnavailable) try {
             </h6>
             <div class="network-info">
                 <div class="network-info-item">
-                    <strong>${vmType === 'qemu' ? 'MAC' : 'Имя'}</strong>
+                    <strong>${net.mac ? 'MAC' : 'Имя'}</strong>
                     <div>${guestHtml(net.mac || net.name || 'N/A')}</div>
                 </div>
                 <div class="network-info-item">
@@ -1467,7 +1469,7 @@ if (!$passwordUnavailable) try {
 
         div.innerHTML = networkContent;
         const slot = String(net.id ?? '').replace(/^net/, '');
-        if (/^[1-9][0-9]?$/.test(slot) || (vmType === 'qemu' && slot === '0')) {
+        if (/^(?:0|[1-9][0-9]?)$/.test(slot)) {
             const form = document.createElement('form');
             form.method = 'POST';
             form.innerHTML = `
@@ -1481,7 +1483,7 @@ if (!$passwordUnavailable) try {
             form.appendChild(csrf);
             form.addEventListener('submit', event => {
                 const message = lastNetwork
-                    ? 'Удалить последний интерфейс? ВМ останется без сети. SSH и RDP перестанут работать. Войти можно будет через VNC.'
+                    ? 'Удалить последний интерфейс? Ресурс останется без сети. SSH и RDP перестанут работать. Останется доступ через консоль.'
                     : 'Удалить интерфейс net' + slot + '? Соединения через него прервутся.';
                 if (!window.confirm(message)) {
                     event.preventDefault();
@@ -1562,6 +1564,11 @@ if (!$passwordUnavailable) try {
             for (const item of managed.filter(item => item.kind === kind)) {
                 group.append(new Option(item.name + ' · ' + item.subnet, 'managed:' + item.id));
             }
+            if (kind==='private' && !group.children.length) {
+                const empty = new Option('Нет свободных сетей проекта на этой ноде', '');
+                empty.disabled=true;
+                group.append(empty);
+            }
             if (group.children.length) select.append(group);
         }
         if (!select.options.length) select.append(new Option('Нет доступных сетей', ''));
@@ -1570,7 +1577,11 @@ if (!$passwordUnavailable) try {
         help.className = 'text-muted';
         help.style.display = 'block';
         help.style.marginTop = '8px';
-        help.innerHTML = 'Сеть можно подключить во время работы. После подключения настройте адаптер в ОС. L3VPN появится после подтверждения связности. <a href="/templates/my_networks.php">Мои сети →</a>';
+        select.title='Локальная сеть доступна только на своей ноде в текущем проекте. L3VPN доступна после подтверждения связности.';
+        const createNetwork=document.createElement('a');
+        createNetwork.href='/templates/my_networks.php?create_node=<?= (int)$vm['node_id'] ?>';
+        createNetwork.textContent='Создать приватную сеть на ' + <?= json_encode($vm['node_name'], JSON_HEX_TAG) ?>;
+        help.append(createNetwork);
         select.after(help);
         const syncSlot = () => {
             const auto = select.value.startsWith('managed:');

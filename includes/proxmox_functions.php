@@ -198,7 +198,7 @@ class ProxmoxAPI {
         $config=$this->apiClient->request('GET',$path);
         if (empty($config['digest'])) throw new RuntimeException('Не получена версия конфигурации ВМ');
         if (!empty($params['private_network_primary'])) {
-            if (!privateNetworkIsPrimaryReady($network)) throw new DomainException('NAT и DHCP/DNS основной сети недоступны');
+            if (!privateNetworkIsPrimaryReady($network)) throw new DomainException('Основная приватная сеть недоступна');
             if (!preg_match('/(?:^|,)(?:virtio|hwaddr)=([A-Fa-f0-9:]{17})(?:,|$)/',(string)($config['net0']??''),$match)) throw new RuntimeException('Не получен MAC основного адаптера');
             $mac=strtoupper($match[1]);
             if (!preg_match('/(?:^|,)bridge='.preg_quote($network['bridge'],'/').'(?:,|$)/',$config['net0'])) throw new DomainException('Основной адаптер не подключён к выбранной сети');
@@ -494,6 +494,12 @@ class ProxmoxAPI {
         if (!empty($params['project_id'])) {
             $this->pdo->prepare('UPDATE vms SET project_id=? WHERE id=? AND user_id=?')
                 ->execute([$params['project_id'],$guestId,$params['user_id']]);
+            if (!empty($params['dns_zone'])) {
+                $link=$this->pdo->prepare("INSERT INTO dns_guest_links(guest_id,service_id,label)
+                    SELECT ?,id,? FROM project_services WHERE id=? AND kind='dns' AND state='active' AND owner_id=? AND project_id=?");
+                $link->execute([$guestId,$params['hostname'],$params['dns_zone'],$params['user_id'],$params['project_id']]);
+                if (!$link->rowCount()) throw new DomainException('Домен проекта недоступен.');
+            }
         }
         saveGuestInstallImage($this->pdo, $guestId, $imageName);
         if (!empty($params['show_initial_password'])) {
@@ -671,19 +677,20 @@ private function createLicensedLXC($params) {
                 $netString .= ",tag=1";
             }*/
         } else {
-            $netString = "name=eth0,bridge={$network},ip=dhcp,firewall=1";
+            $ipMode = !empty($params['private_manual_ip']) ? 'manual' : 'dhcp';
+            $netString = "name=eth0,bridge={$network},ip={$ipMode},firewall=1";
         }
 
         $netCmd = "pct set {$vmid} --net0 " . escapeshellarg($netString);
         error_log("[LXC Creation] Setting network: {$netCmd}");
         $this->execSSHCommand($netCmd);
 
-        // Настройка DNS серверов (Яндекс DNS)
-        $dnsServers = $params['private_network_dns']??"77.88.8.88 77.88.8.2";
-        if (isset($params['private_network_dns']) && !filter_var($dnsServers,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)) throw new InvalidArgumentException('Некорректный DNS приватной сети');
-        $dnsCmd = "pct set {$vmid} --nameserver ".escapeshellarg($dnsServers);
-        error_log("[LXC Creation] Setting DNS: {$dnsCmd}");
-        $this->execSSHCommand($dnsCmd);
+        if (empty($params['private_manual_ip'])) {
+            $dnsServers = $params['private_network_dns']??"77.88.8.88 77.88.8.2";
+            if (isset($params['private_network_dns']) && !filter_var($dnsServers,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4)) throw new InvalidArgumentException('Некорректный DNS приватной сети');
+            $dnsCmd = "pct set {$vmid} --nameserver ".escapeshellarg($dnsServers);
+            $this->execSSHCommand($dnsCmd);
+        }
 
         // Альтернативный вариант - через конфигурационный файл
         // $this->execSSHCommand("pct exec {$vmid} -- bash -c 'echo \"nameserver 77.88.8.88\" > /etc/resolv.conf'");
@@ -718,6 +725,12 @@ private function createLicensedLXC($params) {
         if (!empty($params['project_id'])) {
             $this->pdo->prepare('UPDATE vms SET project_id=? WHERE id=? AND user_id=?')
                 ->execute([$params['project_id'],$guestId,$params['user_id']]);
+            if (!empty($params['dns_zone'])) {
+                $link=$this->pdo->prepare("INSERT INTO dns_guest_links(guest_id,service_id,label)
+                    SELECT ?,id,? FROM project_services WHERE id=? AND kind='dns' AND state='active' AND owner_id=? AND project_id=?");
+                $link->execute([$guestId,$params['hostname'],$params['dns_zone'],$params['user_id'],$params['project_id']]);
+                if (!$link->rowCount()) throw new DomainException('Домен проекта недоступен.');
+            }
         }
         saveGuestInstallImage($this->pdo, $guestId, basename($template));
         if (!empty($params['show_initial_password'])) {

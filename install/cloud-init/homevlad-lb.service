@@ -1,0 +1,17 @@
+[Unit]
+Description=HomeVlad managed HAProxy
+After=local-fs.target
+ConditionPathExists=/etc/homevlad-lb.json
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/python3 -I /usr/local/sbin/homevlad-lb boot
+ExecStart=/usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=18
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

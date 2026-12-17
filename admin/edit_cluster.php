@@ -16,6 +16,7 @@ require_once __DIR__ . '/../includes/node_health.php';
 require_once __DIR__ . '/../includes/guest_operation_lock.php';
 require_once __DIR__ . '/../includes/zone_access.php';
 requireNodeAdministrator($pdo);
+require_once __DIR__.'/../includes/zone_services.php';
 
 // Получаем данные зоны доступности
 $cluster = null;
@@ -128,8 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo, $cluster, $name, $description, $is_active, $max_vms_per_node, $load_balancing_threshold, $maintenance_mode, $allowedUsers
             ): void {
                 $stmt = $pdo->prepare('UPDATE proxmox_clusters SET name=?, description=?, is_active=?,
-                    max_vms_per_node=?, load_balancing_threshold=?, maintenance_mode=?, allowed_user_ids=?, updated_at=NOW() WHERE id=?');
-                $stmt->execute([$name, $description, $is_active, $max_vms_per_node, $load_balancing_threshold, $maintenance_mode, $allowedUsers, $cluster['id']]);
+                    max_vms_per_node=?, load_balancing_threshold=?, maintenance_mode=?, allowed_user_ids=?, service_flags=?, updated_at=NOW() WHERE id=?');
+                $stmt->execute([$name, $description, $is_active, $max_vms_per_node, $load_balancing_threshold, $maintenance_mode, $allowedUsers, zoneServiceInput($_POST), $cluster['id']]);
             });
 
             try {
@@ -1227,6 +1228,7 @@ require 'admin_header.php';
                                 </label>
                             </div>
 
+                            <?php zoneServiceFields($cluster['service_flags']??''); ?>
                             <div class="form-actions">
                                 <button type="submit"
                                         name="update_cluster"

@@ -90,6 +90,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_vms'])) {
                 $pdo
             );
 
+            require_once __DIR__.'/../includes/service_capacity.php';
+            if (serviceRuntimeReady($pdo)) {
+                $reserved=$pdo->prepare('SELECT 1 FROM managed_instances WHERE node_id=? AND vmid=? UNION SELECT 1 FROM managed_service_nodes WHERE node_id=? AND template_vmid=?');
+                $reserved->execute([$node_id,$vm_id,$node_id,$vm_id]);
+                if ($reserved->fetchColumn()) throw new DomainException('Служебные ВМ управляются в разделе балансировщиков.');
+            }
             $vm_info = $proxmox->getVMInfo($vm_id);
 
             if (!$vm_info) {

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/ProxmoxApiClient.php';
+require_once __DIR__.'/service_images.php';
 require_once __DIR__.'/guest_operation_lock.php';
 
 function nodePreparedForPlacement(array $node): bool
@@ -27,11 +28,13 @@ function nodeSetupCommand(array $node, array $paths): array
         'root@'.$host,'homevlad-setup '.$name.' '.$token];
 }
 
-function performNodeSetup(PDO $pdo, int $id): void
+function performNodeSetup(PDO $pdo, int $id,array $input): void
 {
-    withGuestOperationLocks(['placement-node:'.$id,'private-network-node:'.$id],function()use($pdo,$id){
+    $zone=(int)nodeProfileRow($pdo,$id)['cluster_id'];
+    withGuestOperationLocks(['placement-zone:'.$zone,'placement-node:'.$id,'private-network-node:'.$id],function()use($pdo,$id,$input){
         $find=$pdo->prepare('SELECT * FROM proxmox_nodes WHERE id=?'); $find->execute([$id]); $node=$find->fetch(PDO::FETCH_ASSOC);
         if (!$node) throw new DomainException('Нода не найдена');
+        $chosen=nodeProfileInput($node,$input);
         $command=nodeSetupCommand($node,nodeSetupPaths());
         $pdo->prepare("UPDATE proxmox_nodes SET setup_state='running',setup_message=NULL WHERE id=?")->execute([$id]);
         try {
@@ -67,11 +70,21 @@ function performNodeSetup(PDO $pdo, int $id): void
             // Permission values indicate propagation; zero still grants access at this exact path.
             if (!isset($permissions[$base]['Sys.Modify'],$permissions[$base]['Sys.Audit'])) throw new RuntimeException('Права API ноды не подтверждены');
             $api->request('GET',$base.'/status'); $api->request('GET',$base.'/qemu'); $api->request('GET',$base.'/lxc');
+            nodeCheckStorage($api,$node['node_name'],$chosen);
             // SSH/setup can outlive MySQL wait_timeout; no transaction spans the remote operation.
             $pdo=(new Database())->getConnection();
             $pdo->prepare("UPDATE proxmox_nodes SET password=?,setup_state='ready',setup_message='Настройка и доступ API проверены',setup_at=NOW() WHERE id=? AND hostname=? AND node_name=? AND username=? AND password=? AND api_port=? AND ssh_port=?")
                 ->execute([$candidate['password'],$id,$node['hostname'],$node['node_name'],$node['username'],$node['password'],$node['api_port'],$node['ssh_port']]);
             if ($pdo->query('SELECT ROW_COUNT()')->fetchColumn()!=1) throw new RuntimeException('Подключение ноды изменилось во время настройки');
+            $pdo->beginTransaction();
+            try {
+                nodeProfileRow($pdo,$id,true);
+                nodeApplyProfile($pdo,$node,$chosen,true);
+                $pdo->commit();
+            } catch(Throwable $e) {
+                if($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
         } catch (Throwable $e) {
             try {
                 $pdo=(new Database())->getConnection();

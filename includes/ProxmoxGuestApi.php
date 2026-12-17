@@ -121,8 +121,8 @@ final class ProxmoxGuestApi
 
     public function removeNetwork($vmid, string $type, string $key): array
     {
-        if (!preg_match('/^net[1-9][0-9]?$/D', $key) && !($type === 'qemu' && $key === 'net0')) {
-            throw new InvalidArgumentException('Некорректный интерфейс или основной интерфейс контейнера');
+        if (!preg_match('/^net(?:0|[1-9][0-9]?)$/D', $key)) {
+            throw new InvalidArgumentException('Некорректный сетевой интерфейс');
         }
         $config = self::networkSnapshot($this->request,$this->base($vmid,$type),$type);
         if (!isset($config[$key])) {
@@ -147,7 +147,6 @@ final class ProxmoxGuestApi
 
     public static function recordNetworkRemoval(PDO $pdo, array $vm, string $slot, array $after): void
     {
-        if ($vm['vm_type'] !== 'qemu') return;
         $empty = !preg_grep('/^net[0-9]+$/D',array_keys($after));
         if ($slot === 'net0' || $empty) {
             $pdo->prepare("UPDATE vms SET network='',sdn=NULL,ip_address=NULL WHERE id=? AND user_id=?")

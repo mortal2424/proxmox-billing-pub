@@ -51,7 +51,10 @@ trait ProxmoxGuestMutations
         $query->execute([$vm['user_id']]);$quota=$query->fetch(PDO::FETCH_ASSOC)?:['max_cpu'=>10,'max_ram'=>10240,'max_disk'=>200];
         $query=$this->pdo->prepare("SELECT COALESCE(SUM(cpu),0) AS cpu,COALESCE(SUM(ram),0) AS ram,COALESCE(SUM(disk),0) AS disk FROM vms WHERE user_id=? AND id<>? AND status<>'deleted'");
         $query->execute([$vm['user_id'],$vm['id']]);$usage=$query->fetch(PDO::FETCH_ASSOC);
+        require_once __DIR__.'/service_capacity.php';
+        $extra=addServiceUsage($this->pdo,(int)$vm['user_id'],['vm_count'=>0,'total_cpu'=>0,'total_ram'=>0,'total_disk'=>0]);
         foreach(['cpu'=>$cpu,'ram'=>$ram,'disk'=>$disk]as$key=>$value){
+            $usage[$key]+=$extra['total_'.$key];
             if((int)$usage[$key]+$value>(int)$quota['max_'.$key])throw new RuntimeException('Превышена квота '.strtoupper($key));
         }
     }
@@ -232,7 +235,7 @@ trait ProxmoxGuestMutations
             $bridge = $available[$pool] ?? null;
             if ($bridge === null) throw new RuntimeException('Сетевой пул недоступен на ноде гостя');
             $api->addNetwork($vmid,$type,$network_id,$bridge);
-            if ($type==='qemu' && in_array((string)$network_id,['0','net0'],true)) {
+            if (in_array((string)$network_id,['0','net0'],true)) {
                 $this->pdo->prepare('UPDATE vms SET network=?,sdn=NULL WHERE id=? AND user_id=?')->execute([$bridge,$vm['id'],$vm['user_id']]);
             }
             return ['status'=>'success','message'=>'Сетевой интерфейс добавлен'];
@@ -254,6 +257,8 @@ trait ProxmoxGuestMutations
     {
         return $this->guestMutation($vmid,(string)$type,function($vm,$api)use($vmid,$type){
             assertGuestCanBeDeleted($vm);
+            require_once __DIR__.'/service_capacity.php';
+            assertNotServiceTarget($this->pdo,(int)$vm['id']);
             $links = $this->pdo->query("
                 SELECT COLUMN_NAME, REFERENCED_COLUMN_NAME
                 FROM information_schema.KEY_COLUMN_USAGE

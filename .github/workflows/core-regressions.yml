@@ -44,14 +44,21 @@ jobs:
           php tools/test-account-totp.php
           php tools/test-node-credentials.php .
           php tools/test-storage-placement.php
+          php tools/storage-smoke.php
           php tools/test-node-resource-capacity.php
           php tools/test-private-networks.php
           php tools/test-l3vpn.php
           php tools/test-customer-network-view.php
           php tools/test-private-network-services.php
+          php tools/test-managed-services.php
+          php tools/test-service-runtime.php
           python3 tools/test-network-services.py
           node tools/test-cloud-backgrounds.cjs
           php tools/test-node-setup.php
+          php tools/test-node-services.php
+          php tools/test-dns-sync.php
+          php tools/test-yandex-url.php
+          python3 tools/test-pdns-sync.py
           php tools/test-node-capacity-placement.php
           php tools/test-node-hardware.php
           php tools/test-cloud-image-groups.php

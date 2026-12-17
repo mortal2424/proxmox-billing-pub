@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS dns_guest_sync (
+ guest_id INT PRIMARY KEY,
+ zone_name VARCHAR(180) NOT NULL,
+ label VARCHAR(63) NOT NULL,
+ applied CHAR(64) NOT NULL DEFAULT '',
+ checked_at DATETIME DEFAULT NULL,
+ status VARCHAR(20) NOT NULL DEFAULT 'pending'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

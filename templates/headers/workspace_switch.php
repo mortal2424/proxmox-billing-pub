@@ -22,7 +22,7 @@ if (!$layoutAdmin) {
         <?php endforeach ?>
     </select>
 </label>
-<script>
+<script<?= isset($integrationNonce) ? ' nonce="'.$integrationNonce.'"' : '' ?>>
 (() => {
     const picker = document.currentScript.previousElementSibling.querySelector('select');
     picker.addEventListener('change', () => {

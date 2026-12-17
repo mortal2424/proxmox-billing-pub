@@ -11,7 +11,7 @@
         const button=document.createElement('button');button.type='button';button.id='vm-nav-'+id;button.dataset.section=id;
         const glyph=document.createElement('i');glyph.className='fas '+icon;glyph.setAttribute('aria-hidden','true');button.append(glyph,document.createTextNode(label));
         button.addEventListener('click',()=>{selected=id;history.replaceState(null,'','#'+id);render();if(layout==='form')section.scrollIntoView({behavior:'smooth',block:'start'});});
-        nav.append(button);
+        nav.insertBefore(button,nav.querySelector('.vm-console-link'));
     }
     function render(){
         const unified=layout==='form';document.body.dataset.vmSettingsLayout=layout;

@@ -13,6 +13,8 @@ $db = new Database();
 $pdo = $db->getConnection();
 $user_id = projectBind($pdo,true);
 $pid=projectId();
+require_once __DIR__.'/../includes/dns_config.php';
+$dnsOptions=dnsGuestZones($pdo,$user_id,$pid);
 $_SESSION['order_csrf'] ??= bin2hex(random_bytes(32));
 $orderRequest = is_string($_POST['order_request'] ?? null) && preg_match('/^[a-f0-9]{32}$/D', $_POST['order_request'])
     ? $_POST['order_request'] : bin2hex(random_bytes(16));
@@ -1198,7 +1200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                             <li><?= $error ?></li>
                         <?php endforeach; ?>
                     </ul>
-                    <p style="margin-top: 10px;">Для увеличения квот обратитесь к администратору через <a href='https://homevlad.ru/templates/support.php' target='_blank'>тикет систему</a>.</p>
+                    <p style="margin-top: 10px;">Для увеличения квот обратитесь к администратору через <a href="/templates/support.php">тикет систему</a>.</p>
                 </div>
             <?php endif; ?>
 
@@ -1548,20 +1550,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                         <div><div class="form-group">
                         <label class="form-label" for="network-select">Основная сеть:</label>
                         <select name="network_pool" class="form-control" required id="network-select" data-selected="<?= htmlspecialchars((string)($_POST['network_pool']??$_GET['network_pool']??''),ENT_QUOTES) ?>">
-                            <option value="">Выберите пул</option>
+                            <option value="">Выберите сеть</option>
                         </select>
                     </div></div>
                         <div><div class="form-group">
-                        <label class="form-label" for="private-network-select">Изолированная сеть (необязательно)</label>
-                        <script src="/js/private-network-order.js?v=1" defer></script>
+                        <label class="form-label" for="private-network-select">Дополнительная сеть (необязательно)</label>
+                        <script src="/js/private-network-order.js?v=2" defer></script>
                         <select class="form-control" name="private_network_id" id="private-network-select">
                             <option value="0">Без дополнительной сети</option>
                             <?php foreach ($orderPrivateNetworks as $pn): ?>
                             <option value="<?= (int)$pn['id'] ?>" data-zone="<?= (int)$pn['cluster_id'] ?>" <?= (int)($_POST['private_network_id']??$_GET['private_network_id']??0)===(int)$pn['id']?'selected':'' ?>><?= htmlspecialchars($pn['name'].' · '.$pn['node_name'].' · '.$pn['subnet'],ENT_QUOTES) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Размещение только на ноде выбранной сети. При нехватке ресурсов другая нода не выбирается. IP дополнительного адаптера задайте внутри ОС; шлюз не нужен. <a href="/templates/my_networks.php">Мои сети</a></small>
+                        <small><a href="/templates/my_networks.php" title="Ресурс создаётся на хосте выбранной сети. Для дополнительного адаптера настройте IP в ОС без шлюза.">Мои сети</a></small>
                         </div></div><div class="order-access" style="grid-column: 1 / -1; min-width: 0"><div class="form-group">
+                        <label class="form-label" for="dns-zone">Домен проекта</label>
+                        <select id="dns-zone" name="dns_zone" class="form-control" title="Записи создаются только для внешней сети">
+                            <option value="">Без DNS и PTR</option>
+                            <?php foreach ($dnsOptions as $zoneKey=>$domain): ?>
+                            <option value="<?= (int)$zoneKey ?>" <?= (string)($_POST['dns_zone']??'')===(string)$zoneKey?'selected':'' ?>><?= htmlspecialchars($domain,ENT_QUOTES) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                        <script>
+                        document.addEventListener('DOMContentLoaded',()=>{
+                            const net=document.getElementById('network-select'), zone=document.getElementById('dns-zone');
+                            const update=()=>{zone.disabled=net.value.startsWith('private:');if(zone.disabled)zone.value=''};
+                            net.addEventListener('change',update);
+                            new MutationObserver(update).observe(net,{childList:true});
+                            update();
+                        });
+                        </script>
                         <label class="form-label" for="order-hostname">Имя хоста (hostname):</label>
                         <input type="text" name="hostname" id="order-hostname" class="form-control"
                                value="<?= htmlspecialchars($_POST['hostname'] ?? '') ?>" required
@@ -1591,7 +1609,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                                 </label>
                             <?php endforeach ?>
                             <?php if (!$orderKeys): ?><p>Сначала сохраните публичный ключ в настройках аккаунта и обновите страницу заказа.</p><?php endif ?>
-                            <a href="/templates/settings.php#ssh-keys" target="_blank" rel="noopener">Управление SSH-ключами ↗</a>
+                            <a href="/templates/settings.php#ssh-keys">Управление SSH-ключами</a>
                         </div>
                     </div>
                     <?php endif ?>
@@ -1617,7 +1635,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                     <i class="fas fa-exclamation-triangle"></i>
                     <strong id="quota-error-title">Превышены квоты вашего аккаунта:</strong>
                     <ul id="quota-errors-list" class="mt-2"></ul>
-                    <p class="mt-2">Для увеличения квот обратитесь к администратору через <a href='https://homevlad.ru/templates/support.php' target='_blank'>тикет систему</a>.</p>
+                    <p class="mt-2">Для увеличения квот обратитесь к администратору через <a href="/templates/support.php">тикет систему</a>.</p>
                 </div>
 
                 </div>
@@ -1741,9 +1759,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                     media: document.getElementById(vmType === 'qemu' ? 'iso-select' : 'template-select')
                 };
                 if (vmType === 'qemu') fields.cloud = document.getElementById('cloud-image-select');
-                const placeholders = {cloud:'Выберите cloud-образ', network:'Выберите пул', storage:'Выберите пул',
+                const placeholders = {cloud:'Выберите cloud-образ', network:'Выберите сеть', storage:'Выберите пул',
                     media: vmType === 'qemu' ? 'Без ISO' : 'Выберите шаблон'};
                 for (const [key, select] of Object.entries(fields)) select.replaceChildren(new Option(placeholders[key], ''));
+                fields.network.dispatchEvent(new Event('change'));
                 if (fields.cloud) updateInstallMethod();
                 const resourceError = document.getElementById('zone-resource-error');
                 resourceError.hidden = true;
@@ -1755,6 +1774,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                     const data = await response.json();
                     if (requestId !== zoneRequest) return;
                     for (const [key, select] of Object.entries(fields)) {
+                        const groups = new Map();
                         for (const value of data[key] ?? []) {
                             const option = typeof value === 'string' ? new Option(value, value) : new Option(value.label, value.id);
                             if (key === 'cloud') {
@@ -1762,7 +1782,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isLoggedIn()) {
                                 option.dataset.os = value.os_type;
                                 option.dataset.minimum = value.minimum_disk;
                             }
-                            select.add(option);
+                            if (key === 'network') {
+                                const label = option.value.startsWith('private:') ? 'Приватные сети' : 'Внешние сети';
+                                if (!groups.has(label)) {
+                                    const group=document.createElement('optgroup');
+                                    group.label=label;
+                                    groups.set(label,group);
+                                    select.append(group);
+                                }
+                                groups.get(label).append(option);
+                            } else select.add(option);
                         }
                         if (key==='network' && select.dataset.selected) {
                             select.value=select.dataset.selected;

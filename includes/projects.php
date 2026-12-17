@@ -118,6 +118,14 @@ function projectTransfer(PDO $db,int $actor,int $from,int $to,array $keys): void
         [$type,$id]=explode(':',$key);
         $move[$type][(int)$id]=true;
     }
+    require_once __DIR__.'/service_capacity.php';
+    if (serviceRuntimeReady($db)) {
+        $reserved=$db->prepare('SELECT network_id FROM managed_instances WHERE user_id=? AND project_id=?');
+        $reserved->execute([$actor,$from]);
+        foreach ($reserved->fetchAll(PDO::FETCH_COLUMN) as $networkId) {
+            if (isset($move['net'][$networkId])) throw new DomainException('Перенос сети с балансировщиком недоступен.');
+        }
+    }
     $q=$db->prepare('SELECT e.vpn_id,e.network_id,e.state FROM l3vpn_nodes e JOIN l3vpn_networks l ON l.id=e.vpn_id WHERE l.user_id=?');
     $q->execute([$actor]);
     $segments=[];

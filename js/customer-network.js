@@ -107,7 +107,7 @@
         for (const [id, connections] of groupsBy(ports, 'segment')) {
             const first = connections[0];
             networks.push({
-                id, uplink: /^(ext[-_]?inet|internet|интернет)$/i.test(first.label) || /:ext-inet$/i.test(first.group), name: first.label, vlan: first.vlan, kind: 'external',
+                id, uplink: true, name: first.label, vlan: first.vlan, kind: 'external',
                 segments: [{node: first.node, zone: first.zone, state: 'ready', ports: connections}],
             });
         }
@@ -458,12 +458,16 @@
             if (node.icon==='internet') planet(shape);
             else shape.append(svg('path', {d: mapIcons[node.icon], transform: 'translate(-12 -12)', class: 'customer-map-icon'}));
             shape.append(svg('text', {x: 0, y: node.icon==='internet'?66:44, class: 'customer-map-label'}, name.length > 25 ? name.slice(0, 24).join('') + '…' : node.name));
-            shape.append(svg('text', {x: 0, y: 60, class: 'customer-map-label customer-map-hint'}, node.hint));
+            const tip = shape.querySelector('title');
+            tip.textContent = [node.name, node.hint, node.icon === 'internet' ? node.metadata :
+                'Перетащите узел мышью или переместите стрелками. Нажмите для просмотра подключений.'].filter(Boolean).join('\n');
             if (node.route) {
                 shape.classList.add('route-'+node.route.state);
-                shape.querySelector('title').textContent+=' · '+node.route.detail;
+                tip.textContent += '\n' + node.route.detail + '\n' +
+                    (data.resources[node.guest]?.routerOS ? 'Источник — отчёт RouterOS о двух ping-проверках.' : 'Проверка IPv4 по TCP 443.');
                 shape.append(svg('circle',{cx:18,cy:-17,r:7,class:'probe-dot'}));
             }
+            shape.setAttribute('aria-label',tip.textContent);
             node.shape = shape;
             layer.append(shape);
         }

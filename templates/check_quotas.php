@@ -40,6 +40,8 @@ $usage = $pdo->query("
     WHERE user_id = $user_id AND status != 'deleted'
 ")->fetch();
 
+require_once __DIR__.'/../includes/service_capacity.php';
+$usage=addServiceUsage($pdo,$user_id,$usage);
 // Проверяем квоты
 $quota_exceeded = false;
 $errors = [];

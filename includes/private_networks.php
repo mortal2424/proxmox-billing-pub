@@ -217,6 +217,12 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
             throw new DomainException('Межзонная сеть недоступна для новых подключений');
         }
         if ($action==='delete') {
+            require_once __DIR__.'/service_capacity.php';
+            if (serviceRuntimeReady($pdo)) {
+                $busy=$pdo->prepare('SELECT 1 FROM managed_instances WHERE network_id=?');
+                $busy->execute([$networkId]);
+                if ($busy->fetchColumn()) throw new DomainException('Сеть используется балансировщиком.');
+            }
             privateNetworkAssertNoGuests($api,$base,$network['bridge']);
             privateNetworkServiceRpc($node,$network,'remove');
             $pdo=(new Database())->getConnection();
@@ -256,9 +262,10 @@ function privateNetworkMutate(PDO $pdo, int $userId, int $networkId, string $act
                 }
             } else {
                 if (!$member) throw new DomainException('Подключение не найдено');
-                if ($member['slot']==='net0' && $vm['vm_type']!=='qemu') throw new DomainException('Это основной интерфейс ВМ. Его нельзя отключить из раздела сетей');
+                require_once __DIR__.'/service_capacity.php';
+                assertNotServiceTarget($pdo,$vmId,$networkId);
                 if (isset($config[$member['slot']])) {
-                    privateNetworkMemberSafe($config,$member['slot'],$network['bridge'],$member['mac'],$vm['vm_type']==='qemu');
+                    privateNetworkMemberSafe($config,$member['slot'],$network['bridge'],$member['mac'],true);
                     $properties=ProxmoxGuestApi::networkRemovalKeys($config,$vm['vm_type'],$member['slot']);
                     $api->requestAndWait('PUT',$guest.'/config',['delete'=>implode(',',$properties),'digest'=>$config['digest']]);
                     $actual=ProxmoxGuestApi::networkSnapshot([$api,'request'],$guest,$vm['vm_type'],true);
