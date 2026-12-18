@@ -69,6 +69,31 @@ function lbStop(object $api,string $path,array $vm): void
     if (($api->request('GET',$path.'/status/current')['status']??'')!=='stopped') throw new RuntimeException('Stop not confirmed');
 }
 
+// Use the same panel-wide reservations as normal guest orders, plus pending service clones.
+function serviceNextVmid(PDO $db,object $api,int $template): int
+{
+    $first=filter_var($api->request('GET','/cluster/nextid'),FILTER_VALIDATE_INT,
+        ['options'=>['min_range'=>100,'max_range'=>999999999]]);
+    if($first===false)throw new RuntimeException('Invalid VMID');
+    $last=min(999999999,$first+999);
+    $used=[$template=>true];
+    foreach($api->request('GET','/cluster/resources',['type'=>'vm']) as $guest){
+        $used[(int)$guest['vmid']]=true;
+    }
+    $q=$db->prepare('SELECT vm_id FROM vms WHERE vm_id BETWEEN ? AND ?
+        UNION ALL SELECT vm_id FROM vms_admin WHERE vm_id BETWEEN ? AND ?
+        UNION ALL SELECT vmid FROM managed_instances WHERE vmid BETWEEN ? AND ?');
+    $q->execute([$first,$last,$first,$last,$first,$last]);
+    foreach($q->fetchAll(PDO::FETCH_COLUMN) as $id)$used[(int)$id]=true;
+    for($id=$first;$id<=$last;$id++){
+        if(isset($used[$id]))continue;
+        if((int)$api->request('GET','/cluster/nextid',['vmid'=>$id])!==$id)
+            throw new RuntimeException('VMID reservation check failed');
+        return $id;
+    }
+    throw new DomainException('Не удалось подобрать свободный VMID для служебной ВМ.');
+}
+
 function lbProvision(PDO $db,array $node,array $vm,object $api,array $artifact,array $network,callable $channel): void
 {
     $base='/nodes/'.rawurlencode($node['node_name']).'/qemu/';
@@ -89,11 +114,7 @@ function lbProvision(PDO $db,array $node,array $vm,object $api,array $artifact,a
             ManagedDatabase::checkTemplate($cfg,$engine,$binding['version']);
         }
         else lbTemplate($cfg);
-        $candidate=filter_var($api->request('GET','/cluster/nextid'),FILTER_VALIDATE_INT,['options'=>['min_range'=>100,'max_range'=>999999999]]);
-        if (!$candidate || $candidate===(int)$vm['template_vmid']) throw new RuntimeException('Invalid VMID');
-        foreach (['vms','vms_admin'] as $table) {
-            if (serviceRows($db,"SELECT id FROM $table WHERE node_id=? AND vm_id=?",[$vm['node_id'],$candidate])) throw new DomainException('VMID уже занят в панели.');
-        }
+        $candidate=serviceNextVmid($db,$api,(int)$vm['template_vmid']);
         // Persist intent before cloning. A lost response must never trigger a second clone.
         $db->prepare("UPDATE managed_instances SET vmid=?,state='cloning' WHERE id=?")->execute([$candidate,$vm['id']]);
         $vm['vmid']=$candidate;

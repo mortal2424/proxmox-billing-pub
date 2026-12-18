@@ -27,12 +27,15 @@ $db->exec("INSERT INTO users(id,email,phone,first_name,last_name,password_hash,i
     VALUES(1,'lb@example.invalid','','test','test','!',1,10,0.65)");
 $db->exec("INSERT INTO managed_instances(id,service_id,user_id,project_id,actor_id,node_id,network_id,address,marker,template_vmid,spec,vcpu,ram_mib,disk_gib,hourly_cents,state)
     VALUES(1,9,1,0,1,1,4,'10.42.0.251',REPEAT('a',32),980021,'{}',1,1024,10,175,'requested')");
+$db->exec("SET SESSION sql_mode=''");
+$db->exec("INSERT INTO vms_admin(vm_id,node_id) VALUES(115,1)");
 $api=new class {
     public int $clones=0;
     public array $cfg=[];
     public string $state='stopped';
-    public function request($method,$path) {
-        if ($path==='/cluster/nextid') return 117;
+    public function request($method,$path,$params=[]) {
+        if ($path==='/cluster/resources') return [['vmid'=>116]];
+        if ($path==='/cluster/nextid') return $params['vmid']??115;
         if (str_ends_with($path,'/980021/config')) return ['template'=>1,'name'=>'hv-haproxy-template-v1','description'=>'HomeVlad HAProxy template v1','scsi0'=>'vol','agent'=>1];
         if (str_ends_with($path,'/status/current')) return ['status'=>$this->state];
         if (str_ends_with($path,'/config')) return $this->cfg;
