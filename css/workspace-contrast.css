@@ -1,0 +1,45 @@
+/* Shared contrast corrections for workspace and administration pages. */
+html body.workspace.dark-theme .hub-list {background:#162337;color:#e5edf6}
+html body.workspace.dark-theme :is(.pn-muted,.project-page small,.filter-group label,.history-tab:not(.active)) {color:#bdccde!important}
+html body.workspace.dark-theme :is(main,.main-content) a:not([class]) {color:#8ce2d3}
+html body.workspace.dark-theme .pn-button.pn-danger {color:#ffabb4!important;border-color:#d67381}
+html body.workspace .pn-button:not(.pn-danger,.pn-secondary,.pn-outline,.pn-ghost):not(:disabled) {background-color:#326e63;color:white}
+html body.workspace:not(.dark-theme) :is(.history-tab:not(.active),.docs-card-category,.docs-card-meta-item,.docs-category-count-right) {color:#506078!important}
+html body.workspace:not(.dark-theme) .status-badge.status-active {color:#186340!important}
+html body.workspace.dark-theme .docs-actions .btn.btn-secondary {color:#e9f3ff!important;background:#26394e!important;border-color:#638097}
+html body.admin-cloud-background {--audit-muted:#506078;--audit-accent:#126354}
+html[data-theme=dark] body.admin-cloud-background {--audit-muted:#bfcee2;--audit-accent:#90e2d0}
+html body.admin-cloud-background :is(.aw-mode,.strength-value,.backup-type-badge) {color:var(--audit-accent)!important}
+html body.admin-cloud-background :is(.monitoring-wrapper,.backup-table,.backup-table-container) {--db-text-muted:var(--audit-muted);--db-success:var(--audit-accent)}
+html body.admin-cloud-background :is(.image-size,.image-storage,.file-upload-hint,.file-upload-text,.nodes-table small,.monitoring-stat-subtext) {color:var(--audit-muted)!important}
+html:not([data-theme=dark]) body.admin-cloud-background :is(.aw-brand span,.aw-record-tabs button[aria-pressed=true],.nav-link.active,.image-type-btn.active,.aw-service-page summary,.aw-service-page small) {color:var(--audit-accent)!important}
+html[data-theme=dark] body.admin-cloud-background .image-name {color:#edf5ff!important}
+html[data-theme=dark] body.admin-cloud-background:has(.image-type-selector) .text-muted {color:var(--audit-muted)!important}
+html body.admin-cloud-background .aw-table a[href],html body.admin-cloud-background .nodes-table a[href*="edit_node.php"]:not(.btn-icon) {display:inline-block;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1350px){
+ html body.admin-cloud-background .users-table :is(td,th) {padding-inline:5px!important;white-space:normal;overflow-wrap:anywhere}
+ html body.admin-cloud-background .users-table {min-width:0!important}
+ html body.admin-cloud-background .users-table .user-actions {min-width:78px}
+}
+
+html body.workspace .pn-heading :is(h1,p) {color:#24354a!important}
+html body.workspace.dark-theme .pn-heading h1 {color:#f1f6fc!important}
+html body.workspace.dark-theme .pn-heading p {color:#c6d4e5!important}
+html body.workspace.dark-theme :is(.docs-article-meta-item,.docs-empty p,.docs-comments-count,.breadcrumb-item a) {color:#bdccde!important}
+html body.workspace:not(.dark-theme) :is(.docs-article-author-info p,.docs-article-footer>div,.docs-rating-count,.docs-empty p,.docs-comments-count,.breadcrumb-item a) {color:#425568!important}
+html body.workspace.dark-theme .docs-article-actions .btn-secondary {background:#253b50!important;color:white!important}
+html body.workspace.workspace-docs .docs-category-link-right.active :is(.docs-category-name-right,.docs-category-count-right) {color:white!important;background:transparent!important}
+html body.workspace:not(.dark-theme) :is(.as-heading>span,.support-kicker,.ps-eyebrow,.cloud-quick a:not(.primary):not(:first-child)) {color:#17554d}
+html body.admin-cloud-background :is(.form-hint,.checkbox-hint,.char-counter,.char-counter span,.slug-preview,.slug-preview span,.form-wrapper .checkbox-container small,.cluster-card-header>span,.node-subtitle,.node-title>span,.header-left p) {color:var(--audit-muted)!important}
+html body.admin-cloud-background :is(.payment-detail-value.amount,.payment-status-completed,.user-stat-value.success,.history-amount.positive,.info-value.success,.dashboard-widget-link,.slider-value span,.cluster-status-badge.status-active,.node-status-online,.status-badge-large.status-online) {color:var(--audit-accent)!important}
+html[data-theme=dark] body.admin-cloud-background .history-amount.negative {color:#ffb2bf!important}
+html[data-theme=dark] body.admin-cloud-background .form-group>div[style*="#666"] {color:var(--audit-muted)!important}
+html:not([data-theme=dark]) body.admin-cloud-background :is(.edit-card-body p,.settings-tabs button[aria-selected=true],.ms-engines a) {color:#195952!important}
+html:not([data-theme=dark]) body.admin-cloud-background .alert.alert-warning {background:#fff3cd!important;color:#694300!important}
+
+html body.workspace .pn-button:disabled {background:#e2e8f0;color:#435267;opacity:1;cursor:not-allowed}
+html body.workspace.dark-theme .pn-button:disabled {background:#344257;color:#d9e3ed}
+html body.admin-cloud-background .node-meta .node-vms {color:var(--audit-muted)!important}
+html[data-theme=dark] body.admin-cloud-background :is(.card-header .status-badge.status-active,small[style*="var(--db-success)"],strong[style*="var(--db-success)"]) {color:var(--audit-accent)!important}
+html body.workspace:not(.dark-theme) .form-group small.text-muted {color:#506078!important}
+html body.workspace.dark-theme .delete-warning :is(p,strong) {color:#ffb6bf!important}

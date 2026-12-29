@@ -68,10 +68,16 @@ if ($manualKey !== null) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Двухфакторная аутентификация</title>
 <link rel="icon" type="image/png" href="/img/app-icon-180.png">
+<script>
+try {
+    const choice = localStorage.getItem('homevlad-theme-choice') ?? localStorage.getItem('homevlad-portal-theme') ?? localStorage.getItem('theme');
+    document.documentElement.dataset.theme = choice === 'dark' ? 'dark' : 'light';
+} catch {}
+</script>
 <style>
 
-:root{color-scheme:light dark;font:16px/1.5 system-ui;--bg:#f2f6fc;--card:#fff;--text:#172842;--muted:#4b6077;--line:#cbd5e1;--accent:#2458ac}
-@media(prefers-color-scheme:dark){:root{--bg:#111827;--card:#192438;--text:#eff5ff;--muted:#bacbe0;--line:#475569;--accent:#a0c6ff}}
+:root{color-scheme:light;font:16px/1.5 system-ui;--bg:#f2f6fc;--card:#fff;--text:#172842;--muted:#4b6077;--line:#cbd5e1;--accent:#2458ac}
+html[data-theme="dark"]{color-scheme:dark;--bg:#111827;--card:#192438;--text:#eff5ff;--muted:#bacbe0;--line:#475569;--accent:#a0c6ff}
 body{margin:0;padding:clamp(16px,5vw,56px);background:var(--bg);color:var(--text)}
 main{max-width:640px;margin:auto;background:var(--card);padding:clamp(18px,4vw,36px);border:1px solid var(--line);border-radius:18px}
 h1{font-size:clamp(1.5rem,4vw,2rem);margin:1rem 0 .25rem} a{color:var(--accent)} p{color:var(--muted)}

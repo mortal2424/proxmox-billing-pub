@@ -52,6 +52,12 @@ $_SESSION['profile_settings_csrf'] ??= bin2hex(random_bytes(32));
 $success_message = '';
 $error_message = '';
 
+if (isset($_SESSION['background_saved'])) {
+    if ($_SESSION['background_saved']) $success_message = 'Фон сохранён.';
+    else $error_message = 'Не удалось сохранить фон. Повторите попытку.';
+    unset($_SESSION['background_saved']);
+}
+
 // Обработка формы
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -59,6 +65,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_string($csrf) || !hash_equals($_SESSION['profile_settings_csrf'], $csrf)) {
             http_response_code(403);
             throw new RuntimeException('Сессия формы истекла. Обновите страницу.');
+        }
+        if (isset($_POST['cloud_background'])) {
+            require_once __DIR__.'/../includes/account_background.php';
+            try {
+                saveAccountBackground($pdo,(int)$user_id,is_string($_POST['cloud_background']) ? $_POST['cloud_background'] : '');
+                $_SESSION['background_saved'] = true;
+            } catch (Throwable $e) {
+                $_SESSION['background_saved'] = false;
+            }
+            header('Location: /templates/settings.php#appearance',true,303);
+            exit;
         }
         if (isset($_POST['ssh_action'])) {
             try {

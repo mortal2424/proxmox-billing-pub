@@ -68,17 +68,19 @@ $states=['queued'=>'Проверяем','prepared'=>'Проверено','error'
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
 <link rel="stylesheet" href="/css/private-networks.css?v=7"><link rel="stylesheet" href="/css/services.css?v=1">
+<link rel="stylesheet" href="/css/service-rows.css?v=3">
+<script defer src="/js/service-rows.js?v=1"></script>
 </head><body class="workspace">
 <?php require __DIR__.'/headers/workspace_nav.php'; ?>
 <div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; ?>
-<main class="private-networks svc">
+<main class="private-networks svc service-list">
 <header class="pn-heading"><div><h1>Базы данных</h1><p><?= mdbEsc($scope['name']) ?> · PostgreSQL и MySQL · <?= count($services) ?> конфигураций</p></div>
-<a class="pn-button pn-secondary" href="/templates/my_networks.php"><i class="fas fa-network-wired"></i> Мои сети</a></header>
-<div class="svc-note">Проверка размещения бесплатна. После запуска оплачивается тариф БД, включая служебную ВМ.</div>
+<div class="sr-tools"><a class="pn-button pn-secondary" href="/templates/my_networks.php"><i class="fas fa-network-wired"></i> Мои сети</a></div></header>
+<details id="sr-info" class="sr-info"><summary>Справка и оплата</summary>Проверка размещения бесплатна. После запуска оплачивается тариф БД, включая служебную ВМ.</details>
 <?php if(isset($_SESSION['mdb_error'])): ?><p role="alert" class="pn-alert pn-error"><?= mdbEsc($_SESSION['mdb_error']) ?></p><?php unset($_SESSION['mdb_error']); endif ?>
 <?php if (!projectReadOnly()): ?>
-<details class="pn-card svc-editor" <?= !$services||$edit?'open':'' ?>>
-<summary><i class="fas fa-sliders"></i> <?= $edit?'Изменить настройки':'Новый план БД' ?><i class="fas fa-chevron-down"></i></summary>
+<details id="sr-create" class="pn-card svc-editor sr-create" <?= $edit?'open':'' ?>>
+<summary><?= $edit?'Изменить настройки':'Создать план БД' ?></summary>
 <?php if(!$nets): ?><p>В этом проекте нет готовых приватных сетей.</p><a class="pn-button" href="/templates/my_networks.php">Создать сеть</a>
 <?php else: ?>
 <form method="post" id="db-config">
@@ -99,7 +101,7 @@ $states=['queued'=>'Проверяем','prepared'=>'Проверено','error'
 </select></label></div>
 <footer><?php if ($edit): ?><a href="/templates/databases.php">Отмена</a><?php endif ?><button class="pn-button" type="submit"><i class="fas fa-check"></i> Проверить размещение</button></footer></form>
 <?php endif ?></details><?php endif ?>
-<?php if (!$services && projectReadOnly()): ?><p class="pn-card">В проекте пока нет конфигураций БД.</p><?php endif ?>
+<?php if (!$services): ?><p class="sr-empty">В проекте пока нет конфигураций БД.</p><?php endif ?>
 <?php foreach($services as $key=>$row):
 $live=$instances[$key]??null;
 $item=json_decode($row['spec'],true);
@@ -107,8 +109,8 @@ $result=json_decode($row['artifact']??'{}',true);
 $vm=$result['instance']??null;
 [$label,$port]=ManagedDatabase::ENGINES[$item['engine']];
 ?>
-<article class="pn-card svc-editor">
-<header class="pn-heading"><h2><i class="fas fa-database"></i> <?= mdbEsc($row['name']) ?></h2><strong><?= $live ? mdbEsc(['requested'=>'В очереди','cloning'=>'Создаём ВМ','starting'=>'Настраиваем СУБД','active'=>'Запущена','paused'=>'Остановлена','removing'=>'Удаление','stopping'=>'Остановка','error'=>'Ошибка'][$live['state']]??'') : (!empty($vm['warnings'])?'Есть ограничения':mdbEsc($states[$row['state']]??'')) ?></strong></header>
+<details class="pn-card sr-row">
+<summary><i class="fas fa-database" aria-hidden="true"></i><span><?= mdbEsc($row['name']) ?></span><span class="sr-type"><?=mdbEsc($label)?> · <?=(int)$port?></span><span class="sr-state" data-state="<?=mdbEsc($live['state']??$row['state'])?>"><?= $live ? mdbEsc(['requested'=>'В очереди','cloning'=>'Создаём ВМ','starting'=>'Настраиваем СУБД','active'=>'Запущена','paused'=>'Остановлена','removing'=>'Удаление','stopping'=>'Остановка','error'=>'Ошибка'][$live['state']]??'') : (!empty($vm['warnings'])?'Есть ограничения':mdbEsc($states[$row['state']]??'')) ?></span></summary><div class="sr-body svc-editor">
 <div class="svc-fields">
 <div><small>Движок и порт</small><?= $label ?> · <?= $port ?> · TLS</div>
 <div><small>База и пользователь</small><?= mdbEsc($item['database'].' / '.$item['login']) ?></div>
@@ -125,7 +127,7 @@ $vm=$result['instance']??null;
 <?php else: ?><small>Запуск откроется после назначения цены администратором.</small><?php endif; endif ?>
 <footer><?php if($row['state']==='queued'): ?><a class="pn-button pn-secondary" data-pending href="/templates/databases.php">Обновить статус</a><?php endif ?>
 <?php if(!projectReadOnly()): ?><a class="pn-button pn-secondary" href="?edit=<?= $key ?>">Изменить и проверить</a>
-<form method="post" onsubmit="return confirm('Удалить конфигурацию?')"><?php mdbFields($key,(int)$row['revision']) ?><button class="pn-button pn-danger" name="action" value="delete">Удалить план</button></form><?php endif ?></footer><?php endif ?></article>
+<form method="post" onsubmit="return confirm('Удалить конфигурацию?')"><?php mdbFields($key,(int)$row['revision']) ?><button class="pn-button pn-danger" name="action" value="delete">Удалить план</button></form><?php endif ?></footer><?php endif ?></div></details>
 <?php endforeach ?>
 </main></div>
 <script src="/js/database.js?v=2"></script>

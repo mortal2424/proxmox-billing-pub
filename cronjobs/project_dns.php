@@ -8,6 +8,15 @@ if (!(int)$db->query("SELECT GET_LOCK('hv_dns_worker',0)")->fetchColumn()) exit;
 $dir=dirname(__DIR__,2).'/.node-setup';
 $target=getenv('HV_DNS_SSH')?:'root@10.178.57.26';
 if (!is_readable("$dir/dns_publish") || !is_readable("$dir/dns_hosts")) exit;
+// Publish a complete snapshot, including an explicitly empty selection.
+[$typeCode,$typeReply]=dnsSend('{"op":"types"}');
+$types=json_decode($typeReply,true);
+if ($typeCode===0 && is_array($types) && array_is_list($types) && !array_diff($types,PS_DNS_TYPES,['REVERSE_PTR'])) {
+    $cache=dirname(__DIR__).'/logs/dns-types.json';
+    if (file_put_contents($cache.'.tmp',json_encode($types))!==false) rename($cache.'.tmp',$cache);
+} else {
+    error_log('DNS record types unavailable');
+}
 $ns=dnsList(dnsConfig($db)['nameservers']);
 if (!$ns) exit;
 foreach(psRows($db,"SELECT * FROM project_services WHERE state='queued' AND kind='dns' ORDER BY changed_at,id LIMIT 10") as $row){
@@ -15,7 +24,7 @@ foreach(psRows($db,"SELECT * FROM project_services WHERE state='queued' AND kind
     try{
         $domain=psDomain($row['name']);
         if (!isset(psZones($db,(int)$row['owner_id'],'dns')[$row['cluster_id']])) throw new DomainException();
-        if (!dnsInternal($domain)) {
+        if (dnsNeedsTxt($domain)) {
             $txt=@dns_get_record('_homevlad.'.$domain.'.',DNS_TXT);
             if (!in_array(dnsProof($row),array_column($txt?:[],'txt'),true)) throw new DomainException();
         }

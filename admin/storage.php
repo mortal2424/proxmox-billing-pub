@@ -53,43 +53,21 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['action'])){
 $versions=imageVersions($family);
 $policy=imagePolicy($versions,$family);
 $images=array_column(serviceRows($pdo,'SELECT * FROM database_image_jobs WHERE engine=?',[$family]),null,'node_id');
-$pageTitle='Хранилища';
+$title='Хранилища';
 require __DIR__.'/admin_header.php';
 require __DIR__.'/admin_sidebar.php';?>
-<main class="aw-main aw-service-page"><h1>Хранилища</h1>
-<p>Цена за выделенный ГиБ в час включает служебную ВМ. Сумма за час округляется вверх до копейки. Пустое поле закрывает новые заказы. Действующие ресурсы сохраняют прежнюю цену.</p>
-<?php if(isset($msg)):?><p role="status"><?=lbAdminEsc($msg)?></p><?php endif?>
-<form method="post" style="display:grid;gap:16px;max-width:560px">
+<main class="aw-main aw-service-page ms"><header class="aw-titlebar"><h1>Хранилища</h1><nav aria-label="Разделы страницы"><a class="aw-button" href="#image-catalog">Образы</a> <a class="aw-button" href="#ms-nodes">Ноды</a></nav></header>
+<?php if(isset($msg)):?><p class="aw-service-notice" role="status"><?=lbAdminEsc($msg)?></p><?php endif?>
+<details class="aw-card ms-rates"><summary><span title="Стоимость шлюза включена. Почасовая сумма округляется вверх до копейки. Пустая цена закрывает новые заказы, действующие сохраняют ставку."><i class="fas fa-tags"></i> Тарифы хранилищ</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+<form method="post" class="ms-storage">
 <input type="hidden" name="node_csrf" value="<?=htmlspecialchars($_SESSION['node_csrf'])?>">
 <?php foreach($types as $kind=>$title):$p=instanceOne($pdo,"SELECT hourly_price FROM managed_service_plans WHERE kind=? AND code='nas'",[$kind]);?>
-<label style="display:grid;gap:6px"><?=$title?> · ₽/ГиБ в час<input type="number" name="<?=$kind?>" min="0.000001" max="999.999999" step="0.000001" placeholder="Заказы закрыты" value="<?=htmlspecialchars($p['hourly_price']??'')?>"></label>
-<?php endforeach?><button class="btn btn-primary">Сохранить тарифы</button></form>
-<style>
-#image-catalog{margin-top:24px}
-#image-catalog form{display:flex;gap:14px;flex-wrap:wrap;align-items:end;padding:16px 0;border-top:1px solid #8796a844}
-#image-catalog label{display:grid;gap:6px;flex:1 1 155px}
-#image-catalog form strong{min-width:116px}
-#image-catalog button{border:0;border-radius:8px;padding:10px 15px;background:#327567;color:white;cursor:pointer}
-#image-catalog .storage-node{align-items:center}
-</style>
-<section id="image-catalog">
-<h2>Служебные образы · <?= lbAdminEsc($engineTitle) ?></h2>
+<label><?=$title?> · ₽/ГиБ в час<input type="number" name="<?=$kind?>" min="0.000001" max="999.999999" step="0.000001" placeholder="Заказы закрыты" value="<?=htmlspecialchars($p['hourly_price']??'')?>"></label>
+<?php endforeach?><button class="aw-primary">Сохранить тарифы</button></form></details>
+
+<section class="aw-card" id="image-catalog">
+<h2><i class="fas fa-layer-group"></i> Служебные образы · <?= lbAdminEsc($engineTitle) ?></h2>
 <?php require __DIR__.'/views/service_image_catalog.php'; ?>
-<?php foreach ($hosts as $host):
-    $job=$images[$host['id']]??[];
-    $status=['ready'=>'Установлен','queued'=>'В очереди','running'=>'Установка','error'=>'Ошибка установки'][$job['state']??'']??'Не проверен';
-    $current=$job['installed']??'—';
-?>
-<form method="post" class="storage-node">
-<input type="hidden" name="node_csrf" value="<?= lbAdminEsc($_SESSION['node_csrf']) ?>">
-<input type="hidden" name="action" value="image"><input type="hidden" name="family" value="<?= $family ?>"><input type="hidden" name="id" value="<?= (int)$host['id'] ?>">
-<strong><?= lbAdminEsc($host['node_name']) ?></strong><small><?=array_intersect(['shares','objects'],nodeFamilies($host))?'Выбрано в профиле':'Услуги выключены'?></small>
-<span><?= lbAdminEsc($current) ?> · VMID <?= (int)($job['installed_vmid']??0) ?: '—' ?></span>
-<span title="<?= lbAdminEsc($job['changed']??'') ?>"><?= $status ?> <?= lbAdminEsc($job['desired']??'') ?></span>
-<label>Версия<select name="version" style="padding:8px;border-radius:8px;background:inherit;color:inherit">
-<?php foreach ($versions as $version=>$hash): ?><option title="SHA-256 <?= lbAdminEsc($hash) ?>" <?= ($job['desired']??$policy['default'])===$version?'selected':'' ?> value="<?= $version ?>"><?= $version ?> · <?= IMAGE_STATES[$policy['states'][$version]] ?></option><?php endforeach ?>
-</select></label>
-<button title="Установить выбранную версию или переключиться на ранее установленную. Действующие ВМ сохранят свой образ.">Применить версию</button>
-</form><?php endforeach ?></section>
+</section>
 </main>
 <?php require __DIR__.'/admin_footer.php';

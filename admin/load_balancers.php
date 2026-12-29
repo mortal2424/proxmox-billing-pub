@@ -88,24 +88,13 @@ $running=serviceRows($pdo,'SELECT i.*,s.name,n.node_name FROM managed_instances 
 require __DIR__.'/admin_header.php';
 require __DIR__.'/admin_sidebar.php';
 ?>
-<main class="aw-main aw-service-page">
-<style>
-.lb-admin{background:var(--workspace-surface,var(--card-bg,#fff));border:1px solid var(--workspace-border,#dae2ed);border-radius:12px;padding:18px;margin:14px 0}
-.lb-admin h2{font-size:18px;margin:0 0 12px}
-.lb-admin form,.lb-admin article{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:14px 0;border-top:1px solid var(--workspace-border,#dae2ed)}
-.lb-admin label{display:grid;gap:6px;flex:1 1 106px;font-size:13px;min-width:0}
-.lb-admin label:first-of-type{flex-grow:2}
-.lb-admin label input:not([type=checkbox]){box-sizing:border-box;min-width:0;width:100%;height:38px;border-radius:7px;padding:7px 10px;border:1px solid var(--workspace-border,#dae2ed);background:var(--workspace-surface,transparent);color:inherit}
-.lb-admin button{border:0;border-radius:7px;background:#327567;color:white;height:38px;padding:0 16px;cursor:pointer;font-weight:600}
-.lb-admin small{display:block;margin-bottom:14px}
-.lb-admin .lb-check{display:flex;align-items:center;min-height:38px}
-</style>
-<header class="aw-titlebar"><h1>Балансировщики</h1></header>
+<main class="aw-main aw-service-page ms">
+
+<header class="aw-titlebar"><h1>Балансировщики</h1><nav aria-label="Разделы страницы"><a class="aw-button" href="#image-catalog">Образы</a> <a class="aw-button" href="#ms-nodes">Ноды</a></nav></header>
 <?php foreach(['lb_ok','lb_fail'] as $k) if (isset($_SESSION[$k])): ?><p class="aw-service-notice" role="status"><?= lbAdminEsc($_SESSION[$k]) ?></p><?php unset($_SESSION[$k]);endif ?>
-<section class="lb-admin"><h2>Тарифы HAProxy</h2>
-<small>Пустая цена закрывает новые запуски. Ставка фиксируется при заказе. Служебная ВМ входит в стоимость.</small>
+<details class="aw-card ms-rates"><summary><span title="Пустая цена закрывает новые запуски. Ставка фиксируется при заказе. Служебная ВМ входит в стоимость."><i class="fas fa-tags"></i> Тарифы HAProxy</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
 <?php foreach ($rates as $r): ?>
-<form method="post">
+<form method="post" class="ms-plan">
 <input type="hidden" name="node_csrf" value="<?= lbAdminEsc($_SESSION['node_csrf']) ?>">
 <input type="hidden" name="id" value="<?= $r['id'] ?>"><input type="hidden" name="action" value="plan">
 <label>Название<input name="title" required placeholder="Новый тариф" maxlength="40" value="<?= lbAdminEsc($r['title']) ?>"></label>
@@ -114,26 +103,11 @@ require __DIR__.'/admin_sidebar.php';
 <label>Диск, ГиБ<input name="disk" type="number" min="3" max="512" required value="<?= $r['disk_gib'] ?>"></label>
 <label>Цена, ₽/ч<input name="price" inputmode="decimal" placeholder="Не задана" value="<?= $r['hourly_price']===null?'':number_format((float)$r['hourly_price'],2,'.','') ?>"></label>
 <button><?= $r['id']?'Сохранить':'Добавить' ?></button>
-</form><?php endforeach ?></section>
-<section class="lb-admin" id="image-catalog"><h2>Служебные образы · HAProxy</h2>
+</form><?php endforeach ?></details>
+<section class="aw-card" id="image-catalog"><h2><i class="fas fa-layer-group"></i> Служебные образы · HAProxy</h2>
 <?php require __DIR__.'/views/service_image_catalog.php'; ?>
-<?php foreach ($hosts as $host):
-    $job=$images[$host['id']]??[];
-    $status=['ready'=>'Установлен','queued'=>'В очереди','running'=>'Установка','error'=>'Ошибка установки'][$job['state']??'']??'Не проверен';
-    $current=($job['installed_vmid']??0)==$host['template_vmid']?($job['installed']??'—'):'Вручную';
-?>
-<form method="post">
-<input type="hidden" name="node_csrf" value="<?= lbAdminEsc($_SESSION['node_csrf']) ?>">
-<input type="hidden" name="action" value="image"><input type="hidden" name="id" value="<?= (int)$host['id'] ?>">
-<strong><?= lbAdminEsc($host['node_name']) ?></strong>
-<span><?= lbAdminEsc($current) ?> · VMID <?= (int)$host['template_vmid'] ?: '—' ?></span>
-<span title="<?= lbAdminEsc($job['changed']??'') ?>"><?= $status ?> <?= lbAdminEsc($job['desired']??'') ?></span>
-<label>Версия<select name="version" style="padding:8px;border-radius:8px;background:inherit;color:inherit">
-<?php foreach ($versions as $version=>$hash): ?><option title="SHA-256 <?= lbAdminEsc($hash) ?>" <?= ($job['desired']??$policy['default'])===$version?'selected':'' ?> value="<?= $version ?>"><?= $version ?> · <?= IMAGE_STATES[$policy['states'][$version]] ?></option><?php endforeach ?>
-</select></label>
-<button title="Установить выбранную версию или переключиться на ранее установленную. Действующие ВМ сохранят свой образ.">Применить версию</button>
-</form><?php endforeach ?></section>
-<section class="lb-admin"><h2>Шаблоны на нодах</h2>
+</section>
+<section class="aw-card"><h2><i class="fas fa-sliders"></i> Привязка шаблонов и запуск</h2>
 <?php foreach($hosts as $host): ?>
 <form method="post">
 <input type="hidden" name="node_csrf" value="<?= lbAdminEsc($_SESSION['node_csrf']) ?>"><input type="hidden" name="action" value="node">
@@ -142,7 +116,7 @@ require __DIR__.'/admin_sidebar.php';
 <label class="lb-check"><input type="checkbox" name="enabled" <?= $host['enabled']?'checked':'' ?>>Разрешить запуск</label>
 <button>Сохранить</button>
 </form><?php endforeach ?></section>
-<section class="lb-admin"><h2>Служебные ВМ · <?= count($running) ?></h2>
+<section class="aw-card"><h2>Служебные ВМ · <?= count($running) ?></h2>
 <?php if (!$running): ?><small>Нет развёрнутых балансировщиков.</small><?php endif ?>
 <?php foreach ($running as $item): ?><article><strong><?= lbAdminEsc($item['name']) ?></strong>
 <span>Владелец №<?= $item['user_id'] ?> · Проект №<?= $item['project_id'] ?></span>

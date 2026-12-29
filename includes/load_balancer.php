@@ -3,6 +3,46 @@ declare(strict_types=1);
 require_once __DIR__.'/managed_services.php';
 require_once __DIR__.'/private_networks.php';
 
+require_once __DIR__.'/vault.php';
+
+function lbCheckCertificate(PDO $db,int $owner,int $project,int $id,string $mode): void
+{
+    if (!$id) return;
+    if ($mode!=='http' || !psRows($db,"SELECT id FROM project_services WHERE id=? AND owner_id=? AND project_id=?
+        AND state='active' AND kind='secrets' AND JSON_UNQUOTE(JSON_EXTRACT(details,'$.type'))='acme'
+        AND CAST(JSON_EXTRACT(details,'$.expires') AS UNSIGNED)>UNIX_TIMESTAMP() FOR UPDATE",[$id,$owner,$project]))
+        throw new DomainException('Выберите действующий сертификат этого проекта для HTTP.');
+}
+
+function lbTlsChange(PDO $db,int $actor,int $project,array $input): void
+{
+    $scope=projectResolve($db,$actor,$project,true);
+    $owner=(int)$scope['owner_id'];
+    $id=(int)$input['id'];
+    withGuestOperationLocks(['user:'.$owner,'service:'.$id],static function()use($db,$actor,$owner,$project,$input,$id){
+        $db->beginTransaction();
+        try{
+            $plan=instanceOne($db,"SELECT * FROM managed_services WHERE user_id=? AND project_id=? AND kind='load_balancer' AND id=? FOR UPDATE",[$owner,$project,$id]);
+            $vm=instanceOne($db,"SELECT * FROM managed_instances WHERE service_id=? AND id=? AND state='active' AND user_id=? AND project_id=? FOR UPDATE",[$id,(int)$input['instance'],$owner,$project]);
+            $spec=json_decode($plan['spec'],true,32,JSON_THROW_ON_ERROR);
+            $current=json_decode($vm['spec'],true,32,JSON_THROW_ON_ERROR);
+            $cert=filter_var($input['certificate']??null,FILTER_VALIDATE_INT);
+            if ($cert===false || $cert<0 || (int)$input['revision']!==(int)$plan['revision'] || $spec['mode']!=='http' || $current['mode']!=='http')
+                throw new DomainException('Обновите страницу балансировщика.');
+            lbCheckCertificate($db,$owner,$project,$cert,'http');
+            $spec['certificate']=$current['certificate']=$cert;
+            $current['tls_pending']=true;
+            $db->prepare('UPDATE managed_services SET spec=?,revision=revision+1,changed_by=? WHERE id=?')->execute([json_encode($spec),$actor,$id]);
+            $db->prepare('UPDATE managed_instances SET spec=?,next_check=0 WHERE id=?')->execute([json_encode($current),$vm['id']]);
+            projectEvent($db,$actor,$project,'lb_tls',['id'=>$id,'certificate'=>$cert]);
+            $db->commit();
+        }catch(Throwable $e){
+            if($db->inTransaction())$db->rollBack();
+            throw $e;
+        }
+    });
+}
+
 final class LoadBalancer implements ManagedServiceProvider
 {
     public const ALGORITHMS=['roundrobin'=>'По очереди','leastconn'=>'Меньше соединений','source'=>'По IP клиента'];
@@ -56,7 +96,9 @@ final class LoadBalancer implements ManagedServiceProvider
             $targets[$key]=['port'=>self::number($row['port']??0),'weight'=>self::number($row['weight']??0,256)];
         }
         if (!$targets) throw new DomainException('Отметьте хотя бы один сервер.');
-        return self::settings($input)+['network'=>$id,'node'=>(int)$network['node_id'],'targets'=>$targets];
+        $certificate=(int)($input['certificate']??0);
+        lbCheckCertificate($db,(int)$scope['owner_id'],(int)$scope['id'],$certificate,$input['mode']??'');
+        return self::settings($input)+['certificate'=>$certificate,'network'=>$id,'node'=>(int)$network['node_id'],'targets'=>$targets];
     }
 
     // Ignore public/management addresses and addresses reported for a different NIC.
@@ -82,7 +124,8 @@ final class LoadBalancer implements ManagedServiceProvider
         if (!$targets) throw new DomainException('Пустой пул серверов.');
         $mode=$opts['mode'];
         $cfg="global\n    maxconn 2048\n\ndefaults\n    mode $mode\n    timeout connect 5s\n    timeout client 60s\n    timeout server 60s\n    timeout check 3s\n\n";
-        $cfg.="frontend ingress\n    bind 0.0.0.0:".$opts['port']."\n    default_backend members\n\nbackend members\n    balance ".$opts['algorithm']."\n";
+        $tls=empty($spec['certificate'])?'':' ssl crt /etc/haproxy/managed.pem ssl-min-ver TLSv1.2';
+        $cfg.="frontend ingress\n    bind 0.0.0.0:".$opts['port'].$tls."\n    default_backend members\n\nbackend members\n    balance ".$opts['algorithm']."\n";
         if ($mode==='http') $cfg.="    option httpchk GET ".$opts['path']."\n    http-check expect rstatus ^[23]\n";
         else $cfg.="    option tcp-check\n";
         $seen=[];

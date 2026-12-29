@@ -1,0 +1,87 @@
+/* Shared service screens use the current workspace palette. */
+.aw-main.ms { container: services / inline-size; }
+.ms .aw-card { padding: 16px 18px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.ms :is(#image-catalog,#ms-nodes) { scroll-margin-top: 84px; }
+.ms :is(h2,h3) { display:flex; align-items:center; gap:10px; font-size:1.08rem; margin:0; }
+.ms :is(h2,h3) i { color:var(--accent); }
+.ms h3 { padding:18px 0 12px; }
+.ms h3 small { background:var(--tint); color:var(--accent); border-radius:20px; padding:2px 8px; }
+.ms h2[title]::after { content:"?"; border:1px solid var(--line); padding:1px 6px; color:var(--muted); font-size:12px; border-radius:50%; cursor:help; }
+.ms nav,.ms form,.ms article,.ms .image-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.ms .aw-titlebar nav { gap:6px; }
+.ms form,.ms article { padding:12px 0; margin:0; border-top:1px solid var(--line); }
+.ms form { align-items:end; }
+.ms h2 + form { border:0; }
+.ms .aw-card > :last-child { padding-bottom:0; }
+.ms form > label,.ms article > * { flex:1 1 160px; }
+.ms label { display:grid; gap:6px; min-width:0; color:var(--muted); font-size:13px; font-weight:500; }
+.ms :is(input:not([type=hidden],[type=checkbox]),select) {
+    width:100%; min-width:0; height:38px; padding:6px 10px; background:var(--surface);
+    color:var(--ink); border:1px solid var(--line); border-radius:7px; font:inherit;
+}
+.ms input[type=file] { overflow:hidden; }
+.ms .lb-check { display:flex; align-items:center; min-height:38px; accent-color:var(--button); }
+.ms button,.ms #image-refresh,.ms .ms-engines a {
+    display:inline-flex; justify-content:center; align-items:center; gap:7px;
+    min-height:38px; padding:7px 14px; border-radius:7px; font-weight:600;
+    white-space:normal; text-align:center; text-decoration:none; border:1px solid var(--line);
+}
+.ms button { background:var(--button); border-color:var(--button); color:white; }
+.ms button.secondary,.ms #image-refresh,.ms .ms-engines a { background:var(--surface); border-color:var(--line); color:var(--ink); }
+.ms button:not(:disabled):hover { filter:brightness(.92); }
+.ms .secondary:hover,.ms #image-refresh:hover,.ms .ms-engines a:is(:hover,[aria-current]) { color:var(--accent); background:var(--tint); border-color:var(--accent); }
+.ms form.ms-plan { display:grid; grid-template-columns:2fr repeat(4,1fr) 124px; }
+.ms form.ms-storage label { flex-basis:260px; }
+.ms .ms-engines { margin-bottom:16px; gap:6px; }
+.ms div.image-meta { color:var(--muted); margin:8px 0 14px; gap:7px; }
+.ms .aw-card:not(.ms-rates) details { background:var(--soft); border-radius:8px; padding:0 12px; }
+.ms summary { padding:12px 0; font-weight:600; color:var(--accent); }
+.ms #image-policy { border:0; }
+.ms .ms-versions { flex:2 1 340px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:12px; }
+.ms #image-policy > label { flex-basis:220px; }
+.ms #image-upload label:nth-of-type(2) { flex-grow:2; }
+.ms #image-progress { width:min(100%,400px); accent-color:var(--button); }
+.ms #fleet-images { padding:14px 0; border-bottom:1px solid var(--line); }
+.ms #fleet-images label { max-width:360px; }
+.ms #image-refresh { margin-left:auto; }
+.ms form.ms-node { display:grid; grid-template-columns:1.2fr 1fr 1.3fr minmax(175px,1.4fr) 172px; align-items:center; }
+.ms .ms-node small { display:block; margin-top:3px; }
+.ms .ms-node button { align-self:end; }
+.ms .ms-state { justify-self:start; font-size:12px; font-weight:600; padding:5px 9px; background:var(--soft); border-radius:6px; }
+.ms [data-state=ready] { color:var(--ok); background:var(--ok-bg); }
+.ms [data-state=error],.ms [role=alert] { color:var(--danger); background:var(--danger-bg); }
+.ms :is([data-state=running],[data-state=queued]) { color:var(--warn); background:var(--warn-bg); }
+@container services (max-width: 880px) {
+    .ms form.ms-plan,.ms form.ms-node { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .ms .ms-node label { grid-column:span 2; }
+    .ms #image-refresh { margin-left:0; }
+}
+@container services (max-width: 590px) {
+    .ms .aw-card { padding:14px 12px; }
+    .ms form.ms-plan,.ms form.ms-node { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .ms .ms-plan label:first-of-type,.ms .ms-state,.ms button,.ms #image-refresh { grid-column:1/-1; width:100%; }
+    .ms .ms-state { width:fit-content; }
+    .ms .ms-engines a { flex:auto; }
+    .ms #fleet-images label { max-width:none; }
+}
+
+.ms details.ms-rates { padding:0; background:var(--surface); }
+.ms .ms-rates > summary {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:15px 18px; list-style:none; color:var(--ink); font-size:1.05rem;
+}
+.ms .ms-rates summary::-webkit-details-marker { display:none; }
+.ms .ms-rates summary span { display:flex; gap:10px; align-items:center; }
+.ms .ms-rates summary i,.ms .ms-rates summary:hover { color:var(--accent); }
+.ms .ms-rates[open] summary > i { transform:rotate(180deg); }
+.ms .ms-rates form { margin:0 16px; padding:14px 0; }
+.ms details.ms-rates > form:last-child { padding-bottom:16px; }
+
+/* Keep headings and node names in sync with the card background on theme change. */
+.ms :is(h1,h2,h3,.ms-node strong) { color:var(--ink); transition:none; }
+.ms .ms-node > :not(label,button) { align-self:end; min-height:38px; display:grid; align-content:center; }
+.ms .ms-node > .ms-state { min-height:0; margin-bottom:5px; }
+@container services (max-width: 880px) {
+    .ms .ms-versions { flex-basis:100%; }
+    .ms .ms-node > :not(label,button) { align-self:center; margin-bottom:0; }
+}

@@ -1,4 +1,7 @@
-<?php $cloudBackgroundIndex=intdiv(time(),3600)%12+1; ?>
-<style>:root{--cloud-background-image:url('/img/compute-v1/cloud-<?= sprintf('%02d',$cloudBackgroundIndex) ?>.webp')}</style>
-<link rel="stylesheet" href="/css/cloud-backgrounds.css?v=3">
-<script src="/js/cloud-backgrounds.js?v=3" defer></script>
+<?php
+require_once __DIR__.'/account_background.php';
+$cloudPreset = accountBackground((int)($_SESSION['user']['id'] ?? 0), ($pdo ?? null) instanceof PDO ? $pdo : null);
+?>
+<link rel="stylesheet" href="/css/cloud-backgrounds.css?v=8" data-cloud-bg="<?= $cloudPreset ?>">
+<link rel="stylesheet" href="/css/workspace-contrast.css?v=3">
+<link rel="stylesheet" href="/css/service-layout.css?v=2">

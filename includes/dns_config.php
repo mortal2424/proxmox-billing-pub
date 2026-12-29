@@ -2,6 +2,20 @@
 declare(strict_types=1);
 require_once __DIR__.'/project_services.php';
 
+function dnsTypeSnapshot(): ?array
+{
+    $path=dirname(__DIR__).'/logs/dns-types.json';
+    if (!is_readable($path) || filemtime($path)<time()-300) return null;
+    $types=json_decode((string)@file_get_contents($path),true);
+    return is_array($types) && array_is_list($types) ? $types : null;
+}
+
+function dnsRecordTypes(): ?array
+{
+    $types=dnsTypeSnapshot();
+    return $types===null ? null : array_values(array_intersect($types,PS_DNS_TYPES));
+}
+
 function dnsProof(array $zone): string
 {
     return 'hv-'.hash_hmac('sha256','dns-proof:'.$zone['project_id'].':'.$zone['id'].':'.$zone['name'],nodeCredentialKey());
@@ -10,6 +24,12 @@ function dnsProof(array $zone): string
 function dnsInternal(string $zone): bool
 {
     return (bool)preg_match('/\.(test|internal|local)$/iD', $zone);
+}
+
+function dnsNeedsTxt(string $zone): bool
+{
+    $zone = psDomain($zone);
+    return !dnsInternal($zone) && substr_count($zone, '.') === 1;
 }
 
 function dnsList(string $raw, bool $reverse=false): array

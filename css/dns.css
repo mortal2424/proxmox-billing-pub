@@ -1,0 +1,72 @@
+.dns-ui { container-type:inline-size; font-size:14px }
+.dns-ui .pn-card { padding:18px; min-width:0 }
+.dns-ui h2 { font-size:16px; margin:0 0 14px }
+.dns-top { display:grid; grid-template-columns:minmax(0, 1fr) minmax(240px, 26%); gap:0 16px }
+.dns-top aside code { display:block; line-height:1.7 }
+.dns-ui code { user-select:all; overflow-wrap:anywhere }
+.dns-line { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0 0 }
+.dns-title { margin:0 }
+.dns-title i, .dns-ui summary, .dns-record b { color:var(--svc-accent) }
+.dns-title strong { font-size:17px; min-width:0 }
+.dns-title span { margin-left:auto; white-space:normal }
+.dns-ui .dns-fields { display:grid; align-items:end; gap:12px; grid-template-columns:minmax(0,320px) minmax(0,260px) max-content }
+.dns-ui .dns-add { grid-template-columns:106px minmax(0,190px) minmax(0,360px) 112px max-content; margin-top:14px }
+.dns-ui .dns-fields label { display:grid; gap:6px; min-width:0; font-size:13px }
+.dns-ui .dns-fields :is(input,select,.pn-button) { margin:0; height:42px; font-size:14px }
+.dns-ui .dns-fields :is(input,select) { font-weight:400 }
+.dns-records:not(:empty), .dns-ui details { margin-top:14px; padding-top:14px; border-top:1px solid var(--svc-line) }
+.dns-record { display:grid; grid-template-columns:68px 1fr 2fr 100px auto; align-items:center; gap:10px }
+.dns-record + .dns-record { margin-top:10px }
+.dns-ui summary { font-size:14px; width:fit-content }
+.dns-ui .pn-button { white-space:normal; gap:6px }
+.dns-ui .pn-button:hover,.dns-ui summary:hover { filter:brightness(.9) }
+@container (max-width:940px) {
+ .dns-top { grid-template-columns:1fr }
+ .dns-top aside { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px }
+ .dns-top aside h2 { margin:0 }
+ .dns-ui .dns-add { grid-template-columns:110px minmax(0,1fr) 110px }
+ .dns-add label:nth-of-type(3) { grid-row:2; grid-column:1/3 }
+}
+@container (max-width:699px) {
+ .dns-record { grid-template-columns:60px 1fr auto }
+ .dns-record strong { grid-column:1/3; grid-row:2 }
+ .dns-record form { grid-column:3; grid-row:2 }
+}
+@container (max-width:600px) {
+ .dns-ui .dns-fields,.dns-ui .dns-record { grid-template-columns:minmax(0,1fr) }
+ .dns-ui .dns-add label,.dns-ui .dns-record > * { grid-area:auto }
+ .dns-title span { margin-left:0 }
+ .dns-ui .pn-card { padding:14px }
+ .dns-ui .pn-heading { flex-wrap:wrap }
+}
+
+.dns-title .dns-check { margin:0 }
+.dns-check .pn-button { min-height:34px; padding:7px 11px }
+.dns-report:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; margin-top:14px }
+.dns-report > div { padding:12px 14px; border-radius:10px; background:rgba(126,150,174,.1); line-height:1.6; font-size:13px }
+.dns-report b { display:block; margin-bottom:3px }
+.dns-report b::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#cf9026; margin-right:8px }
+.dns-report [data-status=ok] b::before { background:#30a581 }
+.dns-report [data-status=bad] b::before { background:#df5865 }
+.dns-report small { grid-column:1/-1 }
+
+.dns-ptr { margin-top:14px }
+.dns-types-note { grid-column:1/-1 }
+@container (max-width:720px) {
+ .dns-ui .dns-ptr { grid-template-columns:minmax(0,1fr) }
+}
+
+.dns-ui .dns-zone{scroll-margin-top:90px}
+.dns-ui .sr-row>summary{width:auto}
+.dns-ui .sr-info code{display:inline-block;margin-inline:6px}
+.dns-ui .sr-body .dns-title{justify-content:flex-end}
+.dns-ui .sr-body .dns-title:empty{display:none}
+.dns-ui .sr-body .dns-check{margin:0}
+.dns-ui .sr-body .dns-add{grid-template-columns:105px minmax(0,1fr) minmax(0,2fr) 100px max-content}
+@container(max-width:940px){.dns-ui .sr-body .dns-add{grid-template-columns:100px minmax(0,1fr) 105px}}
+@container(max-width:600px){.dns-ui .sr-body .dns-add{grid-template-columns:minmax(0,1fr)}.dns-ui .sr-body .dns-add label:nth-of-type(3){grid-column:auto;grid-row:auto}}
+
+@container(min-width:700px){
+ .dns-ui .sr-body .dns-record{grid-template-columns:56px minmax(0,1fr) minmax(0,2fr) 86px auto}
+ .dns-ui .sr-body .dns-record :is(strong,form){grid-area:auto}
+}

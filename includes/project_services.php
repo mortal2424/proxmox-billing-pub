@@ -33,6 +33,8 @@ function psDomain(string $value): string
     return $name;
 }
 
+const PS_DNS_TYPES = ['A','AAAA','AFSDB','CAA','CERT','CDNSKEY','CDS','CNAME','DNAME','DS','HINFO','LOC','MX','NAPTR','NS','OPENPGPKEY','PTR','RP','SPF','SSHFP','SRV','TLSA','SMIMEA','TXT','URI'];
+
 function psRecord(array $input,array $records): array
 {
     $name=strtolower(trim($input['host']??''));
@@ -42,13 +44,19 @@ function psRecord(array $input,array $records): array
     if (!preg_match('/^(?:@|\*|[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?(?:\.[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?)*)$/D',$name) ||
         !$ttl || $ttl<60 || $ttl>604800 || !$value && $value!=='0' || strlen($value)>255 || preg_match('/[[:cntrl:]]/',$value))
         throw new DomainException('Проверьте имя записи, значение и TTL от 60 до 604800 секунд.');
+    require_once __DIR__.'/dns_config.php';
+    if (!in_array($type,dnsRecordTypes()??[],true)) throw new DomainException('Тип записи недоступен. Обновите список типов.');
+    if ($type==='NS' && in_array($name,['@','*'],true)) throw new DomainException('NS можно добавить только для поддомена.');
     $value=match ($type) {
         'A'=>filter_var($value,FILTER_VALIDATE_IP,FILTER_FLAG_IPV4),
         'AAAA'=>filter_var($value,FILTER_VALIDATE_IP,FILTER_FLAG_IPV6),
         'CNAME'=>$name==='@'?false:psDomain($value).'.',
         'MX'=>preg_match('/^([0-9]{1,5}) +([^ ]+)$/D',$value,$m) && (int)$m[1]<=65535?(int)$m[1].' '.psDomain($m[2]).'.':false,
         'TXT'=>'"'.addcslashes($value,"\\\"").'"',
-        default=>false
+        'CAA'=>preg_match('/^[0-9]{1,3} [a-zA-Z0-9]+ "[^"]*"$/D',$value)?$value:false,
+        'SRV'=>preg_match('/^[0-9]{1,5} +[0-9]{1,5} +[0-9]{1,5} +[^ ]+$/D',$value)?$value:false,
+        'NS','PTR','DNAME'=>psDomain($value).'.',
+        default=>$value
     };
     if ($value===false) throw new DomainException('Значение не подходит для выбранного типа записи.');
     foreach ($records as $r) {
@@ -58,6 +66,8 @@ function psRecord(array $input,array $records): array
     }
     return compact('name','type','value','ttl');
 }
+
+const PS_SECRET_TYPES=['password'=>'Пароль','api'=>'API-ключ','ssh'=>'SSH-ключ','pem'=>'Сертификат PEM','text'=>'Другой текст'];
 
 function psSecret(array $row,int $version,string $value,bool $read=false): string
 {
@@ -88,11 +98,18 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
             if (!isset(psZones($db,$owner,$kind)[$zone])) throw new DomainException('Услуга недоступна в зоне.');
             $name=trim($input['name']??'');
             if ($kind==='dns') {
+                require_once __DIR__.'/dns_config.php';
                 $name=psDomain($name);
+                if (!dnsConfig($db)['nameservers']) throw new DomainException('В панели не указаны NS-серверы.');
                 if (!preg_match('/\.[a-z]{2,}$/D',$name) || str_ends_with($name,'.arpa')) throw new DomainException('Укажите прямую DNS-зону.');
             }
             elseif (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,62}$/D',$name)) throw new DomainException('Используйте латинские буквы, цифры, дефис, точку или подчёркивание.');
             $details=[];
+            if ($kind==='secrets') {
+                $format=$input['secret_type']??'text';
+                if (!is_string($format) || !isset(PS_SECRET_TYPES[$format])) throw new DomainException('Выберите тип секрета.');
+                $details=['type'=>$format];
+            }
             if (in_array($kind,['shares','objects'],true)) {
                 $proto=$input['protocol']??'';
                 $size=filter_var($input['size']??0,FILTER_VALIDATE_INT);
@@ -100,7 +117,7 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
                 if ($kind==='objects' && (!preg_match('/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/D',$name))) throw new DomainException('Для бакета используйте 3–63 строчные латинские буквы, цифры и дефисы.');
                 $details=compact('proto','size');
             }
-            $state=match($kind){'secrets'=>'active','dns'=>'draft','shares','objects'=>'requested'};
+            $state=match($kind){'secrets'=>'active','dns'=>dnsNeedsTxt($name) ? 'draft' : 'queued','shares','objects'=>'requested'};
             psRows($db,'SELECT id FROM users WHERE id=? FOR UPDATE',[$owner]);
             if(count(psRows($db,'SELECT id FROM project_services WHERE owner_id=? AND project_id=? AND kind=? FOR UPDATE',[$owner,$project,$kind]))>=64) throw new DomainException('Лимит — 64 объекта каждого типа на проект.');
             $db->prepare('INSERT INTO project_services(owner_id,project_id,cluster_id,kind,name,state,details) VALUES(?,?,?,?,?,?,?)')
@@ -114,7 +131,11 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
         $details=json_decode($row['details'],true,24,JSON_THROW_ON_ERROR);
         $audit=['id'=>$id,'kind'=>$kind];
         if ($kind==='secrets' && in_array($action,['create','rotate','reveal'],true)) {
-            if ($state!=='active') throw new DomainException('Секрет отозван.');
+            if ($state!=='active') throw new DomainException('Секрет недоступен.');
+            if ($action==='rotate' && in_array($details['type']??'',['sshgen','acme'],true))
+                throw new DomainException('Управляемый секрет нельзя заменить вручную.');
+            if ($action!=='reveal' && ($details['type']??'')==='api' && !empty($input['generate_api']))
+                $input['secret']='hv_'.sodium_bin2base64(random_bytes(32),SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
             if ($action==='reveal') {
                 $version=(int)($input['version']??0);
                 $secret=psRows($db,'SELECT sealed FROM project_secret_versions WHERE service_id=? AND revision=?',[$id,$version])[0]??throw new DomainException('Версия недоступна.');
@@ -126,7 +147,28 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
             }
             $audit['version']=$version;
         } elseif (!$creating) {
-            if ($kind==='dns' && $state==='active' && $action==='dismiss_record_error') {
+            if ($kind==='dns' && $state==='active' && in_array($action,['link_guest','unlink_guest'],true)) {
+                require_once __DIR__.'/dns_config.php';
+                $guest=(int)($input['guest']??0);
+                if (!psRows($db,"SELECT id FROM vms WHERE id=? AND project_id=? AND user_id=? AND status<>'deleted' AND vm_type IN ('qemu','lxc') FOR UPDATE",[$guest,$project,$owner]))
+                    throw new DomainException('Ресурс недоступен в проекте.');
+                if (psRows($db,'SELECT 1 FROM dns_record_jobs WHERE service_id=? FOR UPDATE',[$id]))
+                    throw new DomainException('Дождитесь завершения изменения записей.');
+                if ($action==='link_guest') {
+                    if (!in_array('REVERSE_PTR',dnsTypeSnapshot()??[],true) || !dnsConfig($db)['reverse_zones'])
+                        throw new DomainException('Создание обратных записей PTR недоступно.');
+                    $label=strtolower(trim($input['label']??''));
+                    if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D',$label) ||
+                        strlen($label.'.'.$row['name'])>253 || in_array($label,array_column($details,'name'),true))
+                        throw new DomainException('Имя недопустимо или уже используется.');
+                    if (psRows($db,'SELECT 1 FROM dns_guest_sync WHERE guest_id=?',[$guest]))
+                        throw new DomainException('Дождитесь отключения предыдущей привязки.');
+                    $db->prepare('INSERT INTO dns_guest_links(guest_id,service_id,label) VALUES(?,?,?)')->execute([$guest,$id,$label]);
+                } else {
+                    $db->prepare('DELETE FROM dns_guest_links WHERE guest_id=? AND service_id=?')->execute([$guest,$id]);
+                }
+                $audit['guest']=$guest;
+            } elseif ($kind==='dns' && $state==='active' && $action==='dismiss_record_error') {
                 $db->prepare("DELETE FROM dns_record_jobs WHERE service_id=? AND state='error'")->execute([$id]);
                 $db->commit();
                 return null;
@@ -138,7 +180,9 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
                 $state='queued';
             } elseif ($action==='delete' && in_array($state,['draft','conflict','revoked','requested','rejected','closed'],true)) {
                 $db->prepare('DELETE FROM project_services WHERE id=?')->execute([$id]);
-            } elseif ($kind==='secrets' && $action==='revoke' && $state==='active') {
+            } elseif ($kind==='secrets' && $action==='revoke' && in_array($state,['active','queued','failed'],true)) {
+                if (($details['type']??'')==='acme' && psRows($db,"SELECT id FROM managed_services WHERE user_id=? AND project_id=? AND kind='load_balancer' AND CAST(JSON_EXTRACT(spec,'$.certificate') AS UNSIGNED)=? FOR UPDATE",[$owner,$project,$id]))
+                    throw new DomainException('Сначала отключите сертификат в настройках балансировщика.');
                 $state='revoked';
             } elseif ($kind==='dns' && $state==='active' && $action==='add_record' && count($details)<128) {
                 $record=psRecord($input,$details);
@@ -158,7 +202,7 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
                 throw new DomainException('Это имя закреплено за ресурсом.');
             $values=[];
             foreach($details as $r) if($r['name']===$record['name'] && $r['type']===$record['type']) $values[]=$r['value'];
-            $payload=['op'=>'records','zone'=>$row['name'],'host'=>$record['name'],'type'=>$record['type'],'ttl'=>$record['ttl'],'values'=>$values];
+            $payload=['op'=>'records','remove'=>$action==='remove_record','zone'=>$row['name'],'host'=>$record['name'],'type'=>$record['type'],'ttl'=>$record['ttl'],'values'=>$values];
             $db->prepare('INSERT INTO dns_record_jobs(service_id,revision,payload) VALUES(?,?,?)')
                 ->execute([$id,$rev+1,json_encode(['request'=>$payload,'details'=>$details],JSON_THROW_ON_ERROR)]);
             $details=json_decode($row['details'],true,24,JSON_THROW_ON_ERROR);

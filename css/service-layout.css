@@ -1,0 +1,57 @@
+/* Shared service controls */
+html body.workspace {
+    --action-surface:#fff;
+    --action-ink:#215c54;
+    --action-edge:#88aaa6;
+    --action-hover:#e2f3ef;
+}
+html body.workspace.dark-theme {
+    --action-surface:#233549;
+    --action-ink:#b2f2e5;
+    --action-edge:#5d8d92;
+    --action-hover:#2c4856;
+}
+html body.workspace :is(.private-networks .pn-button.pn-secondary,.cloud-quick a:not(:first-child),.docs-actions .btn.btn-secondary) {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--action-surface)!important;color:var(--action-ink)!important;
+    border:1px solid var(--action-edge)!important;
+    border-radius:9px;min-height:38px;box-sizing:border-box;
+    padding:8px 13px;text-decoration:none;font-weight:600;
+    box-shadow:0 2px 4px #112f4612;
+}
+html body.workspace :is(.private-networks .pn-button.pn-secondary,.cloud-quick a:not(:first-child),.docs-actions .btn.btn-secondary):hover {
+    background:var(--action-hover)!important;
+}
+html body.workspace :is(.pn-button,.cloud-quick a,.svc summary):focus-visible {
+    outline:3px solid var(--action-ink);outline-offset:3px;
+}
+body.workspace main.private-networks>.pn-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+body.workspace main.svc>.pn-card,body.workspace .svc .svc-editor {border-radius:14px;padding:16px;margin-bottom:14px}
+body.workspace .svc .svc-editor>summary {font-size:15px;color:var(--action-ink)}
+body.workspace .svc .svc-target label:has(input[type=number]) {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;overflow-wrap:normal;font-size:13px}
+body.workspace .svc .svc-target input[type=number] {width:100%;min-width:0}
+@media(max-width:760px){
+    body.workspace .svc .svc-target {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    body.workspace .svc .svc-target label:first-child {grid-column:1/-1}
+}
+
+body.workspace .svc .svc-editor {container-type:inline-size}
+body.workspace .svc input::placeholder {color:#596778;opacity:1}
+body.workspace.dark-theme .svc input::placeholder {color:#bac7da}
+@container (min-width:730px) {
+    body.workspace .svc .svc-fields:has(select[name=network]):has(select[name=plan_id]):has(>label:nth-child(3):last-child) {
+        grid-template-columns:minmax(130px,.8fr) minmax(220px,1fr) minmax(365px,1.65fr);
+        gap:10px;
+    }
+    body.workspace .svc .svc-listener {grid-template-columns:1fr 90px 1.25fr 1.15fr 1fr;gap:10px}
+    body.workspace .svc .svc-editor .svc-fields.svc-listener label:last-child {grid-column:auto}
+}
+@container (min-width:490px) and (max-width:729px) {
+    body.workspace .svc .svc-fields:has(select[name=network]):has(select[name=plan_id]):has(>label:nth-child(3):last-child) {grid-template-columns:1fr 1.3fr}
+    body.workspace .svc .svc-fields:has(select[name=network]):has(select[name=plan_id]) label:has(select[name=plan_id]) {grid-column:1/-1}
+}
+@container (max-width:489px) {
+    body.workspace .svc .svc-fields {grid-template-columns:minmax(0,1fr)}
+    body.workspace .svc .svc-target {grid-template-columns:repeat(2,minmax(0,1fr))}
+    body.workspace .svc .svc-target label:first-child {grid-column:1/-1}
+}

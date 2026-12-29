@@ -1,0 +1,57 @@
+.service-list {container-type:inline-size}
+.service-list .sr-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.service-list .sr-tools button{font:600 14px system-ui;cursor:pointer}
+.service-list .sr-tools .sr-help{border-radius:50%;width:36px;height:36px;background:var(--action-surface);border:1px solid var(--action-edge);color:var(--action-ink);font-size:17px}
+.service-list .sr-tools .pn-button{gap:8px}
+.service-list .sr-tools .pn-button:hover{filter:brightness(.93)}
+.service-list .sr-info{background:var(--action-surface);color:inherit;border:1px solid var(--action-edge);border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;margin:0 0 14px}
+.service-list .sr-info p{margin:5px 0}
+.service-list .sr-create>summary{cursor:pointer}
+.service-list .sr-empty{padding:30px 18px;text-align:center;border-radius:12px;border:1px dashed var(--action-edge);background:var(--action-surface);color:var(--action-ink);font-size:14px}
+.service-list:has(.sr-create[open]) .sr-empty{display:none}
+body.workspace main.service-list.svc details.pn-card.sr-row{margin:0 0 9px;padding:0;border-radius:12px;min-width:0}
+body.workspace .service-list .sr-row>summary{cursor:pointer;display:grid;grid-template-columns:14px 30px minmax(0,1.6fr) minmax(0,1fr) minmax(135px,.8fr);align-items:center;gap:12px;padding:14px 18px;font:600 15px/1.4 system-ui;list-style:none;border-radius:11px;color:inherit}
+.sr-row>summary::-webkit-details-marker{display:none}
+.sr-row>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.sr-row[open]>summary::before{transform:rotate(45deg)}
+.sr-row>summary>i{display:grid;place-items:center;font-size:18px;color:var(--action-ink)}
+.sr-row>summary>span{overflow-wrap:anywhere;min-width:0}
+.sr-row>summary .sr-type{font-size:13px;font-weight:500}
+.sr-state{display:flex;gap:8px;align-items:center;font-size:13px}
+.sr-state::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#8797ac}
+.sr-state[data-state=active]::before{background:#20af7c}
+.sr-state:is([data-state=failed],[data-state=error],[data-state=revoked])::before{background:#ef6875}
+.sr-state:is([data-state=queued],[data-state=starting],[data-state=paused])::before{background:#e79924}
+body.workspace .service-list .sr-row[open]>summary,body.workspace .service-list .sr-row>summary:hover{background:var(--action-hover);color:var(--action-ink)}
+body.workspace .service-list .sr-row[open]>summary{border-radius:11px 11px 0 0}
+.service-list .sr-body{padding:16px 20px;border-top:1px solid var(--svc-line);min-width:0;font-size:14px;line-height:1.5}
+.service-list .sr-body>:first-child{margin-top:0}
+.service-list .sr-body>:last-child{margin-bottom:0}
+.service-list .sr-body a:not(.pn-button){color:var(--action-ink);font-weight:600}
+.service-list .sr-body .v-actions{border-top:1px solid var(--svc-line);margin:12px 0 0;padding-top:12px}
+.service-list .v-actions [data-confirm]{margin-left:auto}
+.service-list .sr-body .v-row form{margin-block:0}
+.service-list .sr-body code{overflow-wrap:anywhere;user-select:all}
+.service-list .sr-body>form{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.service-list .sr-body>form details{flex:1 0 100%}
+.service-list .sr-body>form label{display:grid;gap:8px;margin-block:10px}
+.service-list .sr-body>form input{max-width:360px}
+.service-list .sr-meta{display:flex;gap:10px 28px;flex-wrap:wrap;margin:0 0 12px}
+.service-list .sr-meta b{display:block;font-size:14px}
+.service-list .sr-meta span{font-size:12px}
+@container(max-width:650px){
+ body.workspace .service-list .sr-row>summary{grid-template-columns:10px 20px minmax(0,1fr);gap:6px 10px;padding:12px}
+ .sr-row>summary .sr-type,.sr-row>summary .sr-state{grid-column:3}
+ .service-list .sr-body{padding:13px}
+ .service-list .sr-tools{width:100%}
+ .service-list .sr-tools .sr-help{margin-left:auto}
+ .service-list .sr-tools .pn-button{font-size:13px;padding-inline:10px;white-space:normal}
+}
+
+.service-list details:is(.sr-info,.sr-create):not([open]):has(>summary[hidden]){display:none}
+.service-list .sr-create>.hv-st{margin-bottom:0}
+.service-list .sr-create .svc-fields:first-child{margin-top:0}
+.service-list .sr-tools button:focus-visible{outline:3px solid var(--action-ink);outline-offset:3px}
+.service-list .sr-body .v-actions select{max-width:100%}
+
+body.workspace.dark-theme .service-list .sr-info{color:#edf5fc}

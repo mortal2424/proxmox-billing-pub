@@ -102,6 +102,7 @@ function lbAction(PDO $db,int $actor,int $project,array $input,string $kind='loa
                 $storage=in_array($kind,['shares','objects'],true);
                 if (!$p['hourly_price'] || !hash_equals(lbQuote($p),(string)($input['quote']??'')) || (!$storage && !($cost=lbCents($p['hourly_price'])))) throw new DomainException('Тариф изменился или выключен.');
                 $spec=json_decode($s['spec'],true,32,JSON_THROW_ON_ERROR);
+                if ($kind==='load_balancer') lbCheckCertificate($db,$owner,$project,(int)($spec['certificate']??0),$spec['mode']);
                 $art=json_decode($s['artifact'],true,32,JSON_THROW_ON_ERROR);
                 $net=instanceOne($db,"SELECT * FROM private_networks WHERE id=? AND node_id=? AND project_id=? AND user_id=? AND state='ready' AND transport_port IS NULL FOR UPDATE",[$spec['network'],$spec['node'],$project,$owner]);
                 if (!isset(serviceNetworks($db,$scope=projectResolve($db,$actor,$project,true),$kind)[$net['id']])) throw new DomainException('Сервис недоступен в зоне.');

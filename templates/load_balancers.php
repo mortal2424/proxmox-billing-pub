@@ -23,7 +23,9 @@ if ($post) {
     requirePostCsrf();
     try {
         if ((int)($_POST['project']??-1)!==projectId()) throw new DomainException('Активный проект изменился.');
-        if (in_array($_POST['action']??'', ['deploy','resume','destroy'],true)) {
+        if (($_POST['action']??'')==='tls') {
+            lbTlsChange($pdo,$actor,projectId(),$_POST);
+        } elseif (in_array($_POST['action']??'', ['deploy','resume','destroy'],true)) {
             lbAction($pdo,$actor,projectId(),$_POST);
         } else serviceChange($pdo,$provider,$actor,projectId(),$_POST);
     } catch (Throwable $e) {
@@ -33,6 +35,14 @@ if ($post) {
     header('Location: /templates/load_balancers.php',true,303);
     exit;
 }
+$certificates=vaultCertificates($pdo,$owner,projectId());
+function lbCertificateSelect($certificates,$selected){ ?>
+<label title="HAProxy принимает HTTPS и отправляет HTTP на серверы пула">Сертификат TLS<select name="certificate">
+<option value="0">Без TLS · HTTP</option>
+<?php if($selected && !isset($certificates[$selected])):?><option selected disabled>Сертификат недоступен</option><?php endif ?>
+<?php foreach($certificates as $cid=>$cert):?><option value="<?=(int)$cid?>" <?=$cid==$selected?'selected':''?>><?=lbEsc($cert['domain'].($cert['wildcard']?' + *.':'').' · '.gmdate('d.m.Y',$cert['expires']))?></option><?php endforeach ?>
+</select></label>
+<?php }
 $plans=servicePlans($pdo,$provider->kind());
 $nets=LoadBalancer::networks($pdo,$scope);
 $servers=[];
@@ -53,17 +63,19 @@ $states=['queued'=>'Проверяем','prepared'=>'План готов','error
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
 <link rel="stylesheet" href="/css/private-networks.css?v=7"><link rel="stylesheet" href="/css/services.css?v=1">
+<link rel="stylesheet" href="/css/service-rows.css?v=3">
+<script defer src="/js/service-rows.js?v=1"></script>
 </head><body class="workspace">
 <?php require __DIR__.'/headers/workspace_nav.php'; ?>
 <div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; ?>
-<main class="private-networks svc">
+<main class="private-networks svc service-list">
 <header class="pn-heading"><div><h1>Балансировщики</h1><p><?= lbEsc($scope['name']) ?> · HAProxy · <?= count($services) ?> конфигураций</p></div>
-<a class="pn-button pn-secondary" href="/templates/my_networks.php"><i class="fas fa-network-wired"></i> Мои сети</a></header>
-<div class="svc-note"><i class="fas fa-compass"></i> Подготовка плана бесплатна. После запуска оплачивается только тариф балансировщика.</div>
+<div class="sr-tools"><a class="pn-button pn-secondary" href="/templates/my_networks.php"><i class="fas fa-network-wired"></i> Мои сети</a></div></header>
+<details id="sr-info" class="sr-info"><summary>Справка и оплата</summary><i class="fas fa-compass"></i> Подготовка плана бесплатна. После запуска оплачивается только тариф балансировщика.</details>
 <?php if(isset($_SESSION['lb_error'])): ?><p role="alert" class="pn-alert pn-error"><?= lbEsc($_SESSION['lb_error']) ?></p><?php unset($_SESSION['lb_error']); endif ?>
 <?php if (!projectReadOnly()): ?>
-<details class="pn-card svc-editor" <?= !$services||$edit?'open':'' ?>>
-<summary><i class="fas fa-sliders"></i> <?= $edit?'Изменить настройки':'Новый балансировщик' ?><i class="fas fa-chevron-down"></i></summary>
+<details id="sr-create" class="pn-card svc-editor sr-create" <?= $edit?'open':'' ?>>
+<summary><?= $edit?'Изменить настройки':'Создать балансировщик' ?></summary>
 <?php if(!$nets): ?><p>В этом проекте нет готовых приватных сетей.</p><a class="pn-button" href="/templates/my_networks.php">Создать сеть</a>
 <?php else: ?>
 <form method="post" id="lb-config">
@@ -81,6 +93,7 @@ $states=['queued'=>'Проверяем','prepared'=>'План готов','error
 <div class="svc-fields svc-listener">
 <label>Протокол<select name="mode"><option value="http">HTTP</option><option value="tcp" <?= ($spec['mode']??'')==='tcp'?'selected':'' ?>>TCP / TLS passthrough</option></select></label>
 <label>Порт<input name="port" type="number" min="1" max="65535" value="<?= (int)($spec['port']??80) ?>" required></label>
+<?php lbCertificateSelect($certificates,$spec['certificate']??0) ?>
 <label>Алгоритм<select name="algorithm"><?php foreach(LoadBalancer::ALGORITHMS as $k=>$v): ?><option value="<?= $k ?>" <?= ($spec['algorithm']??'')===$k?'selected':'' ?>><?= lbEsc($v) ?></option><?php endforeach ?></select></label>
 <label title="Проверка каждые 5 секунд. Рабочими считаются ответы HTTP 2xx и 3xx.">Путь проверки<input name="path" maxlength="120" value="<?= lbEsc(($spec['path']??'')?:'/') ?>"></label>
 </div>
@@ -99,7 +112,7 @@ $states=['queued'=>'Проверяем','prepared'=>'План готов','error
 <footer><?php if($edit): ?><a href="/templates/load_balancers.php">Отмена</a><?php endif ?>
 <button class="pn-button" type="submit"><i class="fas fa-check"></i> Подготовить конфигурацию</button></footer></form>
 <?php endif ?></details><?php endif ?>
-<?php if(!$services && projectReadOnly()): ?><p class="pn-card">В проекте пока нет балансировщиков.</p><?php endif ?>
+<?php if(!$services): ?><p class="sr-empty">В проекте пока нет балансировщиков.</p><?php endif ?>
 <?php foreach($services as $service):
 $key=(int)$service['id'];
 $live=$instances[$key]??null;
@@ -109,10 +122,11 @@ $artifact=json_decode($service['artifact']??'null',true);
 $net=$nets[$s['network']]??null;
 $stale=!$net || array_diff_key($s['targets'],$servers[$s['network']]??[]);
 ?>
-<section class="pn-card">
-<header class="pn-heading"><h2><i class="fas fa-scale-balanced"></i> <?= lbEsc($service['name']) ?></h2>
-<span class="pn-badge"><?= $live?lbEsc($phases[$live['state']]??'Неизвестно'):($stale?'Сеть изменилась':lbEsc($states[$service['state']]??'Неизвестно')) ?></span></header>
-<p><?= lbEsc($net['name']??'Сеть недоступна') ?> · <?= lbEsc(strtoupper($s['mode']).':'.$s['port']) ?> · <?= lbEsc(LoadBalancer::ALGORITHMS[$s['algorithm']]) ?> · Серверов <?= count($s['targets']) ?> · <?= lbEsc($plans[$service['plan_id']]['title']) ?></p>
+<details class="pn-card sr-row">
+<summary><i class="fas fa-scale-balanced" aria-hidden="true"></i><span><?=lbEsc($service['name'])?></span>
+<span class="sr-type"><?=lbEsc(empty($s['certificate'])?strtoupper($s['mode']):'HTTPS')?> · <?=(int)$s['port']?> · Серверов <?=count($s['targets'])?></span>
+<span class="sr-state" data-state="<?=lbEsc($live['state']??$service['state'])?>"><?= $live?lbEsc($phases[$live['state']]??'Неизвестно'):($stale?'Сеть изменилась':lbEsc($states[$service['state']]??'Неизвестно')) ?></span></summary><div class="sr-body">
+<p><?= lbEsc($net['name']??'Сеть недоступна') ?> · <?= lbEsc((empty($s['certificate'])?strtoupper($s['mode']):'HTTPS').':'.$s['port']) ?> · <?= lbEsc(LoadBalancer::ALGORITHMS[$s['algorithm']]) ?> · Серверов <?= count($s['targets']) ?> · <?= lbEsc($plans[$service['plan_id']]['title']) ?></p>
 <?php if($live): ?>
 <div class="lb-live">
 <strong><?= lbEsc($live['address']) ?>:<?= (int)$s['port'] ?></strong>
@@ -120,6 +134,15 @@ $stale=!$net || array_diff_key($s['targets'],$servers[$s['network']]??[]);
 <span><?= (int)$live['vcpu'] ?> vCPU · <?= (int)$live['ram_mib'] ?> МиБ · <?= (int)$live['disk_gib'] ?> ГиБ</span>
 <?php if($live['paid_until']>time()): ?><span>Оплачено до <?= date('d.m H:i',$live['paid_until']) ?> (<?= lbEsc(date('T')) ?>)</span><?php endif ?>
 </div>
+<?php if(!projectReadOnly() && $live['state']==='active' && $s['mode']==='http'):?>
+<form method="post" class="pn-actions" onsubmit="return confirm('Изменить TLS на текущем порту и перезапустить HAProxy? Активные соединения могут прерваться.')">
+<?php lbFields($key,(int)$service['revision']); lbCertificateSelect($certificates,$s['certificate']??0); ?>
+<input type="hidden" name="instance" value="<?=(int)$live['id']?>">
+<a href="/templates/secrets.php">Секреты проекта</a>
+<button name="action" value="tls" class="pn-button">Применить TLS</button>
+</form>
+<?php if(!empty(json_decode($live['spec'],true)['tls_pending'])):?><small data-pending>Ожидает применения TLS</small><?php endif ?>
+<?php endif ?>
 <?php if($live['message']): ?><p role="status"><?= lbEsc($live['message']) ?></p><?php endif ?>
 <?php if(!in_array($live['state'],['paused','active','error'],true)): ?><a data-pending href="/templates/load_balancers.php">Обновить статус</a><?php endif ?>
 <?php if(!projectReadOnly() && $live['state']!=='removing'): ?>
@@ -152,12 +175,12 @@ $stale=!$net || array_diff_key($s['targets'],$servers[$s['network']]??[]);
 <footer><a class="pn-button pn-secondary" href="?edit=<?= $key ?>">Изменить</a>
 <form method="post" onsubmit="return confirm('Удалить план балансировщика? Серверы останутся без изменений.')">
 <?php lbFields($key,(int)$service['revision']) ?><button class="pn-button pn-danger" name="action" value="delete">Удалить план</button></form></footer><?php endif ?>
-</section><?php endforeach ?>
+</div></details><?php endforeach ?>
 </main></div>
 <script>
 if(document.querySelector('[data-pending]')){
     const poll=setInterval(()=>{
-        if(!document.hidden && !document.querySelector('.svc-editor[open]')) {
+        if(!document.hidden && !document.querySelector('.service-list details[open]')) {
             clearInterval(poll);
             location.reload();
         }
@@ -167,6 +190,8 @@ const lbForm=document.getElementById('lb-config');
 if (lbForm) {
     const sync=()=>{
         const tcp=lbForm.elements.mode.value==='tcp';
+        lbForm.elements.certificate.disabled=tcp;
+        lbForm.elements.certificate.parentElement.hidden=tcp;
         lbForm.elements.path.disabled=tcp;
         lbForm.elements.path.parentElement.hidden=tcp;
         let count=0;
@@ -182,6 +207,9 @@ if (lbForm) {
         document.getElementById('lb-count').textContent=count+' / 32';
         lbForm.querySelector('button[type=submit]').disabled=!count||count>32;
     };
+    lbForm.elements.certificate.addEventListener('change',()=>{
+        if(lbForm.elements.certificate.value!=='0' && lbForm.elements.port.value==='80')lbForm.elements.port.value='443';
+    });
     lbForm.addEventListener('change',sync);
     sync();
 }

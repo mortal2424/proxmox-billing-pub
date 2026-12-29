@@ -145,6 +145,11 @@ function lbProvision(PDO $db,array $node,array $vm,object $api,array $artifact,a
     } else {
     $data=array_intersect_key($spec,array_flip(['port','mode','algorithm','path']))+
         ['marker'=>$marker,'targets'=>$artifact['targets'],'bridge'=>$bridge,'mac'=>$mac,'subnet'=>$network['subnet'],'address'=>$vm['address']];
+    if (!empty($spec['certificate'])) {
+        $tls=vaultTls($db,(int)$vm['user_id'],(int)$vm['project_id'],(int)$spec['certificate']);
+        $data['mode']='https';
+        $data['pem']=$tls['pem'];
+    }
     $ready=false;
     $excluded=[];
     for ($try=0;$try<30;$try++) {
@@ -163,11 +168,38 @@ function lbProvision(PDO $db,array $node,array $vm,object $api,array $artifact,a
         sleep(3);
     }
     if (!$ready) throw new RuntimeException('No HAProxy readiness confirmation');
+    if (isset($tls) || isset($spec['tls_pending'])) lbTlsApplied($db,$vm,$spec,$tls['revision']??0);
     }
     if (!lbPay($db,(int)$vm['id'],time())) {
         lbStop($api,$path,$vm);
         lbVmState($db,$vm,'paused','Недостаточно средств.');
     }
+}
+
+function lbTlsApplied(PDO $db,array $vm,array $spec,int $revision): void
+{
+    $spec['tls_revision']=$revision;
+    unset($spec['tls_pending']);
+    $db->prepare('UPDATE managed_instances SET spec=? WHERE id=? AND spec=?')->execute([json_encode($spec,JSON_THROW_ON_ERROR),$vm['id'],$vm['spec']]);
+}
+
+function lbTlsRefresh(PDO $db,array $node,array $vm): void
+{
+    $spec=json_decode($vm['spec'],true,32,JSON_THROW_ON_ERROR);
+    $cert=(int)($spec['certificate']??0);
+    if (!$cert && empty($spec['tls_pending'])) return;
+    $owner=(int)$vm['user_id'];
+    $project=(int)$vm['project_id'];
+    if ($cert && empty($spec['tls_pending']) && (int)($spec['tls_revision']??0)>0 &&
+        (int)(vaultCertificates($db,$owner,$project)[$cert]['revision']??0)===(int)$spec['tls_revision']) return;
+    $tls=$cert?vaultTls($db,$owner,$project,$cert):null;
+    $net=instanceOne($db,'SELECT bridge FROM private_networks WHERE id=? AND node_id=? AND user_id=? AND project_id=?',
+        [$vm['network_id'],$vm['node_id'],$owner,$project]);
+    $mac='02:'.implode(':',str_split(substr($vm['marker'],0,10),2));
+    $data=['mode'=>'https','tls_update'=>true,'marker'=>$vm['marker'],'address'=>$vm['address'],'mac'=>$mac,'bridge'=>$net['bridge']];
+    if ($tls) $data['pem']=$tls['pem']; else $data['disable']=true;
+    if (lbGuestApply($node,$vm,$data)!=='active') throw new RuntimeException('TLS update failed');
+    lbTlsApplied($db,$vm,$spec,$tls['revision']??0);
 }
 
 function lbReconcile(PDO $db,array $vm): void
@@ -220,6 +252,9 @@ function lbReconcile(PDO $db,array $vm): void
         if (!lbPay($db,(int)$vm['id'],time())) {
             lbStop($api,$path,$vm);
             lbVmState($db,$vm,'paused','Недостаточно средств.');
+        } elseif (!isDatabaseVm($vm) && !storageKind($vm)) {
+            try { lbTlsRefresh($db,$node,$vm); }
+            catch (Throwable $e) { lbVmState($db,$vm,'active','Не удалось обновить TLS. Повтор через минуту.',60); }
         }
         return;
     }

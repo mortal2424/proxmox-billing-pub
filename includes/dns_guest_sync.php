@@ -84,7 +84,14 @@ function dnsReconcile(PDO $db,array $ns): void
                 }
                 $db->prepare('UPDATE dns_guest_sync SET applied=? WHERE guest_id=?')->execute([$digest,$id]);
             }
-            $status=!$ips?'detached':(count($ips)>count($verified)?'forward_only':'synced');
+            $covered=0;
+            foreach($verified as $ip){
+                $reverseName=str_contains($ip,':')
+                    ? implode('.',array_reverse(str_split(bin2hex(inet_pton($ip))))).'.ip6.arpa'
+                    : implode('.',array_reverse(explode('.',$ip))).'.in-addr.arpa';
+                foreach($reverse as $suffix) if(str_ends_with($reverseName,'.'.$suffix)){ $covered++; break; }
+            }
+            $status=!$ips?'detached':(!$covered?'forward_only':($covered<count($ips)?'partial':'synced'));
         }catch(Throwable $e){error_log('DNS sync #'.$id.' '.get_class($e));}
         finally{$db->prepare('UPDATE dns_guest_sync SET checked_at=NOW(),status=? WHERE guest_id=?')->execute([$status,$id]);}
     }

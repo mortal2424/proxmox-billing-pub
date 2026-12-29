@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 """Fixed Proxmox command and matching appliance entry point. Never accept shell or HAProxy text."""
 import ipaddress
+import hashlib
+import tempfile
 import json
 import os
 from pathlib import Path
@@ -35,6 +37,10 @@ def render(data):
     mode, algorithm = data['mode'], data['algorithm']
     check(mode in ('tcp','http') and algorithm in ('roundrobin','leastconn','source'))
     port = number(data['port'])
+    tls = data.get('tls_file','')
+    if tls:
+        check(mode=='http' and re.fullmatch(r'hv-[a-f0-9]{64}\.pem', tls))
+    suffix = ' ssl crt /etc/haproxy/'+tls+' ssl-min-ver TLSv1.2' if tls else ''
     cfg = f"""global
     user haproxy
     group haproxy
@@ -48,7 +54,7 @@ defaults
     timeout check 3s
 
 frontend ingress
-    bind {address}:{port}
+    bind {address}:{port}{suffix}
     default_backend members
 
 backend members
@@ -76,15 +82,38 @@ def run(*args, payload=None):
 
 def node(vmid, data):
     check(re.fullmatch('[1-9][0-9]{2,8}',vmid))
-    render(data)
+    check('tls_file' not in data)
+    if data.get('tls_update'):
+        check(data.get('mode')=='https')
+    else:
+        render(dict(data,mode='http') if data.get('mode')=='https' else data)
     raw = run('/usr/sbin/qm','config',vmid,'--current')
     conf = dict(x.split(': ',1) for x in raw.splitlines() if ': ' in x)
     marker = data['marker']
+    check(re.fullmatch('[a-f0-9]{32}',marker))
+    check(re.fullmatch('02(:[0-9a-f]{2}){5}',data['mac']) and re.fullmatch('vmbr[0-9]{9}',data['bridge']))
     check('lock' not in conf and not int(conf.get('template','0')))
     check(conf.get('description') == 'HomeVlad LB '+marker and conf.get('name')=='hvlb-'+marker[:16])
     check([k for k in conf if re.fullmatch('net[0-9]+',k)] == ['net0'])
     nic = conf['net0'].lower().split(',')
     check('virtio='+data['mac'] in nic and 'bridge='+data['bridge'] in nic)
+    # The loader and source come exclusively from this root-owned node file.
+    if data['mode']=='https':
+        source=Path(__file__).read_bytes()
+        loader="""import sys,os,tempfile
+src=sys.stdin.buffer.read()
+assert len(src)==%d
+import hashlib
+assert hashlib.sha256(src).hexdigest()=='%s'
+fd,tmp=tempfile.mkstemp(dir='/usr/local/sbin')
+with os.fdopen(fd,'wb') as f:
+    f.write(src)
+os.chmod(tmp,0o700)
+os.replace(tmp,'/usr/local/sbin/homevlad-lb')
+""" % (len(source),hashlib.sha256(source).hexdigest())
+        installed=json.loads(run('/usr/sbin/qm','guest','exec',vmid,'--timeout','12','--pass-stdin','1','--',
+                                 '/usr/bin/python3','-I','-c',loader,payload=source))
+        check(installed.get('exited') and installed.get('exitcode')==0)
     reply=json.loads(run('/usr/sbin/qm','guest','exec',vmid,'--timeout','32','--pass-stdin','1','--',
                          '/usr/bin/python3','-I',ENTRY,'apply',payload=json.dumps(data).encode()))
     check(reply.get('exited'))
@@ -96,9 +125,9 @@ def node(vmid, data):
 
 
 def write(path, content):
-    tmp=path.with_suffix('.pending')
-    tmp.write_text(content)
-    os.replace(tmp,path)
+    with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,delete=False) as stream:
+        stream.write(content)
+    os.replace(stream.name,path)
 
 
 def interface(data):
@@ -128,25 +157,63 @@ def main():
         render(data)
         interface(data)
         return
-    raw=sys.stdin.buffer.read(16385)
-    check(len(raw)<=16384)
+    raw=sys.stdin.buffer.read(32769)
+    check(len(raw)<=32768)
     data=json.loads(raw)
     if mode=='node':
         node(sys.argv[2],data)
         return
     check(mode=='apply')
-    cfg=render(data)
-    if STATE.exists():
-        old=json.loads(STATE.read_bytes())
+    previous=STATE.read_text() if STATE.exists() else None
+    old=json.loads(previous) if previous else {}
+    if old:
         check(all(old[k]==data[k] for k in ('marker','mac','address','bridge')))
+    check('tls_file' not in data)
+    pem=data.pop('pem',None)
+    if data.get('tls_update'):
+        check(old.get('mode')=='http' and data['mode']=='https' and (pem or data.get('disable') is True))
+        data=dict(old)
+        data.pop('tls_file',None)
+    elif data['mode']=='https':
+        check(pem)
+        data['mode']='http'
+    else:
+        check(not pem)
+    if pem:
+        check(data['mode']=='http' and isinstance(pem,str) and len(pem)<=16384)
+        check(re.fullmatch(r'(?:-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]+-----END CERTIFICATE-----\n+)+-----BEGIN PRIVATE KEY-----\n[A-Za-z0-9+/=\n]+-----END PRIVATE KEY-----\n?',pem))
+        data['tls_file']='hv-'+hashlib.sha256(pem.encode()).hexdigest()+'.pem'
+    cfg=render(data)
     interface(data)
     tmp=CONFIG.with_suffix('.check')
-    tmp.write_text(cfg)
-    run('/usr/sbin/haproxy','-c','-f',str(tmp))
-    os.replace(tmp,CONFIG)
-    write(STATE,json.dumps(data))
-    run('/usr/bin/systemctl','restart','homevlad-lb.service')
-    run('/usr/bin/systemctl','is-active','--quiet','homevlad-lb.service')
+    prior_cfg=CONFIG.read_text() if CONFIG.exists() else None
+    tls=CONFIG.parent/data['tls_file'] if pem else None
+    old_tls=old.get('tls_file','')
+    replaced=False
+    try:
+        if tls:
+            write(tls,pem)
+        write(tmp,cfg)
+        run('/usr/sbin/haproxy','-c','-f',str(tmp))
+        os.replace(tmp,CONFIG)
+        replaced=True
+        write(STATE,json.dumps(data))
+        run('/usr/bin/systemctl','restart','homevlad-lb.service')
+        run('/usr/bin/systemctl','is-active','--quiet','homevlad-lb.service')
+    except Exception:
+        if replaced:
+            if prior_cfg is not None:
+                write(CONFIG,prior_cfg)
+            if previous is not None:
+                write(STATE,previous)
+                run('/usr/bin/systemctl','restart','homevlad-lb.service')
+            else:
+                STATE.unlink(missing_ok=True)
+        if tls and tls.name!=old_tls:
+            tls.unlink(missing_ok=True)
+        raise
+    if old_tls!=data.get('tls_file') and re.fullmatch(r'hv-[a-f0-9]{64}\.pem',old_tls):
+        (CONFIG.parent/old_tls).unlink(missing_ok=True)
     print('active')
 
 

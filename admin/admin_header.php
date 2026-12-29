@@ -14,7 +14,8 @@ if ($integrationPage) {
     $integrationNonce = base64_encode(random_bytes(18));
     header("Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-$integrationNonce'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 }
-$servicePage = $integrationPage || in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php', 'setup_node.php'], true);
+$managedPage = in_array($adminWorkspacePage, ['load_balancers.php','databases.php','storage.php'], true);
+$servicePage = $managedPage || $integrationPage || in_array($adminWorkspacePage, ['logs.php', 'update.php', 'license_status.php', 'console_settings.php', 'setup_node.php'], true);
 $maintenancePage = in_array($adminWorkspacePage, ['settings.php', 'image.php', 'quotas.php', 'backup.php'], true);
 $recordListPage = in_array($adminWorkspacePage, [
     'users.php', 'nodes.php', 'payments.php', 'ticket.php',
@@ -62,6 +63,9 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
     <link rel="stylesheet" href="/css/shell-header.css?v=2">
     <script src="/admin/js/admin-navigation.js?v=1" defer></script>
+    <?php if ($managedPage): ?>
+        <link rel="stylesheet" href="/admin/css/managed-services.css?v=3">
+    <?php endif ?>
 </head>
 <body class="admin-workspace-shell admin-cloud-background guest-layout<?= ($recordListPage || $maintenancePage) ? ' aw-record-list-page' : '' ?><?= $recordFormPage ? ' aw-record-form-page' : '' ?><?= $maintenancePage ? ' aw-maintenance-page' : '' ?><?= $finishingPage ? ' aw-finish-page' : '' ?>">
 <?php require __DIR__ . '/views/workspace-top.php'; ?>

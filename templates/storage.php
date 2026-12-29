@@ -71,13 +71,17 @@ $states=['active'=>'Работает','requested'=>'В очереди','starting
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/css/workspace.css?v=15"><link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
 <link rel="stylesheet" href="/css/private-networks.css?v=7"><link rel="stylesheet" href="/css/services.css?v=1">
+<link rel="stylesheet" href="/css/service-rows.css?v=3">
+<script defer src="/js/service-rows.js?v=1"></script>
 </head><body class="workspace">
 <?php require __DIR__.'/headers/workspace_nav.php'; ?>
 <div class="workspace-layout"><?php require __DIR__.'/headers/workspace_sidebar.php'; ?>
-<main class="private-networks svc">
-<header class="pn-heading"><div><h1>Хранилища</h1><p><?=stEsc($scope['name'])?> · <?=count($items)?> ресурсов</p></div><a class="pn-button pn-secondary" href="/templates/my_networks.php">Мои сети</a></header>
+<main class="private-networks svc service-list">
+<header class="pn-heading"><div><h1>Хранилища</h1><p><?=stEsc($scope['name'])?> · <?=count($items)?> ресурсов</p></div><div class="sr-tools"><a class="pn-button pn-secondary" href="/templates/my_networks.php">Мои сети</a></div></header>
 <style>.hv-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px;margin-bottom:18px}.hv-st form,.hv-st label{display:grid;gap:8px}.hv-st .pn-card{margin:0;min-width:0;overflow-wrap:anywhere}.hv-st input,.hv-st select{width:100%;min-height:40px;padding:8px;border:1px solid var(--border,#ccd6df);border-radius:8px;color:inherit;background:transparent}.hv-st summary{cursor:pointer;padding:10px 0;font-weight:600}.hv-st code{user-select:all}</style>
 <?php if(isset($error)):?><p class="pn-card" role="alert"><?=stEsc($error)?></p><?php endif?>
+<details id="sr-info" class="sr-info"><summary>Справка по хранилищам</summary>Файловые хранилища NFS и SMB доступны в приватной сети. Для S3 и Swift доступен также HTTPS. Стоимость зависит от объёма и включает шлюз.</details>
+<details id="sr-create" class="sr-create pn-card"><summary><?=projectReadOnly()?'Тарифы':'Создать хранилище'?></summary>
 <div class="hv-st">
 <?php foreach($types as $kind=>$protocols):$plan=resetPlan($pdo,$kind);$nets=serviceNetworks($pdo,$scope,$kind);?>
 <section class="pn-card"><h2><?=stEsc($plan['title'])?></h2><p><?=implode(' / ',$protocols)?> · <?=$kind==='objects'?'HTTPS и приватная сеть':'Только приватная сеть'?></p>
@@ -93,9 +97,13 @@ $states=['active'=>'Работает','requested'=>'В очереди','starting
 <label>Объём диска, ГиБ<input type="number" min="1" max="1024" value="10" required name="size"></label>
 <output></output><button class="pn-button" name="action" value="create">Создать хранилище</button></form></details>
 <?php endif?></section><?php endforeach?></div>
-<div class="hv-st">
+</details>
+<?php if(!$items):?><p class="sr-empty">В проекте пока нет хранилищ.</p><?php endif ?>
 <?php foreach($items as $i):$s=json_decode($i['spec'],true);?>
-<section class="pn-card"><h2><?=stEsc($i['name'])?></h2><b><?=stEsc($states[$i['state']]??'Обработка')?></b> · <?=stEsc($s['protocol'])?> · <?=(int)$s['size']?> ГиБ · <?=number_format($i['hourly_cents']/100,2,',',' ')?> ₽/ч
+<details class="pn-card sr-row" <?=($shown??null)===$i['id']?'open':''?>>
+<summary><i class="fas fa-<?=$i['kind']==='objects'?'cubes':'folder-open'?>" aria-hidden="true"></i><span><?=stEsc($i['name'])?></span>
+<span class="sr-type"><?=stEsc($s['protocol'])?> · <?=(int)$s['size']?> ГиБ</span><span class="sr-state" data-state="<?=stEsc($i['state'])?>"><?=stEsc($states[$i['state']]??'Обработка')?></span></summary>
+<div class="sr-body"><b><?=number_format($i['hourly_cents']/100,2,',',' ')?> ₽/ч</b>
 <p><?=stEsc($i['network_name'].' · '.$i['address'])?></p>
 <?php if($i['message']):?><p><?=stEsc($i['message'])?></p><?php endif?>
 <?php if($i['state']==='active'):?>
@@ -107,7 +115,7 @@ $states=['active'=>'Работает','requested'=>'В очереди','starting
 <?php if($i['state']==='active' && $s['protocol']!=='NFS'):?>
 <?php if(($shown??null)===$i['id']):?><code><?=stEsc(storageSecret($i))?></code><?php else:?><button class="pn-button" name="action" value="access">Показать ключ</button><?php endif?>
 <?php elseif(in_array($i['state'],['paused','error'],true)):?><button class="pn-button" name="action" value="resume">Повторить запуск</button><?php endif?>
-<details><summary>Удалить хранилище</summary><label>Данные будут удалены безвозвратно. Введите имя ресурса<input name="confirm" autocomplete="off"></label><button class="pn-button" name="action" value="destroy">Удалить с данными</button></details></form><?php endif?></section><?php endforeach?></div>
+<details><summary>Удалить хранилище</summary><label>Данные будут удалены безвозвратно. Введите имя ресурса<input name="confirm" autocomplete="off"></label><button class="pn-button" name="action" value="destroy">Удалить с данными</button></details></form><?php endif?></div></details><?php endforeach?>
 </main></div>
 <script>for(const f of document.querySelectorAll('form[data-rate]')){const update=()=>{f.querySelector('output').textContent=(Math.ceil(Math.round(Number(f.dataset.rate)*1e6)*Number(f.elements.size.value)/10000)/100).toFixed(2)+' ₽ за час с учётом шлюза'};f.oninput=update;update()}</script>
 </body></html>
