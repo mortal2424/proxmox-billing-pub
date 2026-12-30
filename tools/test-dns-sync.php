@@ -12,4 +12,16 @@ if(dnsInterfaceIPs($config,[],$interfaces,'qemu')!==[[],[]]) throw new Exception
 $lxc=['net0'=>'name=eth0,hwaddr=02:00:00:00:00:01,bridge=vmbr0,ip=192.0.2.42/24'];
 $ips=['192.0.2.42'];
 if(dnsInterfaceIPs($lxc,['vmbr0'],[['hwaddr'=>'02:00:00:00:00:01','inet'=>'192.0.2.42/24']],'lxc')!==[$ips,$ips]) throw new Exception('LXC');
+$assigned=dnsAssignedIPs([
+ ['id'=>44,'ip_address'=>'192.0.2.42, 2001:0DB8::42, 192.0.2.43'],
+ ['id'=>45,'ip_address'=>'192.0.2.43'],
+]);
+if($assigned!==[44=>$expected]) throw new Exception('Duplicate IPv4');
+$config['ipconfig0']='ip=dhcp,ip6=auto';
+if(dnsInterfaceIPs($config,['vmbr0'],$interfaces,'qemu',$assigned[44])!==[$expected,$expected]) throw new Exception('DHCP IPv4 and SLAAC');
+if(dnsInterfaceIPs($config,['vmbr0'],$interfaces,'qemu',['192.0.2.99','10.42.0.10'])!==[$expected,[]]) throw new Exception('Stale or private');
+$config['ipconfig0']='ip=192.0.2.99/24';
+if(dnsInterfaceIPs($config,['vmbr0'],$interfaces,'qemu',$ips)!==[$expected,[]]) throw new Exception('Static mismatch');
+$lxc['net0']='name=eth0,hwaddr=02:00:00:00:00:01,bridge=vmbr0,ip=dhcp';
+if(dnsInterfaceIPs($lxc,['vmbr0'],[['hwaddr'=>'02:00:00:00:00:01','inet'=>'192.0.2.42/24']],'lxc',$ips)!==[$ips,$ips]) throw new Exception('LXC DHCP');
 echo "OK\n";

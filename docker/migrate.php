@@ -119,6 +119,9 @@ function dockerUpgrade(PDO $db): void
         '017-storage' => [static function () use ($db) {
             dockerSql($db,'migrations/20261218_storage.sql');
         }, ['managed_service_plans'=>'kind,code,hourly_price']],
+        '018-dns-published-ips' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261230_dns_published_ips.sql');
+        }, ['dns_guest_sync'=>'published_ips']],
     ];
     if (array_diff($done,array_keys($steps))) throw new RuntimeException('Unknown schema version. Check image version before downgrade.');
     foreach ($steps as $id=>[$apply,$tables]) {

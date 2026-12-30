@@ -2,6 +2,84 @@
     const zones = document.getElementById('dns-zones');
     if (!zones) return;
     const project = zones.dataset.project;
+    function selectTab(zone, name) {
+        if (!zone.querySelector('[data-tab]')) return;
+        for (const tab of zone.querySelectorAll('[data-tab]'))
+            tab.setAttribute('aria-pressed', String(tab.dataset.tab === name));
+        for (const pane of zone.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== name;
+    }
+    const key = zone => 'hv.dns.' + project + '.' + zone.id;
+    function restore(zone) {
+        try {
+            const name = localStorage.getItem(key(zone));
+            if (['records','links','settings','checks'].includes(name)) selectTab(zone, name);
+        } catch {}
+    }
+    zones.querySelectorAll('article').forEach(restore);
+    function filter(e) {
+        if (!e.target.closest('.dz-tools')) return;
+        const pane = e.target.closest('[data-pane]');
+        const term = pane.querySelector('input').value.trim().toLowerCase();
+        const type = pane.querySelector('.dz-tools select')?.value;
+        let count = 0;
+        for (const item of pane.querySelectorAll('[data-item]')) {
+            item.hidden = Boolean(type && type !== item.dataset.type) || !item.textContent.toLowerCase().includes(term);
+            if (!item.hidden) count++;
+        }
+        pane.querySelector('[data-empty]').hidden = count > 0;
+    }
+    zones.addEventListener('input',filter);
+    zones.addEventListener('change',filter);
+    zones.addEventListener('click',async e => {
+        const btn=e.target.closest('button');
+        if (!btn) return;
+        const zone=btn.closest('article');
+        const {tab,copy,open}=btn.dataset;
+        if (tab) {
+            selectTab(zone,tab);
+            try {localStorage.setItem(key(zone),tab);} catch {}
+        } else if (copy !== undefined) {
+            try {
+                await navigator.clipboard.writeText(copy);
+                btn.querySelector('i').className='fas fa-check';
+                setTimeout(()=>btn.querySelector('i').className='far fa-copy',1400);
+            } catch { window.prompt('Скопируйте значение',copy); }
+        } else if (btn.matches('[data-expand]')) {
+            const more=btn.closest('[data-item]').querySelector('.dz-more');
+            more.hidden=!more.hidden;
+            btn.setAttribute('aria-expanded',String(!more.hidden));
+        } else if (btn.matches('.dz-close')) {
+            btn.closest('dialog').close();
+        } else if (open) {
+            const dialog=zone.querySelector('dialog[data-dialog="'+open+'"]');
+            if (open==='record') {
+                const form=dialog.querySelector('form');
+                form.reset();
+                const rec=btn.dataset.rec ? JSON.parse(btn.dataset.rec) : null;
+                const fields=form.elements;
+                fields.record.value=btn.dataset.id || '';
+                fields.host.readOnly=Boolean(rec);
+                fields.type.disabled=Boolean(rec);
+                dialog.querySelector('h2').textContent=rec?'Изменить запись':'Добавить запись';
+                fields.action.value=rec?'edit_record':'add_record';
+                fields.action.textContent=rec?'Сохранить':'Добавить';
+                if (rec) {
+                    fields.host.value=rec.name;
+                    fields.type.value=rec.type;
+                    fields.ttl.value=rec.ttl;
+                    fields.value.value=rec.type==='TXT'?rec.value.slice(1,-1).replace(/\\(["\\])/g,'$1'):rec.value;
+                }
+                fields.action.disabled=!fields.type.value;
+                form.querySelector('.dns-types-note').hidden=Boolean(fields.type.value);
+                hint(fields.type);
+                syncTypes();
+            }
+            dialog.showModal();
+        }
+    });
+    zones.addEventListener('submit',e=>{
+        if(e.target.dataset.confirm && !window.confirm(e.target.dataset.confirm)) e.preventDefault();
+    });
     function openLinkedZone() {
         if (!/^#dns-zone-\d+$/.test(location.hash)) return;
         const zone = document.getElementById(location.hash.slice(1));
@@ -15,10 +93,11 @@
         if (!form.matches('.dns-check')) return;
         event.preventDefault();
         const button = form.querySelector('button');
-        const report = form.closest('article').querySelector('.dns-report');
+        const address = form.closest('.dns-address');
+        const report = (address || form.closest('article')).querySelector('.dns-report');
         button.disabled = true;
         report.hidden = false;
-        report.textContent = 'Проверяем делегирование и ответы DNS…';
+        report.textContent = address ? 'Проверяем PTR…' : 'Проверяем делегирование и ответы DNS…';
         try {
             const response = await fetch('/templates/dns.php', {
                 method: 'POST', body: new FormData(form), signal: AbortSignal.timeout(20000)
@@ -81,7 +160,7 @@
                     if (current) select.value = current;
                 }
                 select.required = true;
-                select.form.querySelector('button').disabled = !types?.length;
+                select.form.elements.action.disabled = !types?.length || (select.disabled && !select.value);
                 note.hidden = Boolean(types?.length && select.value);
                 note.textContent = types === null ? 'Список типов временно недоступен' :
                     types.length ? 'Выберите доступный тип записи' : 'Создание записей выключено в PowerDNS-Admin';
@@ -113,7 +192,8 @@
                     const next = fragment.content.getElementById(card.id);
                     if (!next) card.remove();
                     else if (!next.hasAttribute('data-waiting')) {
-                        next.querySelector('.dns-report').replaceWith(card.querySelector('.dns-report'));
+                        next.querySelector('[data-pane=checks] > .dns-report').replaceWith(card.querySelector('[data-pane=checks] > .dns-report'));
+                        restore(next);
                         next.querySelector('.sr-row').open = card.querySelector('.sr-row').open;
                         card.replaceWith(next);
                     }

@@ -188,6 +188,15 @@ function psAction(PDO $db,int $actor,int $project,string $kind,array $input): ?s
                 $record=psRecord($input,$details);
                 if (strlen($row['name'])+strlen($record['name'])>252) throw new DomainException('Имя слишком длинное.');
                 $details[bin2hex(random_bytes(8))]=$record;
+            } elseif ($kind==='dns' && $state==='active' && $action==='edit_record' && isset($details[$input['record']])) {
+                $key=$input['record'];
+                $old=$details[$key];
+                $others=$details;
+                unset($others[$key]);
+                $input['host']=$old['name'];
+                $input['type']=$old['type'];
+                $record=psRecord($input,$others);
+                $details[$key]=$record;
             } elseif ($kind==='dns' && $state==='active' && $action==='remove_record' && isset($details[$input['record']])) {
                 $record=$details[$input['record']];
                 unset($details[$input['record']]);

@@ -1,6 +1,6 @@
 <?php
 
-const HOMEVLAD_VERSION = '3.0.1.5';
+const HOMEVLAD_VERSION = '3.0.1.6';
 
 function homevladVersion($recordedVersion = null): string
 {

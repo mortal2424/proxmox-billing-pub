@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/guest_ip.php';
 
-function dnsInterfaceIPs(array $config,array $external,array $interfaces,string $type): array
+function dnsInterfaceIPs(array $config,array $external,array $interfaces,string $type, array $assigned=[]): array
 {
     $ips=$verified=[];
     foreach($config as $key=>$value){
@@ -20,14 +20,40 @@ function dnsInterfaceIPs(array $config,array $external,array $interfaces,string 
             if(strcasecmp($mac[1],$hw)!==0) continue;
             foreach(explode(', ',guestIpAddresses([$i])??'') as $ip){
                 if($ip==='') continue;
+                $ip=inet_ntop(inet_pton($ip));
                 $ips[$ip]=true;
-                if(in_array($ip,$allowed,true)) $verified[$ip]=true;
+                if(in_array($ip,$allowed,true)) {
+                    $verified[$ip]=true;
+                } elseif(in_array($ip,$assigned,true)) {
+                    // Do not override a different static address of the same family.
+                    $field=str_contains($ip,':')?'ip6':'ip';
+                    if(!preg_match('/(?:^|,)'.$field.'=([^,]+)/',$static,$mode)
+                        || in_array($mode[1],['dhcp','auto'],true)) $verified[$ip]=true;
+                }
             }
         }
     }
     ksort($ips);
     ksort($verified);
     return [array_keys($ips),array_keys($verified)];
+}
+
+// A guest can report additional addresses. Only accept an IP listed for
+// this resource alone, and still match it to a live external NIC below.
+function dnsAssignedIPs(iterable $guests): array
+{
+    $owners=[];
+    foreach($guests as $guest){
+        $id=(int)$guest['id'];
+        foreach(preg_split('/[\s,;]+/',(string)$guest['ip_address']) as $ip){
+            if(!filter_var($ip,FILTER_VALIDATE_IP)) continue;
+            $ip=inet_ntop(inet_pton($ip));
+            $owners[$ip]=($owners[$ip]??$id)===$id ? $id : 0;
+        }
+    }
+    $byGuest=[];
+    foreach($owners as $ip=>$id) if($id>0) $byGuest[$id][]=$ip;
+    return $byGuest;
 }
 
 function dnsReconcile(PDO $db,array $ns): void
@@ -45,6 +71,7 @@ function dnsReconcile(PDO $db,array $ns): void
     if(!$rows) return;
     require_once __DIR__.'/proxmox_functions.php';
     $reverse=dnsList(dnsConfig($db)['reverse_zones'],true);
+    $assigned=dnsAssignedIPs($db->query("SELECT id,ip_address FROM vms WHERE status<>'deleted' AND ip_address IS NOT NULL"));
     foreach($rows as $r){
         $id=(int)$r['guest_id'];
         $status='unavailable';
@@ -67,7 +94,7 @@ function dnsReconcile(PDO $db,array $ns): void
                     $data=$api->request('GET',$path.($r['vm_type']==='qemu'?'/agent/network-get-interfaces':'/interfaces'));
                     $interfaces=$data['result']??$data;
                     if(!is_array($interfaces) || !$interfaces) continue;
-                    [$ips,$verified]=dnsInterfaceIPs($config,$external,$interfaces,$r['vm_type']);
+                    [$ips,$verified]=dnsInterfaceIPs($config,$external,$interfaces,$r['vm_type'],$assigned[$id]??[]);
                     if(!$ips) continue;
                 }
             }
@@ -85,11 +112,16 @@ function dnsReconcile(PDO $db,array $ns): void
                 $db->prepare('UPDATE dns_guest_sync SET applied=? WHERE guest_id=?')->execute([$digest,$id]);
             }
             $covered=0;
+            $published=array_fill_keys($ips,false);
             foreach($verified as $ip){
                 $reverseName=str_contains($ip,':')
                     ? implode('.',array_reverse(str_split(bin2hex(inet_pton($ip))))).'.ip6.arpa'
                     : implode('.',array_reverse(explode('.',$ip))).'.in-addr.arpa';
-                foreach($reverse as $suffix) if(str_ends_with($reverseName,'.'.$suffix)){ $covered++; break; }
+                foreach($reverse as $suffix) if(str_ends_with($reverseName,'.'.$suffix)){ $published[$ip]=true; $covered++; break; }
+            }
+            $snapshot=json_encode($published,JSON_THROW_ON_ERROR);
+            if($snapshot!==$r['published_ips']){
+                $db->prepare('UPDATE dns_guest_sync SET published_ips=? WHERE guest_id=?')->execute([$snapshot,$id]);
             }
             $status=!$ips?'detached':(!$covered?'forward_only':($covered<count($ips)?'partial':'synced'));
         }catch(Throwable $e){error_log('DNS sync #'.$id.' '.get_class($e));}

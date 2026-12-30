@@ -165,3 +165,28 @@ function hvDnsCheck(string $zone, array $expected): array
     }
     return ['Делегирование'=>hvDnsDelegation($zone,$expected,$deadline)] + $results;
 }
+
+function hvDnsCheckPtr(string $ip,string $expected): array
+{
+    if (!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_GLOBAL_RANGE)) return [];
+    $reverse=str_contains($ip,':')
+        ? implode('.',array_reverse(str_split(bin2hex(inet_pton($ip))))).'.ip6.arpa'
+        : implode('.',array_reverse(explode('.',$ip))).'.in-addr.arpa';
+    $report=[];
+    foreach(DNS_CHECK_ENDPOINTS as $provider=>$_){
+        $reply=hvDnsQuery($provider,$reverse,'PTR',microtime(true)+3);
+        $targets=hvDnsRecords($reply,$reverse,12);
+        $soa='';
+        foreach($reply['Authority']??[] as $rr){
+            if(($rr['type']??0)===6){ $soa=' · SOA '.rtrim(explode(' ',trim($rr['data']))[0],'.'); break; }
+        }
+        $report[$provider]=match($reply['Status']??null){
+            0=>$targets ? [in_array(strtolower($expected),$targets,true)?'ok':'bad',implode(', ',$targets)]
+                        : ['bad','Нет PTR'.$soa],
+            3=>['bad','Имя не найдено (NXDOMAIN)'.$soa],
+            2=>['warn','Ошибка DNS (SERVFAIL)'],
+            default=>['warn','Нет ответа или запрос отклонён']
+        };
+    }
+    return $report;
+}

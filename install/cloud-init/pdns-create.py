@@ -69,7 +69,7 @@ def apply(zone, name, kind, values, owner, ttl=300, source=None):
     values = sorted(set(values))
     if sorted(actual) != old.get('values',[]):
         raise ValueError()
-    if sorted(actual)==values and (kind not in EXTENDED or source is None):
+    if sorted(actual)==values and (not values or source is None):
         return
     if values:
         pdns('rrset','replace',zone,name+'.',kind,str(ttl),

@@ -66,3 +66,12 @@ function dnsSend(string $input): array
 }
 require_once __DIR__.'/../includes/dns_guest_sync.php';
 dnsReconcile($db,$ns);
+
+// Diagnostics must not hold up the next round of DNS publication.
+$db->query("SELECT RELEASE_LOCK('hv_dns_worker')");
+try {
+    require_once __DIR__.'/../includes/reverse_dns_monitor.php';
+    hvReverseRun($db);
+} catch(Throwable $e) {
+    error_log('Reverse DNS monitor: '.get_class($e).' '.$e->getMessage());
+}

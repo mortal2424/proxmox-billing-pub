@@ -70,3 +70,75 @@
  .dns-ui .sr-body .dns-record{grid-template-columns:56px minmax(0,1fr) minmax(0,2fr) 86px auto}
  .dns-ui .sr-body .dns-record :is(strong,form){grid-area:auto}
 }
+.dns-binding{margin-top:14px;border:1px solid var(--db-border,#8d9db54d);border-radius:12px;padding:0 14px;overflow-wrap:anywhere}
+.dns-binding-head,.dns-address{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 0}
+.dns-binding-head{justify-content:space-between;font-size:13px}
+.dns-binding-head a{font-size:15px;font-weight:700;color:var(--svc-accent)}
+.dns-binding-head small{display:block;font-size:12px;margin-top:4px}
+.dns-binding form{margin:0}
+.dns-address{border-top:1px solid #8d9db54d;font-size:13px}
+.dns-address b{min-width:46px;color:var(--svc-accent)}
+.dns-address code{flex:1 1 260px;min-width:0;font-size:13px;color:inherit}
+.dns-address .dns-report:not([hidden]){flex-basis:100%;margin:0}
+@container(max-width:600px){
+ .dns-binding-head{align-items:start;flex-direction:column}
+ .dns-address code{flex-basis:calc(100% - 70px)}
+}
+
+.dns-zone [hidden]{display:none!important}
+.dz-tabs,.dz-tools,.dz-actions{display:flex;align-items:center;gap:10px}
+.dz-tabs{overflow:auto;border-bottom:1px solid var(--svc-line)}
+.dz-tabs button,.dns-zone .dz-icon,.dns-zone [data-expand]{background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
+.dz-tabs button{white-space:nowrap;padding:12px 14px;border-bottom:3px solid transparent}
+.dz-tabs i{margin-right:7px}
+.dz-tabs button[aria-pressed=true]{color:var(--action-ink);border-color:currentColor;font-weight:700}
+.dz-tools{margin:18px 0;flex-wrap:wrap}
+.dz-tools label{position:relative;flex:1 1 220px;max-width:360px;margin:0}
+.dz-tools i{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.dns-ui .dz-tools input{padding-left:36px;width:100%;margin:0}
+.dns-ui .dz-tools select{width:auto;margin:0}
+.dz-tools button{margin-left:auto}
+.dz-grid{display:grid;grid-template-columns:minmax(70px,.5fr) minmax(80px,1fr) minmax(0,3fr) 90px 88px;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--svc-line);overflow-wrap:anywhere}
+.dz-grid>span>small{display:none}
+.dz-grid form{margin:0}
+.dz-head{background:rgba(137,156,184,.16);border-radius:7px;font-size:13px;font-weight:700}
+.dz-kind{background:#dceaff;color:#12499b;padding:3px 9px;border-radius:6px}
+[data-type=AAAA] .dz-kind{background:#ede5ff;color:#6434a1}
+[data-type=TXT] .dz-kind{background:#ffedcb;color:#8b4900}
+.dns-zone .dz-icon{width:34px;height:34px;border-radius:7px;vertical-align:middle}
+.dns-zone .dz-icon:hover,.dz-tabs button:hover,.dz-grid:not(.dz-head):hover{background:var(--action-hover);color:var(--action-ink)}
+.dns-zone [data-confirm] button:hover{background:#ffe5e5;color:#a61c26}
+.dns-zone [data-expand]{display:flex;align-items:center;gap:12px;text-align:left;padding:0;min-width:0}
+.dns-zone [data-expand] small{display:block;font-size:13px}
+[data-expand][aria-expanded=true] i{transform:rotate(90deg)}
+[data-pane=links] .dz-grid{grid-template-columns:minmax(0,1.5fr) minmax(110px,1fr) minmax(130px,1fr) minmax(120px,.85fr) 34px}
+.dz-state{justify-self:start;font-size:13px}
+.dz-state[data-sync=synced]{background:#dcf5e8;color:#126041;border-radius:16px;padding:4px 10px}
+.dz-more{background:rgba(137,156,184,.08);padding:10px 16px;border:1px solid var(--svc-line);border-radius:9px;overflow-wrap:anywhere}
+.dz-more small{display:block;margin-bottom:8px}
+.dns-zone dialog{background:var(--action-surface);color:inherit;border:1px solid var(--svc-line);width:min(480px,92vw);border-radius:16px;padding:24px;box-sizing:border-box;box-shadow:0 18px 70px #0003}
+.dns-zone dialog::backdrop{background:#08152d80}
+.dns-zone dialog h2{padding-right:36px;overflow-wrap:anywhere}
+.dns-zone dialog form{margin:14px 0 0}
+.dns-ui .sr-body dialog .dns-fields{grid-template-columns:minmax(0,1fr)}
+.dns-ui .sr-body dialog .dns-fields label{grid-area:auto!important}
+.dns-zone .dz-close{position:absolute;right:12px;top:12px;font-size:24px}
+.dns-zone [data-pane=checks] .dns-line{margin:14px 0}
+@container(max-width:760px){
+ .dz-grid.dz-head{display:none}
+ .dz-grid{grid-template-columns:80px minmax(0,1fr) 82px;padding:10px 0;gap:6px}
+ .dz-grid>div:nth-child(3){grid-row:2;grid-column:1/-1}
+ .dz-grid>span>small{display:inline}
+ .dz-actions{grid-column:3;grid-row:1}
+ .dz-grid>span:nth-child(4){grid-column:1/-1}
+ [data-pane=links] .dz-grid{grid-template-columns:minmax(0,1fr) 36px}
+ [data-pane=links] .dz-grid>span{grid-column:1/-1}
+ [data-pane=links] .dz-grid>.dz-icon{grid-row:1;grid-column:2}
+ .dz-tools label{max-width:none}
+ .dz-tabs button{padding:10px 7px}
+}
+
+.dns-address .dz-ip{display:inline-flex;align-items:center;flex:1 1 260px;min-width:0;gap:4px}
+.dns-address .dz-ip code{flex:0 1 auto;overflow-wrap:anywhere}
+.dns-address .dz-ip .dz-icon{flex:none}
+@container(max-width:600px){.dns-address .dz-ip{flex-basis:calc(100% - 70px)}}
