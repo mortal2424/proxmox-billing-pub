@@ -1,0 +1,13 @@
+#fin-trends header{justify-content:space-between;align-items:baseline}
+#fin-trends [hidden]{display:none}
+#fin-trends form label{min-width:0;max-width:100%}
+#fin-trends select{min-width:0;max-width:100%}
+#fin-trends nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0 12px}
+#fin-trends nav button{color:var(--muted);background:var(--soft);font-size:.85rem}
+#fin-trends nav button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+#fin-trends .ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px}
+#fin-trends article{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;position:relative}
+#fin-trends article strong{display:block;font-size:1.18rem;margin:5px 0 10px;font-variant-numeric:tabular-nums}
+#fin-trends canvas{display:block;width:100%;height:174px;cursor:crosshair}
+#fin-trends output{position:absolute;top:62px;padding:8px 10px;background:var(--surface);color:var(--ink);box-shadow:0 3px 18px #0002;border:1px solid var(--line);border-radius:8px;white-space:pre-line;max-width:90%;font-size:.8rem;pointer-events:none}
+#fin-trends article p{font-size:.85rem;color:var(--muted);margin:12px 0}

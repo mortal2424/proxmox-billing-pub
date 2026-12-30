@@ -8,10 +8,6 @@
     <?php foreach (['sbp_phone'=>'Телефон получателя', 'sbp_recipient'=>'Получатель', 'sbp_bank'=>'Банк', 'sbp_url'=>'Платёжная ссылка банка (HTTPS)'] as $key=>$label): ?>
     <div class="payment-settings-field<?= $key === 'sbp_url' ? ' payment-settings-wide' : '' ?>"><label for="payment-<?= $key ?>"><?= $label ?></label><input id="payment-<?= $key ?>" class="form-input" name="<?= $key ?>" value="<?= htmlspecialchars($paymentSettings[$key], ENT_QUOTES) ?>" maxlength="255"<?= $key === 'sbp_url' ? ' type="url" placeholder="https://…"' : '' ?>></div>
     <?php endforeach; ?></div></fieldset>
-    <fieldset class="payment-settings-block"><legend><i class="fas fa-credit-card" aria-hidden="true"></i> Перевод на карту</legend><div class="payment-settings-fields">
-    <?php foreach (['card_number'=>'Номер карты', 'card_recipient'=>'Получатель', 'card_bank'=>'Банк'] as $key=>$label): ?>
-    <div class="payment-settings-field<?= $key === 'card_number' ? ' payment-settings-wide' : '' ?>"><label for="payment-<?= $key ?>"><?= $label ?></label><input id="payment-<?= $key ?>" class="form-input" name="<?= $key ?>" value="<?= htmlspecialchars($paymentSettings[$key], ENT_QUOTES) ?>" maxlength="100"<?= $key === 'card_number' ? ' inputmode="numeric" autocomplete="off"' : '' ?>></div>
-    <?php endforeach; ?></div></fieldset>
     </div>
     <fieldset class="payment-settings-block"><legend><i class="fas fa-file-invoice" aria-hidden="true"></i> Счёт для организации</legend>
     <p><a href="/admin/legal_info.php">Реквизиты юридического лица</a> используются при формировании PDF.</p>

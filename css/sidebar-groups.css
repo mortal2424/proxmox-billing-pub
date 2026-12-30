@@ -1,0 +1,31 @@
+#portal-sidebar .sidebar-group-toggle,
+#aw-navigation .sidebar-group-toggle {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 22px;
+    cursor: pointer;
+}
+:is(#portal-sidebar, #aw-navigation) .sidebar-group-toggle::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-45deg);
+    margin-right: 4px;
+}
+:is(#portal-sidebar, #aw-navigation) .sidebar-group-toggle[aria-expanded=true]::after {
+    transform: translateY(-2px) rotate(45deg);
+}
+:is(#portal-sidebar, #aw-navigation) .sidebar-group-toggle:disabled { cursor: default; }
+:is(#portal-sidebar, #aw-navigation) .sidebar-group-toggle:enabled:hover { color: #d1f8e8; }
+:is(#portal-sidebar, #aw-navigation) .sidebar-group-toggle:focus-visible { outline: 2px solid #90d7c5; }
+body:not([data-portal-sidebar=compact]) #portal-sidebar .sidebar-folded > a,
+body:not([data-admin-sidebar=compact]) #aw-navigation .sidebar-folded > a,
+:is(#portal-sidebar, #aw-navigation) :is(.portal-nav-group, .aw-nav-group)[hidden],
+:is(#portal-sidebar, #aw-navigation) :is(.portal-nav-group, .aw-nav-group) a[hidden] {
+    display: none !important;
+}

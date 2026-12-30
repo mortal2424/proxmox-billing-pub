@@ -33,3 +33,5 @@ $workspaceOrderBlock = isset($pdo) && $pdo instanceof PDO
     </div>
 </aside>
 <button type="button" id="portal-sidebar-backdrop" class="portal-sidebar-backdrop" aria-label="Закрыть меню" tabindex="-1" hidden></button>
+<link rel="stylesheet" href="/css/sidebar-groups.css?v=1">
+<script defer src="/js/sidebar-groups.js?v=1"></script>

@@ -142,6 +142,7 @@ foreach ($vms as $vm) {
         }
         
         $metadata['guest_id'] = (int) $vm['id'];
+        $metadata['node_id'] = (int) $vm['node_id'];
         $amount = round($amount, 6);
         error_log("Calculated amount for VM #{$vm['vm_id']}: {$amount}");
 

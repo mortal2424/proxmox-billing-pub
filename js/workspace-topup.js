@@ -7,7 +7,6 @@
         const method = form.elements.payment_method.value;
         const invoice = method === 'invoice';
         document.getElementById('topup-total').textContent = amount.validity.valid ? format.format(Number(amount.value)) : 'Укажите сумму';
-        document.getElementById('topup-card').hidden = method !== 'card';
         document.getElementById('topup-sbp').hidden = method !== 'sbp';
         document.getElementById('topup-invoice').hidden = !invoice;
         document.getElementById('topup-submit').textContent = invoice ? 'Сформировать счёт' : 'Создать заявку';

@@ -103,6 +103,54 @@ $stmt->execute();
 $legal_entity = $stmt->fetch();
 require_once __DIR__ . '/../includes/payment_settings.php';
 $paymentSettings = panelPaymentSettings($pdo);
+require_once __DIR__.'/../includes/qr_lib/qr.php';
+require_once __DIR__.'/../includes/finance.php';
+$online = null;
+try {
+    $configFinance = financeConfig($pdo);
+    $testShop = $configFinance['mode']==='test';
+    if (($testShop && isAdmin()) || ($configFinance['mode']==='live' && $configFinance['recipient']!=='individual')) {
+        $merchant = financeShop($pdo,$testShop)['merchant'] ?? (string)getenv($testShop?'HV_YOO_TEST_SHOP':'HV_YOO_LIVE_SHOP');
+        $online = financeGateway($pdo,'yookassa',$merchant,$testShop);
+    }
+} catch (Throwable $e) { $online=null; }
+$checkoutMessage = '';
+if (isset($_POST['checkout_start'])) {
+    requirePostCsrf();
+    try {
+        $sum=$_POST['checkout_sum']??'';
+        $nonce=$_POST['checkout_start'];
+        if (!$online || !is_string($nonce) || !preg_match('/^[a-f0-9]{32}$/D',$nonce)
+            || !is_string($sum) || !preg_match('/^[1-9][0-9]{1,4}$/D',$sum) || (int)$sum<50 || (int)$sum>50000)
+            throw new RuntimeException();
+        $id=substr(hash('sha256',$user_id.':'.$nonce),0,32);
+        $pdo->prepare("INSERT INTO finance_orders(id,user_id,provider,merchant,sandbox,amount)
+            VALUES(?,?,'yookassa',?,?,?) ON DUPLICATE KEY UPDATE id=id")->execute([$id,$user_id,$merchant,(int)$testShop,$sum]);
+        $order=financeOrder($pdo,$id);
+        if ($order['amount']!==$sum.'.00' || (bool)$order['sandbox']!==$testShop || $order['merchant']!==$merchant || (int)$order['user_id']!==(int)$user_id) throw new RuntimeException();
+        $url=financeSync($pdo,$order);
+        header('Location: '.($url ?: '/templates/billing.php?checkout='.$id.'#topup'),true,303);
+        exit;
+    } catch(Throwable $e) {
+        $checkoutMessage='Платёж не подтверждён. Проверьте сумму и статус заказа перед повтором.';
+    }
+}
+if (is_string($_GET['checkout']??null) && preg_match('/^[a-f0-9]{32}$/D',$_GET['checkout'])) {
+    $order=financeOrder($pdo,$_GET['checkout']);
+    if ($order && (int)$order['user_id']===(int)$user_id) {
+        if (isset($_GET['check_only'])) {
+            header('Content-Type: application/json');
+            header('Cache-Control: no-store');
+            echo json_encode(['done'=>!in_array($order['state'],['pending','new'],true)]);
+            exit;
+        }
+        $checkoutMessage=match($order['state']){
+            'paid'=>$order['sandbox']?'Тестовая оплата прошла. Баланс не менялся.':'Оплата прошла. Средства зачислены.',
+            'canceled'=>'Платёж отменён.', 'review'=>'Требуется сверка с поддержкой.',
+            default=>'Ожидаем подтверждение банка.'
+        };
+    }
+}
 $topupMethods = availableTopupMethods($paymentSettings, $legal_entity);
 
 // Получаем статистику по платежам
@@ -296,7 +344,6 @@ if (isset($_GET['download_invoice'])) {
 // Обработка формы пополнения баланса
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amount'])) {
     try {
-        if ($workspaceLite) {
             if (!is_string($_POST['topup_csrf'] ?? null) || !hash_equals($_SESSION['topup_csrf'], $_POST['topup_csrf'])) {
                 throw new RuntimeException('Сессия формы истекла. Обновите страницу');
             }
@@ -308,45 +355,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amount'])) {
             $invoice_number = $payment['invoice_number'] ?? '';
             $payment_id = (int)$payment['id'];
             $success = true;
-        } else {
-        $amount = (float)$_POST['amount'];
-        $payment_method = $_POST['payment_method'] ?? '';
-
-        // Валидация суммы
-        if ($amount < 50) {
-            throw new Exception('Минимальная сумма пополнения - 50 рублей');
-        }
-        if ($amount > 50000) {
-            throw new Exception('Максимальная сумма пополнения - 50,000 рублей');
-        }
-
-        // Генерируем контрольное слово
-        $control_word = generateControlWord();
-
-        // Генерируем номер счета, если выбран этот метод
-        if ($payment_method === 'invoice') {
-            $invoice_number = 'INV-' . date('Ymd') . '-' . str_pad($user_id, 5, '0', STR_PAD_LEFT) . '-' . rand(100, 999);
-        }
-
-        // Создаем запись о платеже
-        $stmt = $pdo->prepare("
-            INSERT INTO payments
-            (user_id, amount, description, status, control_word, payment_method, invoice_number, created_at)
-            VALUES (?, ?, ?, 'pending', ?, ?, ?, NOW())
-        ");
-        $stmt->execute([
-            $user_id,
-            $amount,
-            $payment_method === 'card' ? "Пополнение баланса (перевод на карту)" :
-            ($payment_method === 'invoice' ? "Пополнение баланса (счет №$invoice_number)" : "Пополнение баланса через СБП"),
-            $control_word,
-            $payment_method,
-            $payment_method === 'invoice' ? $invoice_number : null
-        ]);
-
-        $payment_id = $pdo->lastInsertId();
-        $success = true;
-        }
 
     } catch (Exception $e) {
         $errors[] = $e->getMessage();
@@ -1938,168 +1946,7 @@ $title = "Биллинг | " . panelNameHtml();
             <?php endif; ?>
 
             <!-- Форма пополнения баланса -->
-            <?php if ($workspaceLite): require __DIR__ . '/headers/workspace_topup.php'; else: ?>
-            <div class="payment-section">
-                <h2 class="section-title">
-                    <i class="fas fa-plus-circle"></i> Пополнение баланса
-                </h2>
-
-                <form method="POST" id="payment-form">
-                    <div class="form-group">
-                        <label class="form-label" for="amount">Сумма пополнения (₽)</label>
-                        <input type="number" id="amount" name="amount" class="form-control"
-                               min="50" max="50000" step="1" required
-                               placeholder="Введите сумму от 50 до 50,000 рублей">
-                    </div>
-
-                    <div class="payment-methods-grid">
-                        <!-- СБП -->
-                        <div class="payment-method-card" data-method="sbp">
-                            <div class="payment-method-icon">
-                                <i class="fas fa-qrcode"></i>
-                            </div>
-                            <h3 class="payment-method-title">СБП</h3>
-                            <p class="payment-method-description">Оплата через QR-код</p>
-                        </div>
-
-                        <!-- Перевод на карту -->
-                        <div class="payment-method-card" data-method="card">
-                            <div class="payment-method-icon">
-                                <i class="fas fa-credit-card"></i>
-                            </div>
-                            <h3 class="payment-method-title">Перевод на карту</h3>
-                            <p class="payment-method-description">Ручной перевод по реквизитам</p>
-                        </div>
-
-                        <!-- Выставить счет -->
-                        <div class="payment-method-card invoice" data-method="invoice">
-                            <div class="payment-method-icon">
-                                <i class="fas fa-file-invoice"></i>
-                            </div>
-                            <h3 class="payment-method-title">Выставить счет</h3>
-                            <p class="payment-method-description">Для юридических лиц</p>
-                        </div>
-                    </div>
-
-                    <input type="hidden" name="payment_method" id="payment_method" value="sbp">
-
-                    <!-- Детали оплаты по СБП -->
-                    <div class="payment-details-container active" id="sbp-details">
-                        <h3 class="section-title" style="font-size: 18px; margin-bottom: 16px;">
-                            <i class="fas fa-qrcode"></i> Оплата через СБП
-                        </h3>
-                        <div class="qr-container">
-                            <div class="qr-code">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=<?= urlencode("tel:+7 (999) 999-99-99&sum=$amount") ?>"
-                                     alt="QR-код для оплаты" width="200" height="200">
-                            </div>
-                        </div>
-
-                        <div class="bank-details">
-                            <p><strong>Контрольное слово:</strong> <span id="sbp-control-word"><?= $control_word ?></span></p>
-                            <p><strong>Телефон для оплаты:</strong> +7 (999) 999-99-99</p>
-                            <p><strong>Получатель:</strong> Компания</p>
-                        </div>
-
-                        <div class="payment-instructions" style="margin-top: 20px; padding: 16px; background: rgba(13, 148, 136, 0.05); border-radius: 8px;">
-                            <h4><i class="fas fa-info-circle"></i> Инструкция по оплате:</h4>
-                            <ol style="margin-top: 8px; padding-left: 20px;">
-                                <li>Откройте приложение вашего банка</li>
-                                <li>Выберите оплату по QR-коду или СБП</li>
-                                <li>Отсканируйте QR-код или введите номер телефона</li>
-                                <li>Укажите контрольное слово в комментарии</li>
-                                <li>Подтвердите платеж</li>
-                            </ol>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" style="margin-top: 20px; width: 100%;">
-                            <i class="fas fa-check"></i> Подтвердить платеж
-                        </button>
-                    </div>
-
-                    <!-- Детали оплаты переводом на карту -->
-                    <div class="payment-details-container" id="card-details">
-                        <h3 class="section-title" style="font-size: 18px; margin-bottom: 16px;">
-                            <i class="fas fa-credit-card"></i> Перевод на карту
-                        </h3>
-
-                        <div class="bank-details">
-                            <h4><i class="fas fa-university"></i> Реквизиты для перевода:</h4>
-                            <p><strong>Номер карты:</strong> 2200 1514 4839 6171</p>
-                            <p><strong>Получатель:</strong> Вадим К.</p>
-                            <p><strong>Банк:</strong> Альфа-Банк</p>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="card_control_word">Контрольное слово</label>
-                            <input type="text" id="card_control_word" name="control_word" class="form-control"
-                                   value="<?= $success && $payment_method === 'card' ? $control_word : '' ?>" readonly>
-                            <small style="color: #64748b; font-size: 12px;">Укажите это слово в комментарии к переводу</small>
-                        </div>
-
-                        <div class="payment-instructions" style="margin-top: 20px; padding: 16px; background: rgba(13, 148, 136, 0.05); border-radius: 8px;">
-                            <h4><i class="fas fa-info-circle"></i> Инструкция по оплате:</h4>
-                            <p>Выполните перевод по указанным реквизитам через приложение вашего банка. Обязательно укажите контрольное слово в комментарии.</p>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" style="margin-top: 20px; width: 100%;">
-                            <i class="fas fa-check"></i> Подтвердить платеж
-                        </button>
-                    </div>
-
-                    <!-- Детали оплаты по счету -->
-                    <div class="payment-details-container" id="invoice-details">
-                        <?php if ($success && $payment_method === 'invoice'): ?>
-                            <h3 class="section-title" style="font-size: 18px; margin-bottom: 16px;">
-                                <i class="fas fa-file-invoice-dollar"></i> Счет № <?= $invoice_number ?>
-                            </h3>
-
-                            <div class="bank-details">
-                                <p><strong>Дата:</strong> <?= date('d.m.Y') ?></p>
-                                <p><strong>Сумма:</strong> <?= number_format($amount, 2) ?> ₽</p>
-                                <p><strong>Статус:</strong> <span style="color: #f59e0b;">Ожидает оплаты</span></p>
-                            </div>
-
-                            <a href="billing.php?download_invoice=1&invoice_number=<?= $invoice_number ?>&amount=<?= $amount ?>"
-                               class="btn btn-success" style="width: 100%; margin-bottom: 16px;">
-                                <i class="fas fa-download"></i> Скачать счет в PDF
-                            </a>
-
-                            <div class="payment-instructions" style="padding: 16px; background: rgba(245, 158, 11, 0.05); border-radius: 8px;">
-                                <h4><i class="fas fa-info-circle"></i> Инструкция по оплате:</h4>
-                                <ol style="margin-top: 8px; padding-left: 20px;">
-                                    <li>Скачайте счет в PDF</li>
-                                    <li>Оплатите счет по указанным реквизитам</li>
-                                    <li>Создайте тикет с темой "Биллинг и оплата"</li>
-                                    <li>Приложите копию платежного поручения</li>
-                                </ol>
-                            </div>
-                        <?php else: ?>
-                            <h3 class="section-title" style="font-size: 18px; margin-bottom: 16px;">
-                                <i class="fas fa-file-invoice"></i> Выставление счета
-                            </h3>
-
-                            <div class="form-group">
-                                <label class="form-label" for="invoice_control_word">Контрольное слово</label>
-                                <input type="text" id="invoice_control_word" name="control_word" class="form-control" readonly>
-                                <small style="color: #64748b; font-size: 12px;">Это слово будет указано в счете</small>
-                            </div>
-
-                            <div class="payment-instructions" style="margin-top: 20px; padding: 16px; background: rgba(245, 158, 11, 0.05); border-radius: 8px;">
-                                <h4><i class="fas fa-info-circle"></i> Важно:</h4>
-                                <p>После создания счета, оплатите его по реквизитам, которые появятся на следующем экране. Для юридических лиц и ИП.</p>
-                            </div>
-
-                            <button type="submit" class="btn btn-primary" style="margin-top: 20px; width: 100%;">
-                                <i class="fas fa-file-invoice"></i> Создать счет
-                            </button>
-                        <?php endif; ?>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Табы истории -->
-            <?php endif; ?>
+<?php require __DIR__.'/headers/workspace_topup.php'; ?>
             </div>
             <section class="billing-history" aria-labelledby="billing-history-heading">
             <header class="billing-history-head">
@@ -2275,33 +2122,6 @@ $title = "Биллинг | " . panelNameHtml();
             });
 
             // Выбор метода оплаты
-            <?php if (!$workspaceLite): ?>
-            const paymentMethods = document.querySelectorAll('.payment-method-card');
-            const paymentDetails = document.querySelectorAll('.payment-details-container');
-            const paymentMethodInput = document.getElementById('payment_method');
-
-            paymentMethods.forEach(method => {
-                method.addEventListener('click', function() {
-                    // Убираем активный класс у всех методов
-                    paymentMethods.forEach(m => m.classList.remove('active'));
-                    // Добавляем активный класс текущему методу
-                    this.classList.add('active');
-
-                    // Скрываем все детали оплаты
-                    paymentDetails.forEach(detail => detail.classList.remove('active'));
-                    // Показываем нужные детали
-                    const methodName = this.dataset.method;
-                    document.getElementById(`${methodName}-details`).classList.add('active');
-
-                    // Устанавливаем значение скрытого поля
-                    paymentMethodInput.value = methodName;
-
-                    // Генерируем контрольное слово
-                    generateControlWord();
-                });
-            });
-
-            <?php endif; ?>
             // Кнопка "Наверх"
             const scrollToTopBtn = document.getElementById('scrollToTop');
 
@@ -2322,41 +2142,6 @@ $title = "Биллинг | " . panelNameHtml();
             });
 
             // Генерация контрольного слова
-            <?php if (!$workspaceLite): ?>
-            function generateControlWord() {
-                const adjectives = ['быстрый', 'надежный', 'безопасный', 'удобный', 'современный', 'умный', 'цифровой'];
-                const nouns = ['платеж', 'перевод', 'взнос', 'депозит', 'баланс', 'счет', 'кошелек'];
-                const animals = ['тигр', 'медведь', 'волк', 'орел', 'дельфин', 'ястреб', 'сокол'];
-
-                const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
-                const noun = nouns[Math.floor(Math.random() * nouns.length)];
-                const animal = animals[Math.floor(Math.random() * animals.length)];
-
-                const controlWord = adj.charAt(0).toUpperCase() + adj.slice(1) +
-                                    noun.charAt(0).toUpperCase() + noun.slice(1) +
-                                    animal.charAt(0).toUpperCase() + animal.slice(1) +
-                                    (Math.floor(Math.random() * 900) + 100);
-
-                // Обновляем во всех местах
-                document.getElementById('sbp-control-word').textContent = controlWord;
-                document.getElementById('card_control_word').value = controlWord;
-                document.getElementById('invoice_control_word').value = controlWord;
-            }
-
-            // Инициализируем контрольное слово
-            generateControlWord();
-
-            // Автоматическое обновление QR-кода при изменении суммы
-            const amountInput = document.getElementById('amount');
-            amountInput.addEventListener('input', function() {
-                const amount = this.value || 0;
-                const qrImg = document.querySelector('.qr-code img');
-                if (qrImg) {
-                    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`tel:+79644384646&sum=${amount}`)}`;
-                }
-            });
-
-            <?php endif; ?>
             // Обработка уведомлений из сессии
             <?php if (isset($_SESSION['message'])): ?>
                 showNotification("<?= addslashes($_SESSION['message']) ?>", "<?= $_SESSION['message_type'] ?? 'info' ?>");

@@ -67,7 +67,7 @@ function lbPay(PDO $db,int $instanceId,int $now): bool
             $bonus=min((int)$funds['bonus'],$cost);
             $db->prepare('UPDATE users SET bonus_balance=bonus_balance-?/100,balance=balance-?/100 WHERE id=?')
                 ->execute([$bonus,$cost-$bonus,$vm['user_id']]);
-            $meta=json_encode(['service'=>storageKind($vm)??(isDatabaseVm($vm)?'database':'load_balancer'),'service_id'=>$vm['service_id'],'instance'=>$instanceId,'start'=>$start,'end'=>$due],JSON_THROW_ON_ERROR);
+            $meta=json_encode(['service'=>storageKind($vm)??(isDatabaseVm($vm)?'database':'load_balancer'),'service_id'=>$vm['service_id'],'instance'=>$instanceId,'node_id'=>(int)$vm['node_id'],'start'=>$start,'end'=>$due],JSON_THROW_ON_ERROR);
             $q=$db->prepare("INSERT INTO transactions(user_id,amount,type,description,balance_type,metadata) VALUES(?,?/100,'debit',?,?,?)");
             foreach(['bonus'=>$bonus,'main'=>$cost-$bonus] as $kind=>$part) {
                 if ($part) $q->execute([$vm['user_id'],$part,(storageKind($vm)?'Хранилище №':(isDatabaseVm($vm)?'База данных №':'Балансировщик №')).$vm['service_id'].' · 1 час',$kind,$meta]);

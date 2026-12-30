@@ -22,6 +22,7 @@ function processPendingPayment(PDO $pdo, int $paymentId, string $action): void
             if ((float) $payment['amount'] <= 0) {
                 throw new RuntimeException('Сумма платежа должна быть положительной');
             }
+            $pdo->prepare('SET @hv_finance_source=?')->execute(['manual:'.$paymentId]);
             $query = $pdo->prepare('UPDATE users SET balance = balance + ? WHERE id = ?');
             $query->execute([$payment['amount'], $payment['user_id']]);
             if ($query->rowCount() !== 1) {
@@ -33,13 +34,15 @@ function processPendingPayment(PDO $pdo, int $paymentId, string $action): void
             $query->execute([$payment['user_id'], $payment['amount'], "Пополнение через платёж #$paymentId"]);
         }
 
-        $query = $pdo->prepare('UPDATE payments SET status = ?, updated_at = NOW() WHERE id = ?');
-        $query->execute([$action === 'approve' ? 'completed' : 'failed', $paymentId]);
+        $query = $pdo->prepare("UPDATE payments SET status = ?, paid_at = IF(? = 'completed',NOW(),NULL), updated_at = NOW() WHERE id = ?");
+        $query->execute([$action === 'approve' ? 'completed' : 'failed', $action === 'approve' ? 'completed' : 'failed', $paymentId]);
         $pdo->commit();
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         throw $error;
+    } finally {
+        $pdo->exec('SET @hv_finance_source=NULL');
     }
 }

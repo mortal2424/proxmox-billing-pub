@@ -495,18 +495,6 @@ CREATE TABLE `payments` (
 
 -- --------------------------------------------------------
 
---
--- Структура таблицы `payment_info`
---
-
-CREATE TABLE `payment_info` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `card_holder` varchar(100) DEFAULT NULL,
-  `card_number` varchar(20) DEFAULT NULL,
-  `card_expiry` varchar(10) DEFAULT NULL,
-  `card_cvv` varchar(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
 -- --------------------------------------------------------
 
@@ -1253,12 +1241,6 @@ ALTER TABLE `payments`
   ADD PRIMARY KEY (`id`),
   ADD KEY `user_id` (`user_id`);
 
---
--- Индексы таблицы `payment_info`
---
-ALTER TABLE `payment_info`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
 
 --
 -- Индексы таблицы `promotions`
@@ -1572,11 +1554,6 @@ ALTER TABLE `notifications`
 ALTER TABLE `payments`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
---
--- AUTO_INCREMENT для таблицы `payment_info`
---
-ALTER TABLE `payment_info`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT для таблицы `promotions`
@@ -1838,11 +1815,6 @@ ALTER TABLE `notifications`
 ALTER TABLE `payments`
   ADD CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
 
---
--- Ограничения внешнего ключа таблицы `payment_info`
---
-ALTER TABLE `payment_info`
-  ADD CONSTRAINT `payment_info_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Ограничения внешнего ключа таблицы `proxmox_nodes`
@@ -2357,3 +2329,67 @@ INSERT INTO managed_service_plans(kind,code,title,vcpu,ram_mib,disk_gib)
 VALUES ('shares','nas','Файловое хранилище',2,1536,3),('objects','nas','Объектное хранилище',2,1536,3)
 ON DUPLICATE KEY UPDATE code=VALUES(code);
 ALTER TABLE dns_guest_sync ADD COLUMN IF NOT EXISTS published_ips TEXT NULL;
+
+CREATE TABLE IF NOT EXISTS finance_config (
+ id TINYINT PRIMARY KEY, recipient ENUM('ip','company','npd','individual') NOT NULL DEFAULT 'ip',
+ bank VARCHAR(100) NOT NULL DEFAULT '', mode ENUM('off','test','live') NOT NULL DEFAULT 'off'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO finance_config(id) VALUES(1);
+CREATE TABLE IF NOT EXISTS finance_orders (
+ id CHAR(32) PRIMARY KEY, user_id INT NOT NULL, provider VARCHAR(32) NOT NULL,
+ merchant VARCHAR(64) NOT NULL, sandbox TINYINT NOT NULL, amount DECIMAL(10,2) NOT NULL,
+ remote_id VARCHAR(64) NULL, state ENUM('new','pending','paid','canceled','review') DEFAULT 'new',
+ payment_id INT NULL UNIQUE, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, checked_at DATETIME NULL,
+ UNIQUE KEY remote_payment (provider,merchant,remote_id), KEY queue(state,checked_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS finance_journal (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL,
+ main_delta DECIMAL(20,6) NOT NULL, bonus_delta DECIMAL(20,6) NOT NULL,
+ main_after DECIMAL(20,6) NOT NULL, bonus_after DECIMAL(20,6) NOT NULL,
+ source VARCHAR(80) NOT NULL, created_at DATETIME(6) DEFAULT CURRENT_TIMESTAMP(6),
+ KEY account(user_id,id)
+) ENGINE=InnoDB;
+CREATE TRIGGER IF NOT EXISTS hv_balance_change AFTER UPDATE ON users FOR EACH ROW
+ INSERT INTO finance_journal(user_id,main_delta,bonus_delta,main_after,bonus_after,source)
+ SELECT NEW.id,IFNULL(NEW.balance,0)-IFNULL(OLD.balance,0),IFNULL(NEW.bonus_balance,0)-IFNULL(OLD.bonus_balance,0),
+ IFNULL(NEW.balance,0),IFNULL(NEW.bonus_balance,0),COALESCE(@hv_finance_source,'balance')
+ FROM DUAL WHERE NOT (NEW.balance <=> OLD.balance AND NEW.bonus_balance <=> OLD.bonus_balance);
+CREATE TRIGGER IF NOT EXISTS hv_balance_start AFTER INSERT ON users FOR EACH ROW
+ INSERT INTO finance_journal(user_id,main_delta,bonus_delta,main_after,bonus_after,source)
+ SELECT NEW.id,IFNULL(NEW.balance,0),IFNULL(NEW.bonus_balance,0),IFNULL(NEW.balance,0),IFNULL(NEW.bonus_balance,0),'registration'
+ FROM DUAL WHERE IFNULL(NEW.balance,0)<>0 OR IFNULL(NEW.bonus_balance,0)<>0;
+CREATE TABLE IF NOT EXISTS finance_shops (
+ provider VARCHAR(32) NOT NULL, sandbox TINYINT NOT NULL, merchant VARCHAR(64) NOT NULL,
+ secret VARCHAR(255) NOT NULL, origin VARCHAR(255) NOT NULL,
+ PRIMARY KEY(provider,sandbox)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS finance_events (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ request_id CHAR(32) NOT NULL UNIQUE,
+ node_id INT NOT NULL DEFAULT 0,
+ booked DATE NOT NULL,
+ kind ENUM('income','expense','profile') NOT NULL,
+ amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+ note VARCHAR(180) NOT NULL DEFAULT '',
+ parameters TEXT NULL,
+ actor INT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ void_actor INT NULL, void_at DATETIME NULL,
+ INDEX period_events (booked,kind), INDEX profile_versions (kind,node_id,booked)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS finance_allocations (
+ node_id INT NOT NULL, slot DATETIME NOT NULL, sampled_at DATETIME NOT NULL,
+ cpu INT NOT NULL, cpu_max INT NOT NULL, ram BIGINT NOT NULL, ram_max BIGINT NOT NULL,
+ disk BIGINT NULL, disk_max BIGINT NULL,
+ PRIMARY KEY(node_id,slot), KEY sample_period(slot)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS finance_tariff_samples (
+ slot DATETIME NOT NULL, tariff_id INT NOT NULL, name VARCHAR(100) NOT NULL,
+ vm_type VARCHAR(8) NOT NULL, cpu INT NOT NULL, ram INT NOT NULL, disk INT NOT NULL, price DECIMAL(10,2) NOT NULL,
+ PRIMARY KEY(tariff_id,slot), INDEX sample_time(slot)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE finance_config ADD COLUMN IF NOT EXISTS target_margin DECIMAL(5,2) NOT NULL DEFAULT 30.00;

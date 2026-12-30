@@ -16,10 +16,12 @@ $currentNavPath = match (basename($currentNavPath)) {
 $navigation = [
     'Обзор' => [['Дашборд','/admin/','fa-gauge-high'],['Мониторинг','/admin/monitoring.php','fa-chart-line']],
     'Инфраструктура' => [['Управление ВМ','/admin/proxmox.php','fa-server'],['Ноды и зоны','/admin/nodes.php','fa-layer-group'],['Межзонные VLAN','/admin/l3vpn.php','fa-network-wired'],['Образы ОС','/admin/image.php','fa-compact-disc'],['Административные ВМ','/admin/vms.php','fa-box']],
+    'Облачные сервисы' => [['Хранилища','/admin/storage.php','fa-folder-open'],['Базы данных','/admin/databases.php','fa-database'],['Балансировщики','/admin/load_balancers.php','fa-scale-balanced'],['Управление DNS','/admin/dns.php','fa-globe']],
     'Клиенты' => [['Пользователи','/admin/users.php','fa-users'],['Квоты','/admin/quotas.php','fa-sliders']],
-    'Биллинг' => [['Хранилища','/admin/storage.php','fa-folder-open'],['Базы данных','/admin/databases.php','fa-database'],['Балансировщики','/admin/load_balancers.php','fa-scale-balanced'],['Платежи','/admin/payments.php','fa-wallet']],
+    'Биллинг' => [['Финансы','/admin/finance.php','fa-book'],['Платежи','/admin/payments.php','fa-wallet']],
     'Поддержка' => [['Тикеты','/admin/ticket.php','fa-ticket'],['Документация','/docs/docs.php','fa-book'],['Категории документации','/admin/docs_categories.php','fa-folder']],
-    'Система' => [['Настройки','/admin/settings.php','fa-gear'],['Настройки VNC','/admin/console_settings.php','fa-terminal'],['CAPTCHA','/admin/captcha_settings.php','fa-shield-halved'],['Вход через Google','/admin/google_settings.php','fa-right-to-bracket'],['Лицензия','/admin/license_status.php','fa-key'],['Резервные копии','/admin/backup.php','fa-database'],['Управление DNS','/admin/dns.php','fa-globe'],['Яндекс Диск','/admin/yandex_disk.php','fa-cloud-arrow-up'],['Журналы','/admin/logs.php','fa-list'],['Обновления','/admin/update.php','fa-rotate'],['Юридические данные','/admin/legal_info.php','fa-file-contract']],
+    'Система' => [['Настройки','/admin/settings.php','fa-gear'],['Настройки VNC','/admin/console_settings.php','fa-terminal'],['CAPTCHA','/admin/captcha_settings.php','fa-shield-halved'],['Вход через Google','/admin/google_settings.php','fa-right-to-bracket'],['Лицензия','/admin/license_status.php','fa-key']],
+    'Обслуживание' => [['Резервные копии','/admin/backup.php','fa-database'],['Яндекс Диск','/admin/yandex_disk.php','fa-cloud-arrow-up'],['Журналы','/admin/logs.php','fa-list'],['Обновления','/admin/update.php','fa-rotate'],['Юридические данные','/admin/legal_info.php','fa-file-contract']],
 ];
 ?>
 <aside id="aw-navigation" class="aw-nav" aria-label="Навигация администратора">
@@ -46,3 +48,5 @@ $navigation = [
     <footer class="an-footer"><a href="/templates/dashboard.php" data-tooltip="Личный кабинет"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i><span>Личный кабинет</span><i class="fas fa-arrow-right an-arrow" aria-hidden="true"></i></a><a href="/admin/update.php" data-tooltip="Версия <?= $h(HOMEVLAD_VERSION) ?>"><i class="fas fa-code-branch" aria-hidden="true"></i><span class="an-version">Версия <?= $h(HOMEVLAD_VERSION) ?></span></a></footer>
 </aside>
 <button id="an-backdrop" class="an-backdrop" type="button" aria-label="Закрыть меню" tabindex="-1" hidden></button>
+<link rel="stylesheet" href="/css/sidebar-groups.css?v=1">
+<script defer src="/js/sidebar-groups.js?v=1"></script>

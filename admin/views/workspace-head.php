@@ -15,7 +15,7 @@ $h = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
     <link rel="stylesheet" href="/css/shell-header.css?v=2">
-    <script src="/admin/js/admin-navigation.js?v=1" defer></script>
+    <script src="/admin/js/admin-navigation.js?v=2" defer></script>
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}</script>
     <script src="/admin/js/admin-workspace.js?v=5" defer></script>
     <?php require_once __DIR__.'/../../includes/cloud_background_head.php'; ?>

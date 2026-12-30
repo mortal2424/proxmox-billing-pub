@@ -35,17 +35,17 @@ try {
     $pdo->exec('DELETE FROM vms WHERE id=10');
     billingCheck((int)$pdo->query('SELECT COUNT(*) FROM vm_billing WHERE id=21')->fetchColumn() === 1, 'Cascade crossed node boundary');
     $pdo->exec('CREATE TABLE payments(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT,amount DECIMAL(10,2),description VARCHAR(255),status VARCHAR(20),control_word VARCHAR(50),payment_method VARCHAR(20),invoice_number VARCHAR(50),created_at DATETIME) ENGINE=InnoDB');
-    $input = ['amount'=>'1000','payment_method'=>'card','topup_request'=>str_repeat('a',32)];
-    $first = createCustomerTopup($pdo, 1, $input, ['card']);
-    $again = createCustomerTopup($pdo, 1, $input, ['card']);
+    $input = ['amount'=>'1000','payment_method'=>'sbp','topup_request'=>str_repeat('a',32)];
+    $first = createCustomerTopup($pdo, 1, $input, ['sbp']);
+    $again = createCustomerTopup($pdo, 1, $input, ['sbp']);
     billingCheck((int)$first['id'] === (int)$again['id'], 'Payment retry duplicated request');
     billingCheck((int)$pdo->query('SELECT COUNT(*) FROM payments')->fetchColumn() === 1, 'Extra payments');
-    try { createCustomerTopup($pdo, 1, array_replace($input, ['amount'=>'2000']), ['card']); throw new RuntimeException('Accepted changed amount'); }
+    try { createCustomerTopup($pdo, 1, array_replace($input, ['amount'=>'2000']), ['sbp']); throw new RuntimeException('Accepted changed amount'); }
     catch (DomainException) {}
     try { createCustomerTopup($pdo, 1, $input, []); throw new RuntimeException('Accepted disabled method'); }
     catch (InvalidArgumentException) {}
     foreach (['NaN','1e3','49','50001','100.10'] as $invalid) {
-        try { createCustomerTopup($pdo, 1, array_replace($input, ['amount'=>$invalid]), ['card']); throw new RuntimeException('Accepted invalid amount'); }
+        try { createCustomerTopup($pdo, 1, array_replace($input, ['amount'=>$invalid]), ['sbp']); throw new RuntimeException('Accepted invalid amount'); }
         catch (InvalidArgumentException) {}
     }
     savePanelPaymentSettings($pdo, ['invoice_style'=>'modern','sbp_phone'=>'+79990000000','sbp_bank'=>'Fixture','sbp_recipient'=>'Fixture']);

@@ -106,8 +106,8 @@ $payments = $stmt->fetchAll() ?: [];
 // Статистика платежей
 $stats = [
     'total' => (float)safeQuery($pdo, "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'completed'")->fetchColumn(),
-    'today' => (float)safeQuery($pdo, "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE DATE(created_at) = CURDATE() AND status = 'completed'")->fetchColumn(),
-    'month' => (float)safeQuery($pdo, "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE()) AND status = 'completed'")->fetchColumn(),
+    'today' => (float)safeQuery($pdo, "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE DATE(COALESCE(paid_at,created_at)) = CURDATE() AND status = 'completed'")->fetchColumn(),
+    'month' => (float)safeQuery($pdo, "SELECT COALESCE(SUM(amount), 0) FROM payments WHERE MONTH(COALESCE(paid_at,created_at)) = MONTH(CURDATE()) AND YEAR(COALESCE(paid_at,created_at)) = YEAR(CURDATE()) AND status = 'completed'")->fetchColumn(),
     'pending' => (int)safeQuery($pdo, "SELECT COUNT(*) FROM payments WHERE status = 'pending'")->fetchColumn(),
     'completed' => (int)safeQuery($pdo, "SELECT COUNT(*) FROM payments WHERE status = 'completed'")->fetchColumn(),
     'failed' => (int)safeQuery($pdo, "SELECT COUNT(*) FROM payments WHERE status = 'failed'")->fetchColumn()

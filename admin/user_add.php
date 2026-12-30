@@ -88,18 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         $user_id = $pdo->lastInsertId();
 
-        // Обработка платежной информации (если указана)
-        if (!empty($_POST['card_holder'])) {
-            $card_holder = trim($_POST['card_holder']);
-            $card_number = preg_replace('/\s+/', '', $_POST['card_number']);
-            $card_expiry = trim($_POST['card_expiry']);
-            $card_cvv = trim($_POST['card_cvv']);
-
-            $stmt = $pdo->prepare("INSERT INTO payment_info
-                (user_id, card_holder, card_number, card_expiry, card_cvv)
-                VALUES (?, ?, ?, ?, ?)");
-            $stmt->execute([$user_id, $card_holder, $card_number, $card_expiry, $card_cvv]);
-        }
 
         $_SESSION['success'] = "Пользователь успешно создан";
         header("Location: users.php");
@@ -1103,41 +1091,6 @@ require 'admin_header.php';
                 </div>
             </div>
 
-            <!-- Платежная информация -->
-            <div class="form-section">
-                <h3 class="form-section-title">
-                    <i class="fas fa-credit-card"></i> Платежная информация (необязательно)
-                </h3>
-                <small class="form-hint" style="display: block; margin-bottom: 20px;">
-                    Эти данные можно будет добавить позже через редактирование пользователя
-                </small>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label">Имя владельца карты</label>
-                        <input type="text" name="card_holder" class="form-input"
-                               placeholder="IVAN IVANOV" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Номер карты</label>
-                        <input type="text" name="card_number" class="form-input card-number"
-                               placeholder="XXXX XXXX XXXX XXXX" maxlength="19" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Срок действия</label>
-                        <input type="text" name="card_expiry" class="form-input card-expiry"
-                               placeholder="MM/YY" maxlength="5" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">CVV код</label>
-                        <input type="text" name="card_cvv" class="form-input card-cvv"
-                               placeholder="XXX" maxlength="3" autocomplete="off">
-                    </div>
-                </div>
-            </div>
 
             <!-- Кнопки действий -->
             <div class="form-actions">
@@ -1399,37 +1352,6 @@ document.addEventListener('DOMContentLoaded', function() {
         this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
     });
 
-    // Форматирование номера карты
-    const cardNumberInput = document.querySelector('input.card-number');
-    if (cardNumberInput) {
-        cardNumberInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\s+/g, '');
-            if (value.length > 0) {
-                value = value.match(new RegExp('.{1,4}', 'g')).join(' ');
-            }
-            e.target.value = value;
-        });
-    }
-
-    // Форматирование срока действия карты
-    const cardExpiryInput = document.querySelector('input.card-expiry');
-    if (cardExpiryInput) {
-        cardExpiryInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value.length > 2) {
-                value = value.substring(0, 2) + '/' + value.substring(2, 4);
-            }
-            e.target.value = value;
-        });
-    }
-
-    // Ограничение CVV кода
-    const cardCvvInput = document.querySelector('input.card-cvv');
-    if (cardCvvInput) {
-        cardCvvInput.addEventListener('input', function(e) {
-            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
-        });
-    }
 
     // Валидация формы
     const form = document.getElementById('userAddForm');

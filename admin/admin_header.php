@@ -62,7 +62,7 @@ $recordFormPage = in_array($adminWorkspacePage, [
     <link rel="stylesheet" href="/admin/css/admin-background.css?v=1">
     <link rel="stylesheet" href="/admin/css/admin-navigation.css?v=1">
     <link rel="stylesheet" href="/css/shell-header.css?v=2">
-    <script src="/admin/js/admin-navigation.js?v=1" defer></script>
+    <script src="/admin/js/admin-navigation.js?v=2" defer></script>
     <?php if ($managedPage): ?>
         <link rel="stylesheet" href="/admin/css/managed-services.css?v=3">
     <?php endif ?>

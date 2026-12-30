@@ -122,6 +122,23 @@ function dockerUpgrade(PDO $db): void
         '018-dns-published-ips' => [static function () use ($db) {
             dockerSql($db,'migrations/20261230_dns_published_ips.sql');
         }, ['dns_guest_sync'=>'published_ips']],
+        '019-finance' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261231_finance.sql');
+            dockerSql($db,'migrations/20261231_shops.sql');
+            dockerSql($db,'migrations/20261231_remove_cards.sql');
+        }, ['finance_config'=>'mode','finance_orders'=>'state','finance_journal'=>'main_delta']],
+        '020-management' => [static function () use ($db) {
+            dockerSql($db,'migrations/20261231_management.sql');
+        }, ['finance_events'=>'parameters,void_at']],
+        '021-allocations' => [static function () use ($db) {
+            dockerSql($db,'migrations/20270101_allocations.sql');
+        }, ['finance_allocations'=>'node_id,slot']],
+        '022-finance-trends' => [static function () use ($db) {
+            dockerSql($db,'migrations/20270102_finance_trends.sql');
+        }, ['finance_tariff_samples'=>'slot,tariff_id']],
+        '023-margin' => [static function () use ($db) {
+            dockerSql($db,'migrations/20270103_margin.sql');
+        }, ['finance_config'=>'target_margin']],
     ];
     if (array_diff($done,array_keys($steps))) throw new RuntimeException('Unknown schema version. Check image version before downgrade.');
     foreach ($steps as $id=>[$apply,$tables]) {

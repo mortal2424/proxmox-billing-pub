@@ -8,8 +8,8 @@
     const links = [...sidebar.querySelectorAll('[data-portal-link]')];
     const groups = [...sidebar.querySelectorAll('.portal-nav-group')];
     const createResource = sidebar.querySelector('.portal-create-resource');
-    createResource.setAttribute('aria-label', 'Создать ресурсы');
-    createResource.dataset.tooltip = createResource.title || 'Создать ресурсы';
+    if (createResource) createResource.setAttribute('aria-label', 'Создать ресурсы');
+    if (createResource) createResource.dataset.tooltip = createResource.title || 'Создать ресурсы';
     const narrow = matchMedia('(max-width: 992px)');
     const key = 'homevlad-portal-sidebar';
     let compact = false;
@@ -27,6 +27,7 @@
         links.forEach(link => { link.hidden = !link.textContent.toLocaleLowerCase('ru-RU').includes(query); });
         groups.forEach(group => { group.hidden = ![...group.querySelectorAll('[data-portal-link]')].some(link => !link.hidden); });
         document.getElementById('portal-menu-empty').hidden = links.some(link => !link.hidden);
+        sidebar.dispatchEvent(new Event("sidebar-filter"));
     }
     function render() {
         const modal = narrow.matches && open;
@@ -89,7 +90,7 @@
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
-    [...links, createResource].forEach(link => {
+    [...links, createResource].filter(Boolean).forEach(link => {
         const showTooltip = () => {
             if (!compact || narrow.matches) return;
             tooltip.textContent = link.dataset.tooltip;

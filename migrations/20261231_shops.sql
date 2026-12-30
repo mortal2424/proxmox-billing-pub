@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS finance_shops (
+ provider VARCHAR(32) NOT NULL, sandbox TINYINT NOT NULL, merchant VARCHAR(64) NOT NULL,
+ secret VARCHAR(255) NOT NULL, origin VARCHAR(255) NOT NULL,
+ PRIMARY KEY(provider,sandbox)
+) ENGINE=InnoDB;

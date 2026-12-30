@@ -18,23 +18,6 @@ if (!$user) {
     exit;
 }
 
-// Проверяем существование таблицы платежной информации
-$pdo->exec("CREATE TABLE IF NOT EXISTS payment_info (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    card_holder VARCHAR(100),
-    card_number VARCHAR(20),
-    card_expiry VARCHAR(10),
-    card_cvv VARCHAR(4),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-)");
-
-// Получаем платежную информацию пользователя
-$stmt = $pdo->prepare("SELECT * FROM payment_info WHERE user_id = ?");
-$stmt->execute([$user_id]);
-$payment_info = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // Получаем статистику активности
 /*$stmt = $pdo->prepare("
@@ -197,30 +180,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("Ошибка при обновлении данных");
         }
 
-        // Обновление платежной информации (если есть)
-        if (isset($_POST['card_holder'])) {
-            $card_holder = trim($_POST['card_holder']);
-            $card_number = preg_replace('/\s+/', '', $_POST['card_number'] ?? '');
-            $card_expiry = trim($_POST['card_expiry'] ?? '');
-            $card_cvv = trim($_POST['card_cvv'] ?? '');
-
-            if ($payment_info) {
-                // Обновление существующей записи
-                $stmt = $pdo->prepare("UPDATE payment_info SET
-                    card_holder = ?,
-                    card_number = ?,
-                    card_expiry = ?,
-                    card_cvv = ?
-                    WHERE user_id = ?");
-                $stmt->execute([$card_holder, $card_number, $card_expiry, $card_cvv, $user_id]);
-            } else {
-                // Создание новой записи
-                $stmt = $pdo->prepare("INSERT INTO payment_info
-                    (user_id, card_holder, card_number, card_expiry, card_cvv)
-                    VALUES (?, ?, ?, ?, ?)");
-                $stmt->execute([$user_id, $card_holder, $card_number, $card_expiry, $card_cvv]);
-            }
-        }
 
         // Обновляем данные пользователя
         $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
@@ -1445,73 +1404,7 @@ if ($workspaceLite) {
                         </div>
                         <div>
                             <h2 class="section-title">Платежная информация</h2>
-                            <p class="section-subtitle">Сохраните карту для быстрой оплаты</p>
-                        </div>
-                    </div>
-
-                    <?php if ($payment_info && !empty($payment_info['card_number'])): ?>
-                        <div class="payment-card">
-                            <div class="payment-card-content">
-                                <div class="card-chip"></div>
-                                <div class="card-number">
-                                    **** **** **** <?= substr($payment_info['card_number'], -4) ?>
-                                </div>
-                                <div class="card-details">
-                                    <div class="card-holder">
-                                        <?= htmlspecialchars($payment_info['card_holder']) ?>
-                                    </div>
-                                    <div class="card-expiry">
-                                        <?= htmlspecialchars($payment_info['card_expiry']) ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <?php else: ?>
-                        <div style="text-align: center; padding: 40px 20px;">
-                            <i class="fas fa-credit-card" style="font-size: 48px; color: #cbd5e1; margin-bottom: 16px;"></i>
-                            <h3 style="margin-bottom: 8px;">Платежная карта не сохранена</h3>
-                            <p style="color: #64748b; margin-bottom: 24px;">Добавьте карту для быстрой оплаты услуг</p>
-                        </div>
-                    <?php endif; ?>
-
-                    <form method="POST">
-                        <input type="hidden" name="profile_settings_csrf" value="<?= htmlspecialchars($_SESSION['profile_settings_csrf'], ENT_QUOTES) ?>">
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label class="form-label">Имя владельца карты</label>
-                                <input type="text" name="card_holder" class="form-input"
-                                       value="<?= htmlspecialchars($payment_info['card_holder'] ?? '') ?>"
-                                       placeholder="IVAN IVANOV">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Номер карты</label>
-                                <input type="text" name="card_number" class="form-input card-number-input"
-                                       value="<?= htmlspecialchars($payment_info['card_number'] ?? '') ?>"
-                                       placeholder="1234 5678 9012 3456">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">Срок действия</label>
-                                <input type="text" name="card_expiry" class="form-input card-expiry-input"
-                                       value="<?= htmlspecialchars($payment_info['card_expiry'] ?? '') ?>"
-                                       placeholder="MM/YY">
-                            </div>
-
-                            <div class="form-group">
-                                <label class="form-label">CVV код</label>
-                                <input type="text" name="card_cvv" class="form-input card-cvv-input"
-                                       value="<?= htmlspecialchars($payment_info['card_cvv'] ?? '') ?>"
-                                       placeholder="123" maxlength="3">
-                            </div>
-                        </div>
-
-                        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(148, 163, 184, 0.1);">
-                            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 16px;">
-                                <i class="fas fa-credit-card"></i> Сохранить платежную информацию
-                            </button>
-                        </div>
-                    </form>
+<a href="/templates/billing.php#topup">Перейти к пополнению баланса</a></div></div>
                 </div>
             </div>
         </div>
@@ -1604,34 +1497,6 @@ if ($workspaceLite) {
                 });
             }
 
-            // Форматирование номера карты
-            document.querySelectorAll('.card-number-input').forEach(input => {
-                input.addEventListener('input', function(e) {
-                    let value = e.target.value.replace(/\s+/g, '');
-                    if (value.length > 0) {
-                        value = value.match(new RegExp('.{1,4}', 'g')).join(' ');
-                    }
-                    e.target.value = value.substring(0, 19); // 16 цифр + 3 пробела
-                });
-            });
-
-            // Форматирование срока действия карты
-            document.querySelectorAll('.card-expiry-input').forEach(input => {
-                input.addEventListener('input', function(e) {
-                    let value = e.target.value.replace(/\D/g, '');
-                    if (value.length > 2) {
-                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
-                    }
-                    e.target.value = value.substring(0, 5);
-                });
-            });
-
-            // Ограничение CVV кода
-            document.querySelectorAll('.card-cvv-input').forEach(input => {
-                input.addEventListener('input', function(e) {
-                    e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
-                });
-            });
 
             // Проверка сложности пароля
             const newPasswordInput = document.getElementById('newPassword');

@@ -8,7 +8,7 @@ function createCustomerTopup(PDO $pdo, int $userId, array $input, array $methods
     if (!is_string($amount) || !preg_match('/^[0-9]{1,5}$/D', $amount) || (int)$amount < 50 || (int)$amount > 50000) {
         throw new InvalidArgumentException('Укажите целую сумму от 50 до 50 000 ₽');
     }
-    if (!in_array($method, $methods, true) || !is_string($request) || !preg_match('/^[a-f0-9]{32}$/D', $request)) {
+    if (!in_array($method, ['sbp','invoice'],true) || !in_array($method, $methods, true) || !is_string($request) || !preg_match('/^[a-f0-9]{32}$/D', $request)) {
         throw new InvalidArgumentException('Обновите форму и выберите способ оплаты');
     }
     $reference = 'HV-' . $request;
@@ -28,7 +28,7 @@ function createCustomerTopup(PDO $pdo, int $userId, array $input, array $methods
             $invoice = $method === 'invoice' ? 'INV-' . date('Ymd') . '-' . $userId . '-' . substr($request, 0, 8) : null;
             $insert = $pdo->prepare("INSERT INTO payments (user_id,amount,description,status,control_word,payment_method,invoice_number,created_at)
                 VALUES (?,?,?,'pending',?,?,?,NOW())");
-            $insert->execute([$userId, $amount, $method === 'invoice' ? 'Пополнение по счёту' : ($method === 'sbp' ? 'Пополнение через СБП' : 'Пополнение переводом на карту'), $reference, $method, $invoice]);
+            $insert->execute([$userId, $amount, $method === 'invoice' ? 'Пополнение по счёту' : 'Пополнение через СБП', $reference, $method, $invoice]);
             $payment = ['id'=>(int)$pdo->lastInsertId(), 'amount'=>$amount, 'control_word'=>$reference, 'payment_method'=>$method, 'invoice_number'=>$invoice];
         }
         $pdo->commit();

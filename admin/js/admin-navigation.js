@@ -39,6 +39,7 @@
         links.forEach(link => { link.hidden = !link.textContent.toLocaleLowerCase('ru-RU').includes(query); });
         groups.forEach(group => { group.hidden = ![...group.querySelectorAll('a')].some(link => !link.hidden); });
         document.getElementById('an-empty').hidden = links.some(link => !link.hidden);
+        sidebar.dispatchEvent(new Event("sidebar-filter"));
     }
     function close() { open = false; render(); toggle.focus(); }
     function revealSearch() {

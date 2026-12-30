@@ -4,14 +4,18 @@ $workspaceGroups = [
     ['dashboard.php', '/templates/dashboard.php', 'Обзор', 'fa-chart-line'],
     ['projects.php','/templates/projects.php','Проекты','fa-layer-group'],
     ['my_vms.php', '/templates/my_vms.php', 'Мои ресурсы', 'fa-server'],
+    ['monitoring.php', '/templates/monitoring.php', 'Мониторинг', 'fa-chart-area'],
+    ],
+    'Сети' => [
     ['my_networks.php', '/templates/my_networks.php', 'Мои сети', 'fa-network-wired'],
     ['load_balancers.php','/templates/load_balancers.php','Балансировщики','fa-scale-balanced'],
+    ['dns.php','/templates/dns.php','Управление DNS','fa-globe'],
+    ['network_topology.php', '/templates/network_topology.php', 'Топология сети', 'fa-diagram-project'],
+    ],
+    'Данные' => [
     ['storage.php','/templates/storage.php','Хранилища','fa-folder-open'],
     ['databases.php','/templates/databases.php','Базы данных','fa-database'],
     ['secrets.php','/templates/secrets.php','Секреты','fa-key'],
-    ['dns.php','/templates/dns.php','Управление DNS','fa-globe'],
-    ['network_topology.php', '/templates/network_topology.php', 'Топология сети', 'fa-diagram-project'],
-    ['monitoring.php', '/templates/monitoring.php', 'Мониторинг', 'fa-chart-area'],
     ],
     'Финансы' => [
     ['billing.php', '/templates/billing.php', 'Баланс', 'fa-wallet'],

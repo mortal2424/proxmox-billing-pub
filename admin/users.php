@@ -78,19 +78,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            // Проверяем существование таблицы payment_info
-            $checkPaymentInfo = $pdo->query("SHOW TABLES LIKE 'payment_info'")->fetch();
-            if ($checkPaymentInfo) {
-                $checkColumn = $pdo->query("SHOW COLUMNS FROM payment_info LIKE 'user_id'")->fetch();
-                if (!$checkColumn) {
-                    $checkColumn = $pdo->query("SHOW COLUMNS FROM payment_info LIKE 'customer_id'")->fetch();
-                    if ($checkColumn) {
-                        $pdo->exec("DELETE FROM payment_info WHERE customer_id = $userId");
-                    }
-                } else {
-                    $pdo->exec("DELETE FROM payment_info WHERE user_id = $userId");
-                }
-            }
 
             // Проверяем существование таблицы tickets
             $checkTickets = $pdo->query("SHOW TABLES LIKE 'tickets'")->fetch();

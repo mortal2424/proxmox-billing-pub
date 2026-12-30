@@ -14,7 +14,6 @@ $pdo = $db->getConnection();
 
 // Получаем данные пользователя для редактирования
 $user = null;
-$payment_info = null;
 $user_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if ($user_id > 0) {
@@ -22,9 +21,43 @@ if ($user_id > 0) {
     $stmt->execute([$user_id]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $stmt = $pdo->prepare("SELECT * FROM payment_info WHERE user_id = ?");
-    $stmt->execute([$user_id]);
-    $payment_info = $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['grant_bonus'])) {
+    requirePostCsrf();
+    try {
+        $token = $_SESSION['bonus_grant'][$user_id] ?? '';
+        if (!$user || !$token || !hash_equals($token, (string)$_POST['grant_bonus'])) {
+            throw new DomainException('Форма устарела. Проверьте бонусный баланс перед повтором.');
+        }
+        $amount = str_replace(',', '.', trim((string)($_POST['bonus_amount'] ?? '')));
+        $reason = trim((string)($_POST['bonus_reason'] ?? ''));
+        if (!preg_match('/^[0-9]{1,8}(?:[.][0-9]{1,2})?$/D', $amount) || (float)$amount <= 0) {
+            throw new DomainException('Укажите положительную сумму с точностью до копейки.');
+        }
+        if ($reason === '' || mb_strlen($reason) > 180) {
+            throw new DomainException('Укажите причину начисления до 180 символов.');
+        }
+        $actor = (int)$_SESSION['user']['id'];
+        $pdo->beginTransaction();
+        $pdo->prepare('SET @hv_finance_source=?')->execute(['bonus:'.$actor]);
+        $credit = $pdo->prepare('UPDATE users SET bonus_balance=COALESCE(bonus_balance,0)+CAST(? AS DECIMAL(10,2))
+            WHERE id=? AND COALESCE(bonus_balance,0)+CAST(? AS DECIMAL(10,2))<=99999999.99');
+        $credit->execute([$amount,$user_id,$amount]);
+        if ($credit->rowCount() !== 1) throw new DomainException('Проверьте пользователя и лимит бонусного баланса.');
+        $pdo->prepare("INSERT INTO balance_history (user_id,amount,operation_type,description) VALUES (?,?,'bonus',?)")
+            ->execute([$user_id,$amount,"Администратор #$actor · $reason"]);
+        $pdo->commit();
+        unset($_SESSION['bonus_grant'][$user_id]);
+        auditAccountEdit($actor,$user_id,['bonus_credit'=>$amount]);
+        $_SESSION['success'] = "Начислено бонусов на сумму $amount ₽.";
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $_SESSION['error'] = $e instanceof DomainException ? $e->getMessage() : 'Не удалось начислить бонусы. Проверьте историю операций.';
+    }
+    $pdo->exec('SET @hv_finance_source=NULL');
+    header("Location: user_edit.php?id=$user_id", true, 303);
+    exit;
 }
 
 // Обработка формы
@@ -70,6 +103,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $before->execute([$user_id]);
             $old = $before->fetch(PDO::FETCH_ASSOC);
             if (!$old) throw new DomainException('Пользователь не найден');
+            if ((string)$old['balance'] !== ($_POST['balance_before'] ?? null)) {
+                throw new DomainException('Баланс уже изменился. Обновите страницу перед сохранением.');
+            }
+            $pdo->prepare('SET @hv_finance_source=?')->execute(['admin:'.(int)$_SESSION['user']['id']]);
             // Обновление существующего пользователя
             $stmt = $pdo->prepare("UPDATE users SET
                 email = ?,
@@ -120,30 +157,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("Редактирование несуществующего пользователя");
         }
 
-        // Обработка платежной информации
-        if (isset($_POST['card_holder'])) {
-            $card_holder = trim($_POST['card_holder']);
-            $card_number = preg_replace('/\s+/', '', $_POST['card_number']);
-            $card_expiry = trim($_POST['card_expiry']);
-            $card_cvv = trim($_POST['card_cvv']);
-
-            if ($payment_info) {
-                // Обновление существующей платежной информации
-                $stmt = $pdo->prepare("UPDATE payment_info SET
-                    card_holder = ?,
-                    card_number = ?,
-                    card_expiry = ?,
-                    card_cvv = ?
-                    WHERE user_id = ?");
-                $stmt->execute([$card_holder, $card_number, $card_expiry, $card_cvv, $user_id]);
-            } else {
-                // Добавление новой платежной информации
-                $stmt = $pdo->prepare("INSERT INTO payment_info
-                    (user_id, card_holder, card_number, card_expiry, card_cvv)
-                    VALUES (?, ?, ?, ?, ?)");
-                $stmt->execute([$user_id, $card_holder, $card_number, $card_expiry, $card_cvv]);
-            }
-        }
 
         $changes = [];
         foreach (['is_admin'=>$is_admin,'is_active'=>$is_active,'balance'=>$balance] as $field=>$value) {
@@ -1206,7 +1219,58 @@ if (!$user && $user_id > 0) {
     <?php endif; ?>
 
     <!-- Форма редактирования пользователя -->
-    <div class="user-form-container">
+    <style>
+    #userEditForm {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+        background:transparent; border:0; padding:0; margin:0; box-shadow:none;
+    }
+    .aw-record-form-page .user-stats-overview { gap:12px; margin-bottom:12px; }
+    .aw-record-form-page .user-stat-item { background:var(--surface); border-color:var(--line); min-width:0; }
+    .aw-record-form-page .user-stat-content { min-width:0; overflow-wrap:anywhere; }
+    #userEditForm .alert-warning { background:var(--warn-bg); color:var(--warn); border-color:var(--line); opacity:1; margin-bottom:12px; }
+    #userEditForm .alert-warning i { color:inherit; }
+    #passwordGenerator .password-settings-options { display:block; }
+    #passwordGenerator .password-options-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px; margin-top:10px; }
+    #userEditForm .form-input:valid:not(:focus) { border-color:var(--line); }
+    #bonusPanel { margin-bottom:12px; }
+    #userEditForm > .form-section { margin:0; min-width:0; padding:16px; }
+    #userEditForm .form-group { margin:0 0 8px; }
+    #userEditForm .form-grid + .form-grid { margin-top:8px; }
+    #userEditForm .form-actions { grid-column:1/-1; border:0; }
+    @media(max-width:600px) {
+        #userEditForm .form-actions, #userEditForm .actions-right { flex-direction:column; align-items:stretch; }
+        #userEditForm .form-actions .btn { justify-content:center; width:100%; box-sizing:border-box; }
+    }
+    @media(max-width:1100px){ #userEditForm { grid-template-columns:minmax(0,1fr); } }
+    #userEditForm .form-section { box-sizing:border-box; width:100%; max-width:none; }
+    #userEditForm .payment-section { grid-column:1/-1; }
+    #userEditForm .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; }
+    #userEditForm .form-group { min-width:0; }
+    #userEditForm .form-input, #bonusGrant input { width:100%; max-width:100%; box-sizing:border-box; }
+    #userEditForm .form-actions, #userEditForm .actions-right, #bonusGrant {
+        display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px;
+    }
+    #userEditForm .form-actions { padding:0; margin:0; }
+    #bonusGrant { align-items:flex-end; margin:0; padding-top:10px; }
+    #bonusGrant label { flex:1 1 160px; min-width:0; }
+    #bonusGrant label:last-of-type { flex-grow:3; }
+    #bonusGrant input { display:block; margin-top:5px; }
+    #bonusGrant button { background:var(--button); color:white; }
+    #bonusPanel summary { cursor:pointer; font-weight:600; }
+    </style>
+    <?php if ($user && $user_id > 0):
+        $_SESSION['bonus_grant'][$user_id] ??= bin2hex(random_bytes(24)); ?>
+    <details id="bonusPanel" class="form-section">
+        <summary><i class="fas fa-gift"></i> Бонусы · <?= number_format((float)$user['bonus_balance'],2,',',' ') ?> ₽ · Начислить бонусы</summary>
+        <form method="post" id="bonusGrant" onsubmit="return confirm('Начислить бонусы? Несохранённые изменения профиля будут сброшены.')">
+            <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
+            <input type="hidden" name="grant_bonus" value="<?= $_SESSION['bonus_grant'][$user_id] ?>">
+            <label>Сумма, ₽<input type="number" name="bonus_amount" min="0.01" max="99999999.99" step="0.01" required></label>
+            <label>Причина начисления<input name="bonus_reason" maxlength="180" required></label>
+            <button type="submit" class="btn btn-primary">Начислить бонусы</button>
+        </form>
+    </details>
+    <?php endif; ?>
         <form method="POST" id="userEditForm">
             <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
             <!-- Основная информация -->
@@ -1232,7 +1296,8 @@ if (!$user && $user_id > 0) {
 
                     <div class="form-group">
                         <label class="form-label required">Баланс (руб.)</label>
-                        <input type="number" name="balance" min="0" step="0.01"
+                        <input type="hidden" name="balance_before" value="<?= htmlspecialchars((string)$user['balance']) ?>">
+                        <input type="number" name="balance"  min="0" step="0.01"
                                class="form-input" value="<?= htmlspecialchars($user['balance']) ?>" required autocomplete="off">
                     </div>
 
@@ -1423,45 +1488,6 @@ if (!$user && $user_id > 0) {
                 </div>
             </div>
 
-            <!-- Платежная информация -->
-            <div class="form-section">
-                <h3 class="form-section-title">
-                    <i class="fas fa-credit-card"></i> Платежная информация
-                </h3>
-                <small class="form-hint" style="display: block; margin-bottom: 20px;">
-                    Эти данные можно оставить пустыми
-                </small>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label">Имя владельца карты</label>
-                        <input type="text" name="card_holder" class="form-input"
-                               value="<?= htmlspecialchars($payment_info['card_holder'] ?? '') ?>"
-                               placeholder="IVAN IVANOV" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Номер карты</label>
-                        <input type="text" name="card_number" class="form-input card-number"
-                               value="<?= htmlspecialchars($payment_info['card_number'] ?? '') ?>"
-                               placeholder="XXXX XXXX XXXX XXXX" maxlength="19" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Срок действия</label>
-                        <input type="text" name="card_expiry" class="form-input card-expiry"
-                               value="<?= htmlspecialchars($payment_info['card_expiry'] ?? '') ?>"
-                               placeholder="MM/YY" maxlength="5" autocomplete="off">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">CVV код</label>
-                        <input type="text" name="card_cvv" class="form-input card-cvv"
-                               value="<?= htmlspecialchars($payment_info['card_cvv'] ?? '') ?>"
-                               placeholder="XXX" maxlength="3" autocomplete="off">
-                    </div>
-                </div>
-            </div>
 
             <!-- Кнопки действий -->
             <div class="form-actions">
@@ -1478,22 +1504,10 @@ if (!$user && $user_id > 0) {
                 </div>
             </div>
         </form>
-    </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Анимация появления формы
-    const formContainer = document.querySelector('.user-form-container');
-    formContainer.style.opacity = '0';
-    formContainer.style.transform = 'translateY(20px)';
-
-    setTimeout(() => {
-        formContainer.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-        formContainer.style.opacity = '1';
-        formContainer.style.transform = 'translateY(0)';
-    }, 100);
-
     // Управление отступом при сворачивании сайдбара
     const sidebar = document.querySelector('.admin-sidebar');
     const dashboard = document.querySelector('.dashboard-wrapper');
@@ -1723,37 +1737,6 @@ document.addEventListener('DOMContentLoaded', function() {
         this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
     });
 
-    // Форматирование номера карты
-    const cardNumberInput = document.querySelector('input.card-number');
-    if (cardNumberInput) {
-        cardNumberInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\s+/g, '');
-            if (value.length > 0) {
-                value = value.match(new RegExp('.{1,4}', 'g')).join(' ');
-            }
-            e.target.value = value;
-        });
-    }
-
-    // Форматирование срока действия карты
-    const cardExpiryInput = document.querySelector('input.card-expiry');
-    if (cardExpiryInput) {
-        cardExpiryInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value.length > 2) {
-                value = value.substring(0, 2) + '/' + value.substring(2, 4);
-            }
-            e.target.value = value;
-        });
-    }
-
-    // Ограничение CVV кода
-    const cardCvvInput = document.querySelector('input.card-cvv');
-    if (cardCvvInput) {
-        cardCvvInput.addEventListener('input', function(e) {
-            e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
-        });
-    }
 
     // Валидация формы
     const form = document.getElementById('userEditForm');
