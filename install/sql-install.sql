@@ -490,6 +490,8 @@ CREATE TABLE `payments` (
   `payment_method` varchar(20) DEFAULT NULL COMMENT 'Метод оплаты (sbp, card, invoice)',
   `invoice_number` varchar(50) DEFAULT NULL COMMENT 'Номер счета для оплаты',
   `paid_at` datetime DEFAULT NULL COMMENT 'Дата и время оплаты',
+  `cancelled_at` datetime DEFAULT NULL,
+  `topup_fingerprint` char(64) DEFAULT NULL,
   `payment_proof` varchar(255) DEFAULT NULL COMMENT 'Ссылка на подтверждение оплаты'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
@@ -2393,3 +2395,12 @@ CREATE TABLE IF NOT EXISTS finance_tariff_samples (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE finance_config ADD COLUMN IF NOT EXISTS target_margin DECIMAL(5,2) NOT NULL DEFAULT 30.00;
+
+ALTER TABLE finance_allocations
+ ADD COLUMN IF NOT EXISTS paid_cpu INT NULL,
+ ADD COLUMN IF NOT EXISTS paid_ram BIGINT NULL,
+ ADD COLUMN IF NOT EXISTS paid_disk BIGINT NULL,
+ ADD COLUMN IF NOT EXISTS paid_guests INT NULL,
+ ADD COLUMN IF NOT EXISTS admin_guests INT NULL,
+ ADD COLUMN IF NOT EXISTS service_guests INT NULL,
+ ADD COLUMN IF NOT EXISTS other_guests INT NULL;

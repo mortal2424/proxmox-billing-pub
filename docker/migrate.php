@@ -139,6 +139,12 @@ function dockerUpgrade(PDO $db): void
         '023-margin' => [static function () use ($db) {
             dockerSql($db,'migrations/20270103_margin.sql');
         }, ['finance_config'=>'target_margin']],
+        '024-commercial' => [static function () use ($db) {
+            dockerSql($db,'migrations/20270104_commercial.sql');
+        }, ['finance_allocations'=>'paid_cpu,paid_ram,paid_disk,paid_guests,admin_guests,service_guests,other_guests']],
+        '025-topup-history' => [static function () use ($db) {
+            dockerSql($db,'migrations/20270105_topup_history.sql');
+        }, ['payments'=>'cancelled_at,topup_fingerprint']],
     ];
     if (array_diff($done,array_keys($steps))) throw new RuntimeException('Unknown schema version. Check image version before downgrade.');
     foreach ($steps as $id=>[$apply,$tables]) {

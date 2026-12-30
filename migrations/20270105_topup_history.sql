@@ -1,0 +1,3 @@
+ALTER TABLE payments
+ ADD COLUMN IF NOT EXISTS cancelled_at DATETIME NULL,
+ ADD COLUMN IF NOT EXISTS topup_fingerprint CHAR(64) NULL;

@@ -106,10 +106,20 @@ $paymentSettings = panelPaymentSettings($pdo);
 require_once __DIR__.'/../includes/qr_lib/qr.php';
 require_once __DIR__.'/../includes/finance.php';
 $online = null;
+$topupMethods = [];
 try {
     $configFinance = financeConfig($pdo);
     $testShop = $configFinance['mode']==='test';
-    if (($testShop && isAdmin()) || ($configFinance['mode']==='live' && $configFinance['recipient']!=='individual')) {
+    $recipientProfile=$configFinance['recipient'];
+    if($recipientProfile==='individual') {
+        $style=$paymentSettings['invoice_style'];
+        $paymentSettings=panelPaymentSettings($pdo,true);
+        $paymentSettings['invoice_style']=$style;
+    }
+    $ready=topupOptions($recipientProfile,$configFinance['mode'],$paymentSettings,$legal_entity);
+    $allowed=selectedTopupOptions(topupSelections($pdo),$recipientProfile,$ready);
+    $topupMethods=array_values(array_intersect($allowed,['sbp','invoice']));
+    if (in_array('yookassa',$allowed,true) && (!$testShop || isAdmin())) {
         $merchant = financeShop($pdo,$testShop)['merchant'] ?? (string)getenv($testShop?'HV_YOO_TEST_SHOP':'HV_YOO_LIVE_SHOP');
         $online = financeGateway($pdo,'yookassa',$merchant,$testShop);
     }
@@ -151,8 +161,6 @@ if (is_string($_GET['checkout']??null) && preg_match('/^[a-f0-9]{32}$/D',$_GET['
         };
     }
 }
-$topupMethods = availableTopupMethods($paymentSettings, $legal_entity);
-
 // Получаем статистику по платежам
 $stmt = $pdo->prepare("
     SELECT
@@ -322,23 +330,44 @@ $control_word = '';
 $amount = 0;
 $invoice_number = '';
 
+require_once __DIR__.'/../includes/customer_topup.php';
+$historyParams=http_build_query($history_query);
+$receiptUrl=static fn($id)=>'?'.htmlspecialchars($historyParams.'&request_id='.(int)$id,ENT_QUOTES).'#topup';
+$notice=$_SESSION['topup_notice']??'';
+unset($_SESSION['topup_notice']);
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['cancel_topup'])){
+    try {
+        if(!is_string($_POST['topup_csrf']??null) || !hash_equals($_SESSION['topup_csrf'],$_POST['topup_csrf']))
+            throw new DomainException('Обновите страницу и повторите отмену.');
+        $id=filter_var($_POST['cancel_topup'],FILTER_VALIDATE_INT);
+        if(!$id || ($_POST['unpaid']??'')!=='1') throw new DomainException('Подтвердите, что не переводили деньги.');
+        cancelCustomerTopup($pdo,(int)$user_id,$id);
+        $_SESSION['topup_notice']='Заявка № '.$id.' отменена. Баланс не изменился.';
+    } catch(DomainException $e){
+        $_SESSION['topup_notice']=$e->getMessage();
+    } catch(Throwable $e){
+        $_SESSION['topup_notice']='Не удалось отменить заявку. Проверьте статус в истории.';
+    }
+    header('Location: /templates/billing.php?'.$historyParams.'#billing-history-heading',true,303);
+    exit;
+}
+
 // Обработка генерации PDF счета
 if (isset($_GET['download_invoice'])) {
-    if ($workspaceLite) {
-        $invoiceQuery = $pdo->prepare("SELECT * FROM payments WHERE user_id=? AND invoice_number=? AND payment_method='invoice'");
-        $invoiceQuery->execute([$user_id, is_string($_GET['invoice_number'] ?? null) ? $_GET['invoice_number'] : '']);
-        $invoicePayment = $invoiceQuery->fetch(PDO::FETCH_ASSOC);
-        if (!$invoicePayment || !$legal_entity) { http_response_code(404); exit('Счёт не найден'); }
-        require_once __DIR__ . '/../includes/customer_invoice.php';
-        $pdf = new Dompdf(['defaultFont'=>'DejaVu Sans', 'isRemoteEnabled'=>false, 'isPhpEnabled'=>false]);
-        $pdf->loadHtml(customerInvoiceHtml($invoicePayment, $user, $legal_entity, $paymentSettings['invoice_style']));
-        $pdf->setPaper('A4');
-        $pdf->render();
-        $pdf->stream('invoice-' . (int)$invoicePayment['id'] . '.pdf');
-        exit;
-    }
-    generateInvoicePDF($pdo, $user_id, $_GET['invoice_number'], $_GET['amount'], $legal_entity);
+    $invoiceQuery = $pdo->prepare("SELECT * FROM payments WHERE user_id=? AND invoice_number=? AND payment_method='invoice'");
+    $invoiceQuery->execute([$user_id, is_string($_GET['invoice_number'] ?? null) ? $_GET['invoice_number'] : '']);
+    $invoicePayment = $invoiceQuery->fetch(PDO::FETCH_ASSOC);
+    if (!$invoicePayment || !$legal_entity || !empty($invoicePayment['cancelled_at'])
+        || ($invoicePayment['status']==='pending' && (!in_array('invoice',$topupMethods,true)
+            || (!empty($invoicePayment['topup_fingerprint']) && $invoicePayment['topup_fingerprint']!==topupFingerprint('invoice',$paymentSettings,$legal_entity))))) { http_response_code(404); exit('Счёт не найден'); }
+    require_once __DIR__ . '/../includes/customer_invoice.php';
+    $pdf = new Dompdf(['defaultFont'=>'DejaVu Sans', 'isRemoteEnabled'=>false, 'isPhpEnabled'=>false]);
+    $pdf->loadHtml(customerInvoiceHtml($invoicePayment, $user, $legal_entity, $paymentSettings['invoice_style']));
+    $pdf->setPaper('A4');
+    $pdf->render();
+    $pdf->stream('invoice-' . (int)$invoicePayment['id'] . '.pdf');
     exit;
+
 }
 
 // Обработка формы пополнения баланса
@@ -347,17 +376,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['amount'])) {
             if (!is_string($_POST['topup_csrf'] ?? null) || !hash_equals($_SESSION['topup_csrf'], $_POST['topup_csrf'])) {
                 throw new RuntimeException('Сессия формы истекла. Обновите страницу');
             }
-            require_once __DIR__ . '/../includes/customer_topup.php';
-            $payment = createCustomerTopup($pdo, (int)$user_id, $_POST, $topupMethods);
-            $amount = (float)$payment['amount'];
-            $payment_method = $payment['payment_method'];
-            $control_word = $payment['control_word'];
-            $invoice_number = $payment['invoice_number'] ?? '';
-            $payment_id = (int)$payment['id'];
-            $success = true;
-
-    } catch (Exception $e) {
-        $errors[] = $e->getMessage();
+            $method=$_POST['payment_method']??'';
+            if(!in_array($method,$topupMethods,true)) throw new DomainException('Способ оплаты недоступен.');
+            $newPayment=createCustomerTopup($pdo,(int)$user_id,$_POST,$topupMethods,topupFingerprint($method,$paymentSettings,$legal_entity));
+            header('Location: /templates/billing.php?'.$historyParams.'&request_id='.(int)$newPayment['id'].'#topup',true,303);
+            exit;
+    } catch (DomainException|InvalidArgumentException $e) {
+        $errors[]=$e->getMessage();
+    } catch (Throwable $e) {
+        $errors[]='Не удалось создать заявку. Проверьте историю операций.';
+    }
+}
+if($_SERVER['REQUEST_METHOD']==='GET' && isset($_GET['request_id'])){
+    header('Cache-Control: private, no-store');
+    try {
+        $receipt=pendingCustomerTopup($pdo,(int)$user_id,(int)filter_var($_GET['request_id'],FILTER_VALIDATE_INT));
+        $payment_id=(int)$receipt['id'];
+        $payment_method=$receipt['payment_method'];
+        $amount=(float)$receipt['amount'];
+        $control_word=$receipt['control_word']??'';
+        $invoice_number=$receipt['invoice_number']??'';
+        $legacyReceipt=empty($receipt['topup_fingerprint']);
+        $canPay=in_array($payment_method,$topupMethods,true) && $control_word!==''
+            && ($legacyReceipt || hash_equals($receipt['topup_fingerprint'],topupFingerprint($payment_method,$paymentSettings,$legal_entity)));
+        $success=true;
+    } catch(DomainException $e) {
+        $errors[]=$e->getMessage();
     }
 }
 
@@ -662,7 +706,7 @@ $title = "Биллинг | " . panelNameHtml();
     <?php if ($workspaceLite): ?>
         <link rel="stylesheet" href="/css/workspace.css?v=14">
     <link rel="stylesheet" href="/css/workspace-navigation.css?v=1">
-        <link rel="stylesheet" href="/css/cabinet-library.css?v=3">
+        <link rel="stylesheet" href="/css/cabinet-library.css?v=6">
     <?php endif; ?>
     <title><?= $title ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1860,6 +1904,7 @@ $title = "Биллинг | " . panelNameHtml();
                 <?php endif; ?>
             </div>
 
+            <div class="billing-frame">
             <div class="billing-layout">
             <aside class="billing-summary">
             <?php if ($workspaceLite): ?>
@@ -1926,7 +1971,7 @@ $title = "Биллинг | " . panelNameHtml();
 
             <?php endif; ?>
 
-                <a class="billing-top-up" href="#payment-form"><i class="fas fa-plus" aria-hidden="true"></i> Пополнить</a>
+                <a class="billing-top-up" href="#topup"><i class="fas fa-plus" aria-hidden="true"></i> Пополнить</a>
             </aside>
             <div class="billing-top-up-panel">
             <?php if (!empty($errors)): ?>
@@ -1938,24 +1983,18 @@ $title = "Биллинг | " . panelNameHtml();
                 </div>
             <?php endif; ?>
 
-            <?php if ($success): ?>
-                <div class="alert alert-success">
-                    <i class="fas fa-check-circle"></i>
-                    <p>Платеж успешно создан! Используйте инструкции ниже для пополнения баланса.</p>
-                </div>
-            <?php endif; ?>
-
             <!-- Форма пополнения баланса -->
 <?php require __DIR__.'/headers/workspace_topup.php'; ?>
             </div>
             <section class="billing-history" aria-labelledby="billing-history-heading">
+            <?php if($notice): ?><p role="status"><?=htmlspecialchars($notice)?></p><?php endif ?>
             <header class="billing-history-head">
                 <h2 id="billing-history-heading">История операций</h2>
                 <?php if ($workspaceLite && $history_tab === 'payments'): ?>
                     <div class="billing-ledger-filters" id="billing-ledger-filters">
                         <input type="search" id="billing-payment-search" placeholder="Поиск по платежам" aria-label="Поиск по платежам на этой странице">
                         <select id="billing-payment-status" aria-label="Статус платежа">
-                            <option value="">Все статусы</option><option value="completed">Зачислено</option><option value="pending">Ожидание</option><option value="failed">Ошибка</option>
+                            <option value="">Все статусы</option><option value="completed">Зачислено</option><option value="pending">Ожидание</option><option value="cancelled">Отменено</option><option value="failed">Ошибка</option>
                         </select>
                     </div>
                 <?php endif; ?>
@@ -2012,7 +2051,7 @@ $title = "Биллинг | " . panelNameHtml();
                             <thead><tr><th scope="col">Дата</th><th scope="col">Сумма</th><th scope="col">Статус</th><th scope="col">Операция</th></tr></thead>
                             <tbody>
                                 <?php foreach ($payments as $payment):
-                                    $state = match ($payment['status']) {
+                                    $state = !empty($payment['cancelled_at']) ? ['cancelled','Отменено'] : match ($payment['status']) {
                                         'completed' => ['completed', 'Зачислено'],
                                         'failed' => ['failed', 'Ошибка'],
                                         default => ['pending', 'Ожидание'],
@@ -2024,7 +2063,9 @@ $title = "Биллинг | " . panelNameHtml();
                                     <td><span class="billing-ledger-state status-<?= $state[0] ?>"><?= $state[1] ?></span></td>
                                     <td>
                                         <?= htmlspecialchars($payment['description']) ?>
-                                        <?php if (!empty($payment['control_word'])): ?>
+                                        <?php if ($payment['status']==='pending' && empty($payment['paid_at']) && in_array($payment['payment_method'],['sbp','invoice'],true)): ?>
+                                        <a class="billing-open-request" href="<?=$receiptUrl($payment['id'])?>">Открыть заявку № <?=(int)$payment['id']?></a>
+                                        <?php elseif (!empty($payment['control_word'])): ?>
                                         <small><?= htmlspecialchars($payment['control_word']) ?></small>
                                         <?php endif; ?>
                                     </td>
@@ -2040,7 +2081,9 @@ $title = "Биллинг | " . panelNameHtml();
                             <div>
                                 <div class="payment-description">
                                     <?= htmlspecialchars($payment['description']) ?>
-                                    <?php if (!empty($payment['control_word'])): ?>
+                                    <?php if ($payment['status']==='pending' && empty($payment['paid_at']) && in_array($payment['payment_method'],['sbp','invoice'],true)): ?>
+                                        <a class="billing-open-request" href="<?=$receiptUrl($payment['id'])?>">Открыть заявку № <?=(int)$payment['id']?></a>
+                                        <?php elseif (!empty($payment['control_word'])): ?>
                                         <small>(<?= htmlspecialchars($payment['control_word']) ?>)</small>
                                     <?php endif; ?>
                                 </div>
@@ -2056,7 +2099,7 @@ $title = "Биллинг | " . panelNameHtml();
                                     <?= $payment['status'] === 'completed' ? 'status-completed' :
                                        ($payment['status'] === 'failed' ? 'status-failed' : 'status-pending') ?>">
                                     <?= $payment['status'] === 'completed' ? 'Завершен' :
-                                       ($payment['status'] === 'failed' ? 'Ошибка' : 'Ожидание') ?>
+                                       (!empty($payment['cancelled_at'])?'Отменено':($payment['status'] === 'failed' ? 'Ошибка' : 'Ожидание')) ?>
                                 </div>
                             </div>
                         </div>
@@ -2088,6 +2131,7 @@ $title = "Биллинг | " . panelNameHtml();
                 <?php require __DIR__ . '/billing/debit_history.php'; ?>
             <?php endif; ?>
             </section>
+            </div>
             </div>
         </div>
     </div>

@@ -25,7 +25,7 @@ $target=(float)$pdo->query('SELECT target_margin FROM finance_config WHERE id=1'
     if(!$id) continue;
     $unit=$r['economics']['unit']??[];
     if(count($unit)!==3): ?>
-    <p><b><?=$esc($r['name'])?></b> · Без оценки · <?=empty($r['cost'])?'укажите затраты ноды':'нужны выделения CPU, RAM и диска'?></p>
+    <p><b><?=$esc($r['name'])?></b> · Без оценки · <?=empty($r['cost'])?'укажите затраты ноды':'нужны платные выделения CPU, RAM и диска'?></p>
     <?php continue; endif;
     $basis=$report['profiles'][$id];
     if(isset($r['observed'])) $basis['resources']=$r['observed'];
@@ -43,23 +43,25 @@ $target=(float)$pdo->query('SELECT target_margin FROM finance_config WHERE id=1'
         foreach(['cpu'=>'vCPU','ram'=>'ГиБ RAM','disk'=>'ГиБ диска'] as $key=>$resource) {
             $step=$key==='ram'?1024:1;
             $price=round((float)$rates['price_per_hour_'.$prefix.$key]*1000000)*$step;
-            $cost=$unit[$key];
+            $base=$unit[$key];
+            $cost=$base+$price*financeFeePercent($basis)/100;
             $profit=$price-$cost;
-            $groups['Индивидуальные ставки · за час'][]=compact('price','cost','profit','step')+[
+            $groups['Индивидуальные ставки · за час'][]=compact('base','price','cost','profit','step')+[
                 'label'=>$type.' · '.$resource,'spec'=>'','fits'=>true,'margin'=>$price>0?100*$profit/$price:null];
         }
     }
     $losses=[];$below=0;
     foreach($groups as $title=>$items) foreach($items as $index=>$item) {
         if(!$item['fits']) continue;
-        $advice=financeAdvice($item['cost'],$item['price'],$target,$item['step']);
+        $advice=financeAdvice($item['base'],$item['price'],$target,$item['step'],financeFeePercent($basis));
         $groups[$title][$index]+=$advice;
         if($advice['status']==='loss') $losses[]=$item['label'];
         if($advice['status']==='below') $below++;
     }
 ?>
 <details class="fe-node">
-<summary><?=$esc($r['name'])?> · <?=$r['source']==='actual'?'по выделениям':'план'?>
+<summary><?=$esc($r['name'])?> · <?=$r['source']==='actual'?'по платным ресурсам':'план'?>
+<?php if($r['source']==='actual' && $r['coverage']<90): ?><small>Предварительно · покрытие <?=number_format($r['coverage'],2,',',' ')?>%</small><?php endif ?>
 <span class="<?=$losses?'fm-loss':'fm-muted'?>">Убыточных позиций · <?=count($losses)?> · Ниже цели без убытка · <?=$below?></span></summary>
 <?php if($losses): ?><div class="margin-alert">Убыток · <?=$esc(implode(', ',$losses))?></div><?php endif ?>
 <?php foreach($groups as $title=>$items): if(!$items)continue;
@@ -71,10 +73,11 @@ usort($items,static fn($a,$b)=>($a['fits']? $a['profit']:INF)<=>($b['fits']?$b['
 <tr><td><?=$esc($item['label'])?><small><?=$esc($item['spec'])?></small></td><td><?=$fmt($item['price'])?></td>
 <?php if(!$item['fits']): ?><td colspan="5">Превышает ёмкость</td><?php else: ?>
 <td><?=$fmt($item['cost'])?></td><td class="<?=$item['profit']<0?'fm-loss':'fm-gain'?>"><?=$fmt($item['profit'])?></td>
-<td><?=$percent($item['margin'])?></td><td><?=$fmt($item['minimum'])?>
+<td><?=$percent($item['margin'])?></td><?php if($item['minimum']===null): ?><td colspan="2">Цель недостижима с этими ставками</td><?php else: ?>
+<td><?=$fmt($item['minimum'])?>
 <?php if($item['step']===1024): ?><small><?=$hour($item['minimum']/1024)?> / МиБ</small><?php endif ?></td>
 <td class="<?=$item['status']==='loss'?'fm-loss':''?>"><?=$item['status']==='loss'?'Убыток · ':''?><?=$item['gap']>0?'Поднять на '.$fmt($item['gap']):'Оставить'?></td>
-<?php endif ?></tr><?php endforeach ?>
+<?php endif; endif ?></tr><?php endforeach ?>
 </tbody></table></div>
 <?php endforeach ?></details>
 <?php endforeach ?></section>

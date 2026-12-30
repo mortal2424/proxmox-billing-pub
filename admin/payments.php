@@ -64,7 +64,10 @@ if (!empty($search)) {
     $params[] = "%$search%";
 }
 
-if ($status !== 'all') {
+if ($status === 'cancelled') {
+    $where[] = 'p.cancelled_at IS NOT NULL';
+} elseif ($status !== 'all') {
+    if($status==='failed') $where[]='p.cancelled_at IS NULL';
     $where[] = "p.status = ?";
     $params[] = $status;
 }
@@ -914,6 +917,7 @@ require 'admin_header.php';
                         <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Все статусы</option>
                         <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Ожидает подтверждения</option>
                         <option value="completed" <?= $status === 'completed' ? 'selected' : '' ?>>Завершён</option>
+                        <option value="cancelled" <?= $status === 'cancelled' ? 'selected' : '' ?>>Отменён клиентом</option>
                         <option value="failed" <?= $status === 'failed' ? 'selected' : '' ?>>Ошибка</option>
                     </select>
                 </div>
@@ -987,7 +991,7 @@ require 'admin_header.php';
                                 <td>
                                     <span class="payment-status payment-status-<?= $payment['status'] ?>">
                                         <?= $payment['status'] === 'completed' ? 'Завершен' :
-                                           ($payment['status'] === 'pending' ? 'Ожидает' : 'Ошибка') ?>
+                                           ($payment['status'] === 'pending' ? 'Ожидает' : (!empty($payment['cancelled_at'])?'Отменён клиентом':'Ошибка')) ?>
                                     </span>
                                 </td>
                                 <td><?= date('d.m.Y H:i', strtotime($payment['created_at'])) ?></td>

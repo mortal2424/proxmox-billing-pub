@@ -10,9 +10,9 @@ function financeOffers(array $report,array $catalog,array|false $rates,float $ta
         $basis=$report['profiles'][$id];
         if(isset($r['observed'])) $basis['resources']=$r['observed'];
         $add=static function(string $key,string $label,string $old,float $cost,int $digits,array $identity)
-            use(&$offers,$target,$r) {
+            use(&$offers,$target,$r,$basis) {
             $step=$digits===2?10000:1;
-            $advice=financeAdvice($cost,round((float)$old*1e6),$target,$step);
+            $advice=financeAdvice($cost,round((float)$old*1e6),$target,$step,financeFeePercent($basis));
             if(!$advice['gap'] || ($offers[$key]['minimum']??0)>=$advice['minimum']) return;
             $minimum=$advice['minimum'];
             $new=number_format($minimum/1e6,$digits,'.','');
@@ -22,7 +22,7 @@ function financeOffers(array $report,array $catalog,array|false $rates,float $ta
         };
         foreach($catalog as $t) {
             $m=tariffEconomics($unit,$t,$basis);
-            if($m['fits']) $add('plan_'.$t['id'],$t['name'].' · #'.$t['id'].' · 720 ч',(string)$t['price'],$m['cost'],2,
+            if($m['fits']) $add('plan_'.$t['id'],$t['name'].' · #'.$t['id'].' · 720 ч',(string)$t['price'],$m['base'],2,
                 [$t['id'],$t['vm_type'],$t['cpu'],$t['ram'],$t['disk']]);
         }
         if($rates) foreach([''=>'ВМ','lxc_'=>'LXC'] as $prefix=>$type) {
@@ -81,7 +81,7 @@ function financeApplyPrices(PDO $db,array $previous): void {
 
 function financePricePost(PDO $db,array $input,int $actor): never {
     $month=(string)($input['month']??'');
-    $url='/admin/finance.php?month='.rawurlencode($month);
+    $url='/admin/finance.php?tab=plans&month='.rawurlencode($month);
     try {
         if($input['finance_action']==='price_preview') {
             $review=financeReview($db,$month,$input['offers']??[]);

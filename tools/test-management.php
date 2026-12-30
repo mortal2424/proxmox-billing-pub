@@ -5,6 +5,7 @@ require __DIR__.'/../includes/management.php';
 $db=(new Database)->getConnection();
 $db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',file_get_contents(__DIR__.'/../migrations/20261231_management.sql')));
 $db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',file_get_contents(__DIR__.'/../migrations/20270101_allocations.sql')));
+$db->exec(file_get_contents(__DIR__.'/../migrations/20270104_commercial.sql'));
 foreach(['proxmox_nodes'=>'id INT,node_name TEXT','vms'=>'id INT,user_id INT,node_id INT','managed_instances'=>'id INT,user_id INT,node_id INT',
 'transactions'=>'metadata TEXT,amount DECIMAL(15,6),balance_type TEXT,user_id INT,type TEXT,created_at DATE',
 'payments'=>'status TEXT,amount DECIMAL(15,2),paid_at DATE,created_at DATE'] as $name=>$schema)
@@ -48,22 +49,35 @@ if(tariffEconomics($e['unit'],['cpu'=>9]+$plan,$profile)['fits']) throw new Exce
 if(nodeEconomics(['profit'=>-200000000]+$case,$profile,30,30)['months']!==null) throw new Exception('Loss');
 try {economicsInputs(['weight_cpu'=>'1']+$input);throw new Exception('Invalid shares');} catch(DomainException $ex) {}
 $db->prepare("UPDATE finance_events SET parameters=? WHERE request_id='a'")->execute([json_encode($profile)]);
-if(empty(managementReport($db,'2024-02','2024-02-10')['rows'][1]['economics']['unit'])) throw new Exception('Profile');
+if(!empty(managementReport($db,'2024-02','2024-02-10')['rows'][1]['economics']['unit'])) throw new Exception('Missing commercial measurements');
+if(financeReserve($profile,'2024-03-01',31)!==100000000 || financeReserve($profile,'2024-02-01',29)!==0) throw new Exception('Reserve');
+$withFees=tariffEconomics($e['unit'],$plan,$profile+['tax'=>6,'commission'=>4]);
+if($withFees['cost']!==2730000000 || $withFees['profit']!==270000000) throw new Exception('Tariff fees');
+if(financeAdvice(60000000,100000000,95,10000,10)['minimum']!==null) throw new Exception('Impossible margin');
+if(financeAdvice(60000000,100000000,30,10000,10)['minimum']!=100000000) throw new Exception('Fee');
+$vm=['vm_type'=>'qemu','status'=>'running','is_custom'=>0,'price'=>100,'cpu'=>2,'ram'=>2048,'disk'=>10];
+$inventory=['a'=>$vm,'b'=>['admin_managed'=>1]+$vm,'c'=>['service'=>true],'d'=>['status'=>'stopped']+$vm,'e'=>['price'=>0]+$vm];
+$configs=array_fill_keys(['a','b','c','d','e','f'],['scsi0'=>'local:test,size=10G']);
+$commercial=financeCommercial($configs,$inventory,['price_per_hour_disk'=>1],[['storage'=>'local','active'=>1,'enabled'=>1,'shared'=>0,'content'=>'images','total'=>100]]);
+if($commercial!==[2,2147483648,21474836480,2,1,1,2]) throw new Exception('Commercial classification');
 $disk=financeDiskAllocation([['storage'=>'a','shared'=>0,'active'=>1,'enabled'=>1,'total'=>100000000000,'content'=>'images,rootdir'],['storage'=>'b','shared'=>1]],
  [['scsi0'=>'a:vm,size=10G','ide2'=>'a:iso,media=cdrom','scsi1'=>'a:vm2,size=512M','virtio0'=>'b:vm,size=1T'],['rootfs'=>'a:ct,size=2G','mp0'=>'/srv/local,mp=/mnt'],['template'=>1,'scsi0'=>'a:x,size=20G']]);
 if($disk[0]!==13421772800) throw new Exception('Disk count');
 foreach([12,20] as $i=>$cpu) {
     $slot='2024-02-02 00:'.($i?'15':'00').':00';
-    $db->prepare("INSERT INTO finance_allocations VALUES(1,?,?,?,8,4294967296,8589934592,0,1073741824)")->execute([$slot,$slot,$cpu]);
+    $db->prepare("INSERT INTO finance_allocations(node_id,slot,sampled_at,cpu,cpu_max,ram,ram_max,disk,disk_max) VALUES(1,?,?,?,8,4294967296,8589934592,0,1073741824)")->execute([$slot,$slot,$cpu]);
 }
+$legacy=managementReport($db,'2024-02','2024-03-01')['rows'][1];
+if(!empty($legacy['economics']['unit'])) throw new Exception('Technical history used for pricing');
+$db->exec('UPDATE finance_allocations SET paid_cpu=cpu/2,paid_ram=ram,paid_disk=0');
 $actual=managementReport($db,'2024-02','2024-03-01')['rows'][1];
-if($actual['observed']['cpu']['load']!=200 || isset($actual['economics']['unit']['disk'])
-   || abs($actual['economics']['unit']['cpu']-487000000*.4/16/696)>0.01) throw new Exception('Actual allocation');
+if($actual['observed']['cpu']['load']!=100 || isset($actual['economics']['unit']['disk'])
+   || abs($actual['economics']['unit']['cpu']-487000000*.4/8/696)>0.01) throw new Exception('Actual allocation');
 require_once __DIR__.'/../includes/finance_trends.php';
 $db->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',file_get_contents(__DIR__.'/../migrations/20270102_finance_trends.sql')));
 $db->exec("CREATE TEMPORARY TABLE tariffs(id INT PRIMARY KEY,name TEXT,vm_type VARCHAR(8),cpu INT,ram INT,disk INT,price DECIMAL(10,2),is_active INT,is_custom INT)");
 $db->exec("INSERT INTO tariffs VALUES(7,'test','qemu',1,1024,1,1000,1,0)");
-$db->exec("UPDATE finance_allocations SET disk=1073741824,disk_max=2147483648");
+$db->exec("UPDATE finance_allocations SET paid_disk=1073741824,disk=1073741824,disk_max=2147483648");
 financeSnapshotTariffs($db,'2024-02-02 00:00:00');
 $db->exec("UPDATE tariffs SET price=1200");
 financeSnapshotTariffs($db,'2024-02-02 00:15:00');

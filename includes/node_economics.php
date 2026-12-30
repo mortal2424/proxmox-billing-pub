@@ -41,6 +41,17 @@ function nodeEconomics(array $row,array $profile,int $days,int $monthDays): arra
     return $out;
 }
 
+function financeFeePercent(array $profile): float {
+    return round((float)($profile['tax']??0)+(float)($profile['commission']??0),2);
+}
+
+function financeReserve(array $profile,string $date,int $days): int {
+    $start=new DateTimeImmutable($profile['commissioned'].'-01');
+    $period=new DateTimeImmutable($date);
+    if ($period<$start->modify('+'.(int)$profile['life'].' months')) return 0;
+    return (int)round($profile['hardware']/$profile['life']*$days/(int)$period->format('t')*10000*($profile['reserve_pct']??100));
+}
+
 function tariffEconomics(array $unit,array $tariff,array $profile): array {
     $need=['cpu'=>(float)$tariff['cpu'],'ram'=>$tariff['ram']/1024,'disk'=>(float)$tariff['disk']];
     $cost=0;
@@ -51,8 +62,10 @@ function tariffEconomics(array $unit,array $tariff,array $profile): array {
     }
     $price=(int)round((float)$tariff['price']*1000000);
     $amount=(int)round($cost*720);
+    $base=$amount;
+    $amount+=(int)round($price*financeFeePercent($profile)/100);
     $profit=$price-$amount;
-    return ['price'=>$price,'cost'=>$amount,'profit'=>$profit,
+    return ['base'=>$base,'price'=>$price,'cost'=>$amount,'profit'=>$profit,
         'margin'=>$price>0?100*$profit/$price:null,'fits'=>$fits];
 }
 
@@ -64,10 +77,12 @@ function financeMarginInput(mixed $input): string {
 }
 
 // Amounts are in millionths of a ruble. Round up in units accepted by the price editor.
-function financeAdvice(float $cost,float $price,float $target,int $step=10000): array {
+function financeAdvice(float $cost,float $price,float $target,int $step=10000,float $fee=0): array {
     if ($target<0 || $target>=100 || $step<1 || $cost<0) throw new DomainException('Проверьте параметры расчёта.');
-    $denominator=10000-(int)round($target*100);
+    $denominator=10000-(int)round(($target+$fee)*100);
+    $loss=$price-$price*$fee/100<$cost;
+    if($denominator<=0) return ['minimum'=>null,'gap'=>null,'status'=>$loss?'loss':'below'];
     $minimum=ceil(($cost/$step)*10000/$denominator-1e-10)*$step;
     $gap=max(0,$minimum-$price);
-    return ['minimum'=>$minimum,'gap'=>$gap,'status'=>$price<$cost?'loss':($gap>0?'below':'ok')];
+    return ['minimum'=>$minimum,'gap'=>$gap,'status'=>$loss?'loss':($gap>0?'below':'ok')];
 }

@@ -40,6 +40,9 @@ function financeTrends(PDO $db,array $args): array {
     $a=$start->format('Y-m-d H:i:s'); $b=$end->format('Y-m-d H:i:s');
     $bucket=match($step){900=>'slot',3600=>"DATE_FORMAT(slot,'%Y-%m-%d %H:00:00')",default=>"DATE_FORMAT(slot,'%Y-%m-%d 00:00:00')"};
     $q=$db->prepare("SELECT $bucket stamp,MAX(slot) last_slot,COUNT(*) samples,COUNT(disk) disk_samples,
+        COUNT(paid_cpu) commercial_samples,COUNT(paid_disk) commercial_disks,
+        AVG(paid_cpu) paid_cpu,AVG(paid_ram)/1073741824 paid_ram,AVG(paid_disk)/1073741824 paid_disk,
+        AVG(paid_guests) paid_guests,AVG(admin_guests) admin_guests,AVG(service_guests) service_guests,AVG(other_guests) other_guests,
         AVG(cpu) cpu,AVG(cpu_max) cpu_max,AVG(ram)/1073741824 ram,AVG(ram_max)/1073741824 ram_max,
         AVG(disk)/1073741824 disk,AVG(disk_max)/1073741824 disk_max
         FROM finance_allocations WHERE node_id=? AND slot>=? AND slot<? GROUP BY stamp");
@@ -68,15 +71,17 @@ function financeTrends(PDO $db,array $args): array {
         $row['disk_samples']=(int)$s['disk_samples'];
         $observed=observedResources($profile,$s);
         foreach($observed as $key=>$info) $row[$key]=$info['load'];
+        $commercial=commercialResources($profile,$s);
+        foreach($commercial as $key=>$info) $row['paid_'.$key]=$info['load'];
         $plan=$plans[$s['last_slot']]??null;
         if ($plan) { $priced++;$row['price']=(float)$plan['price']; }
         if ($profile) {
             $configured++;
             $model=$profile;
             $row['manual']=!empty($profile['manual_load']);
-            if (!$row['manual']) $model['resources']=$observed;
+            if (!$row['manual']) $model['resources']=$commercial;
             $parts=managementCosts($profile,$profile['commissioned'],$date,1);
-            $total=array_sum($parts)+(int)round(($expenses[$date]??0)*1000000);
+            $total=array_sum($parts)+financeReserve($profile,$date,1)+(int)round(($expenses[$date]??0)*1000000);
             $econ=nodeEconomics(['parts'=>$parts,'profit'=>-$total,'total'=>$total],$model,1,(int)$time->format('t'));
             $units=$econ['unit']??[];
             foreach ($units as $key=>$v) $row[$key.'Cost']=$v/1000000;

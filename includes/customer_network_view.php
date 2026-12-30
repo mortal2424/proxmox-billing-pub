@@ -112,10 +112,11 @@ function customerNetworkView(PDO $pdo,int $userId,int $page,bool $privateReady,b
     }
     unset($network);
     if ($vpnReady) {
-        $query=$pdo->prepare("SELECT v.id,v.name,v.subnet,v.vlan,v.state,e.node_name,e.zone_name,e.state AS endpoint_state
+        $query=$pdo->prepare("SELECT v.id,v.name,v.subnet,v.vlan,v.state,e.node_name,COALESCE(z.name,e.zone_name) AS zone_name,e.state AS endpoint_state
             FROM l3vpn_networks v JOIN l3vpn_nodes e ON e.vpn_id=v.id
+            LEFT JOIN proxmox_clusters z ON z.id=e.zone_id
             WHERE v.user_id=? $vscope AND v.reserved_vlan IS NOT NULL AND e.network_id IS NULL AND e.state<>'removed'
-            ORDER BY v.name,e.zone_name,e.node_name");
+            ORDER BY v.name,COALESCE(z.name,e.zone_name),e.node_name");
         $query->execute([$userId]);
         foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $key='vpn:'.$row['id'];

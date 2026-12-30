@@ -5,6 +5,7 @@
     const status = root.querySelector('[role=status]'), tabs = [...root.querySelectorAll('nav button')];
     const groups = [
         [['cpu','CPU','%'],['ram','RAM','%'],['disk','Локальные диски','%']],
+        [['paid_cpu','Платные vCPU','%'],['paid_ram','Платная RAM','%'],['paid_disk','Платные диски','%']],
         [['cpuCost','1 vCPU','₽/ч'],['ramCost','1 ГиБ RAM','₽/ч'],['diskCost','1 ГиБ диска','₽/ч']],
         [['profit','Прибыль за 720 ч','₽'],['margin','Маржа','%'],['cost','Затраты за 720 ч','₽']]
     ];
@@ -20,14 +21,14 @@
         const data=result.points, values=data.map(p=>p[key]).filter(Number.isFinite);
         if (!values.length) {
             const note=document.createElement('p');
-            note.textContent=!data.some(p=>p.samples) || group===0 ? 'Нет замеров за период'
+            note.textContent=!data.some(p=>p.samples) || group<2 ? 'Нет замеров за период'
                 : !result.configured ? 'Заполните затраты ноды за этот период'
-                : group===2 && !result.priced ? 'Нет истории выбранного тарифа за этот период'
+                : group===3 && !result.priced ? 'Нет истории выбранного тарифа за этот период'
                 : 'Недостаточно данных для расчёта';
             card.append(note);
             return;
         }
-        const digits=group===1?6:2;
+        const digits=group===2?6:2;
         const value=document.createElement('strong');
         value.textContent=fmt(values.at(-1),digits)+' '+unit;
         value.title='Последняя точка · '+data.filter(p=>Number.isFinite(p[key])).at(-1).time;
@@ -38,7 +39,7 @@
         card.append(value,canvas,tip);
         let index=-1;
         const ctx=canvas.getContext('2d');
-        const low=Math.min(0,...values), high=Math.max(group===0?100:0,...values);
+        const low=Math.min(0,...values), high=Math.max(group<2?100:0,...values);
         const top=high===low?high+1:high;
         const tick=n=>fmt(n,digits);
         const when=p=>result.step===900?p.time.slice(11,16):p.time.slice(8,10)+'.'+p.time.slice(5,7)+(result.step===3600?' '+p.time.slice(11,16):'');
@@ -63,7 +64,7 @@
                 rule(left,y(n),right,y(n),style.getPropertyValue('--line'));
             }
             if(low<0 && top>0) rule(left,y(0),right,y(0),'#e78273');
-            if(group===0 && high>100) {
+            if(group<2 && high>100) {
                 ctx.setLineDash([3,3]);rule(left,y(100),right,y(100),'#e78273');ctx.setLineDash([]);
             }
             for (const i of [0,Math.floor(data.length/2),data.length-1]) {
@@ -87,8 +88,8 @@
             tip.style[index>data.length/2?'left':'right']='10px';
             tip.textContent=p.time.slice(0,16)+'\n'+(Number.isFinite(p[key])?fmt(p[key],digits)+' '+unit:'Нет данных')
                 +(p.samples?' · замеров '+(key.startsWith('disk')?p.disk_samples:p.samples):'')
-                +(group===2 && Number.isFinite(p.price)?'\nЦена '+fmt(p.price)+' ₽':'')
-                +(group && p.manual?' · план':'');
+                +(group===3 && Number.isFinite(p.price)?'\nЦена '+fmt(p.price)+' ₽':'')
+                +(group>=2 && p.manual?' · план':'');
         }
         canvas.onpointermove=e=>{
             const i=Math.round((e.clientX-canvas.getBoundingClientRect().left-left)/(right-left)*(data.length-1));

@@ -1,25 +1,45 @@
-<section class="settings-panel" role="tabpanel" id="settings-panel-payments" aria-labelledby="settings-tab-payments">
-<div class="setting-card aw-card"><div class="card-header"><h3>Приём платежей</h3></div><div class="card-body">
-<p class="payment-settings-intro">Заполните реквизиты нужных способов оплаты. Они появятся в форме пополнения кабинета. Платёжную ссылку СБП выдаёт ваш банк.</p>
-<form method="post" class="setting-form payment-settings-form">
-    <input type="hidden" name="form_csrf" value="<?= htmlspecialchars(formCsrfToken()) ?>">
-    <div class="payment-settings-layout">
-    <fieldset class="payment-settings-block"><legend><i class="fas fa-qrcode" aria-hidden="true"></i> СБП</legend><div class="payment-settings-fields">
-    <?php foreach (['sbp_phone'=>'Телефон получателя', 'sbp_recipient'=>'Получатель', 'sbp_bank'=>'Банк', 'sbp_url'=>'Платёжная ссылка банка (HTTPS)'] as $key=>$label): ?>
-    <div class="payment-settings-field<?= $key === 'sbp_url' ? ' payment-settings-wide' : '' ?>"><label for="payment-<?= $key ?>"><?= $label ?></label><input id="payment-<?= $key ?>" class="form-input" name="<?= $key ?>" value="<?= htmlspecialchars($paymentSettings[$key], ENT_QUOTES) ?>" maxlength="255"<?= $key === 'sbp_url' ? ' type="url" placeholder="https://…"' : '' ?>></div>
-    <?php endforeach; ?></div></fieldset>
-    </div>
-    <fieldset class="payment-settings-block"><legend><i class="fas fa-file-invoice" aria-hidden="true"></i> Счёт для организации</legend>
-    <p><a href="/admin/legal_info.php">Реквизиты юридического лица</a> используются при формировании PDF.</p>
-    <div class="payment-settings-field"><label for="payment-invoice-style">Оформление счёта</label><select id="payment-invoice-style" name="invoice_style" class="form-input">
-    <?php foreach (['classic'=>'Классический — банковские реквизиты и таблица услуг', 'modern'=>'Современный — акцент на сумме и назначении', 'compact'=>'Компактный — плотная одностраничная форма'] as $value=>$label): ?>
-    <option value="<?= $value ?>"<?= $paymentSettings['invoice_style'] === $value ? ' selected' : '' ?>><?= $label ?></option>
-    <?php endforeach; ?></select></div>
-    </fieldset>
-    <div class="payment-settings-previews"><span>Предпросмотр PDF</span><nav aria-label="Варианты счёта">
-        <a href="/admin/invoice_preview.php?style=classic" target="_blank" rel="noopener">Классический</a>
-        <a href="/admin/invoice_preview.php?style=modern" target="_blank" rel="noopener">Современный</a>
-        <a href="/admin/invoice_preview.php?style=compact" target="_blank" rel="noopener">Компактный</a>
-    </nav></div>
-    <button type="submit" name="save_payment_settings" class="btn btn-primary">Сохранить реквизиты</button>
-</form></div></div></section>
+<?php
+if(!isset($personal,$business,$esc)) exit;
+$sbpFields=['sbp_recipient'=>'Получатель СБП','sbp_bank'=>'Банк СБП','sbp_phone'=>'Телефон','sbp_url'=>'Платёжная ссылка банка (HTTPS)'];
+?>
+<style>
+.fin .fn-details{flex:1 1 100%;min-width:0;padding:14px;margin:0;border-radius:10px;border:1px solid var(--line)}
+.fin .fn-details legend{font-weight:700;padding:0 6px}
+.fin .fn-details[hidden]{display:none}
+.fin .fn-details input{width:100%}
+.fin .fn-invoice{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.fin .fn-invoice a{font-weight:600}
+</style>
+<?php foreach(['personal'=>$personal,'business'=>$business] as $scope=>$settings):
+$isPersonal=$scope==='personal'; ?>
+<fieldset class="fn-details" id="<?=$isPersonal?'fn-sbp':'fn-business'?>" hidden>
+<legend><?=$isPersonal?'СБП для физлица':'СБП для ИП и организации'?></legend>
+<div class="fn-personal">
+<?php foreach($sbpFields as $field=>$caption): ?>
+<label><?=$caption?><input name="<?=$isPersonal?$field:'business['.$field.']'?>" type="<?=$field==='sbp_url'?'url':'text'?>" maxlength="<?=$isPersonal && $field==='sbp_bank'?100:255?>" value="<?=$esc($settings[$field])?>"></label>
+<?php endforeach ?>
+</div>
+<?php if($isPersonal): ?>
+<?php if(availableTopupMethods($business,false)): ?>
+<div class="fn-invoice">
+<button type="button" id="fn-copy-sbp">Подставить реквизиты из прежней вкладки «Оплата»</button>
+<small id="fn-copy-confirm" role="status" hidden>Проверьте получателя и банк перед сохранением.</small>
+</div>
+<?php endif ?>
+<?php else: ?>
+<div class="fn-invoice">
+<label>Оформление счёта PDF<select name="business[invoice_style]">
+<?php $styles=['classic'=>'Классический','modern'=>'Современный','compact'=>'Компактный'];
+foreach($styles as $value=>$label): ?>
+<option value="<?=$value?>" <?=$settings['invoice_style']===$value?'selected':''?>><?=$label?></option>
+<?php endforeach ?>
+</select></label>
+<small>Предпросмотр PDF</small>
+<?php foreach($styles as $value=>$label): ?>
+<a href="/admin/invoice_preview.php?style=<?=$value?>"><?=$label?></a>
+<?php endforeach ?>
+</div>
+<?php endif ?>
+<p><small>Для СБП укажите получателя, банк и телефон или ссылку банка. Подтверждайте заявку в разделе «Платежи» после сверки поступления.</small></p>
+</fieldset>
+<?php endforeach ?>

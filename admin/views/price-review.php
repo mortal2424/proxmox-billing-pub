@@ -12,11 +12,14 @@ $choices=$confirm?$review['items']:$offers;
 <?php if(isset($_GET['review'])&&!$confirm): ?><p>Предпросмотр устарел. Повторите выбор.</p><?php endif ?>
 <?php if($choices): ?>
 <?php if(!$confirm && !isset($_GET['review']) && !isset($_GET['choose'])): ?>
-<form method="get" action="#price-review"><input type="hidden" name="month" value="<?=$esc($month)?>">
+<form method="get" action="#price-review"><input type="hidden" name="tab" value="plans"><input type="hidden" name="month" value="<?=$esc($month)?>">
 <button name="choose" value="1">Применить рекомендуемые цены</button></form>
 <?php else: ?>
 <h3><?=$confirm?'Проверьте изменения':'Выберите позиции'?> · <?=count($choices)?></h3>
 <p>Расчёт за <?=$esc($month)?> · цель <?=$esc($confirm?$review['target']:$target)?>% · максимальная рекомендация по нодам с расчётом</p>
+<?php foreach($report['rows'] as $pr) if($pr['source']==='actual' && !empty($pr['economics']['unit']) && $pr['coverage']<90): ?>
+<p class="margin-alert">Покрытие коммерческих замеров ниже 90%. Рекомендации предварительные.</p>
+<?php break; endif ?>
 <form method="post" style="display:block">
 <?=$common?>
 <div class="fe-scroll"><table class="fm-table"><thead><tr><th>Позиция</th><th>Нода</th><th>Старая цена</th><th>Новая цена</th></tr></thead>

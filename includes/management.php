@@ -44,6 +44,10 @@ function managementPost(PDO $db,array $data,int $actor): never {
                     throw new DomainException('Проверьте мощность, тариф и срок амортизации от 1 до 600 месяцев.');
                 $values['commissioned']=(string)($data['commissioned']??$month);
                 if (!preg_match('/^(19|20)[0-9]{2}-(0[1-9]|1[012])$/D',$values['commissioned']) || $values['commissioned']>$month) throw new DomainException('Проверьте месяц ввода оборудования.');
+                foreach(['tax','commission','reserve_pct'] as $field) {
+                    $values[$field]=managementNumber($data[$field]??($field==='reserve_pct'?'100':'0'));
+                }
+                if(financeFeePercent($values)>=100 || $values['reserve_pct']>100) throw new DomainException('Сумма налога и комиссии должна быть меньше 100%, резерв — до 100%.');
                 $values['resources']=economicsInputs($data);
                 $values['manual_load']=isset($data['manual_load']);
                 $params=json_encode($values,JSON_THROW_ON_ERROR);
@@ -67,7 +71,12 @@ function managementPost(PDO $db,array $data,int $actor): never {
     } catch(Throwable $e) {
         $_SESSION['finance_message']=$e instanceof DomainException?$e->getMessage():'Запись не добавлена. Проверьте, не была ли она сохранена ранее.';
     }
-    header('Location: /admin/finance.php?month='.$month.(($kind??'')==='margin'?'#tariff-margin':''),true,303);exit;
+    $dest=match($kind??'') {
+        'margin'=>'plans#tariff-margin',
+        'profile'=>'cost&node='.(int)($data['node']??0),
+        default=>'operations'
+    };
+    header('Location: /admin/finance.php?month='.$month.'&tab='.$dest,true,303);exit;
 }
 
 // All report amounts are in millionths of a ruble, like transactions.amount.
@@ -132,19 +141,26 @@ function managementReport(PDO $db,string $month,string $today): array {
         if (isset($profiles[$id])) {
             $p=$profiles[$id];
             $r['parts']=managementCosts($p,$p['commissioned'],$start,$days);
+            $r['parts']['fees']=(int)round($r['sales']*financeFeePercent($p)/100);
             $r['cost']=array_sum($r['parts']);
+            $r['reserve']=financeReserve($p,$start,$days);
         } elseif($id) $missing++;
         $r['revenue']=$r['sales']+$r['income'];
         $r['total']=$r['cost']+$r['expense'];
         $r['profit']=$r['revenue']-$r['total'];
         $model=$profiles[$id]??[];
-        $r['source']='plan';
-        if (empty($model['manual_load']) && isset($samples[$id])) {
-            $r['source']='actual';
-            $r['observed']=observedResources($model,$samples[$id]);
+        $r['source']=empty($model['manual_load'])?'actual':'plan';
+        $sample=$samples[$id]??null;
+        $r['coverage']=$sample?min(100,100*$sample['commercial_disks']/max(1,$sample['expected'])):0;
+        $r['margin']=$r['revenue']>0?100*$r['profit']/$r['revenue']:null;
+        if ($r['source']==='actual') {
+            $r['observed']=$sample?commercialResources($model,$sample):[];
             if ($model) $model['resources']=$r['observed'];
         }
-        $r['economics']=nodeEconomics($r,$model,$days,(int)(new DateTimeImmutable($start))->format('t'));
+        // Do not distribute revenue-based charges twice. Apply them to the offer's own price.
+        $pricing=$r;
+        $pricing['total']+=($r['reserve']??0)-($r['parts']['fees']??0);
+        $r['economics']=nodeEconomics($pricing,$model,$days,(int)(new DateTimeImmutable($start))->format('t'));
     }
     unset($r);
     $totals=[];
@@ -157,7 +173,7 @@ function managementReport(PDO $db,string $month,string $today): array {
 
 function managementCsv($out,array $report): void {
     fwrite($out,"\xEF\xBB\xBF");
-    fputcsv($out,['Нода','Дни','Привязка','Услуги','Прочие доходы','Бонусы','Энергия','Постоянные','Амортизация','Разовые','Итого затрат','Результат','Профиль затрат','vCPU ₽/ч','ГиБ RAM ₽/ч','ГиБ диска ₽/ч','Поток без амортизации','Прогноз окупаемости мес.','База расчёта','CPU %','RAM %','Диск %','Замеры'],';','"','');
+    fputcsv($out,['Нода','Дни','Привязка','Услуги','Прочие доходы','Бонусы','Энергия','Постоянные','Амортизация','Разовые','Итого затрат','Результат','Профиль затрат','vCPU ₽/ч','ГиБ RAM ₽/ч','ГиБ диска ₽/ч','Поток без амортизации','Прогноз окупаемости мес.','База расчёта','CPU %','RAM %','Диск %','Коммерческие замеры','Покрытие %','Резерв для цены','Налог и комиссия','Маржа ноды %'],';','"','');
     $rub=static fn($n)=>number_format($n/1000000,6,',','');
     foreach($report['rows'] as $id=>$r) {
         $name=$r['name'];
@@ -170,8 +186,9 @@ function managementCsv($out,array $report): void {
             ...array_map(static fn($key)=>isset($r['economics']['unit'][$key])?$rub($r['economics']['unit'][$key]):'',array_keys(ECON_RESOURCES)),
             isset($r['economics']['cash'])?$rub($r['economics']['cash']):'',
             isset($r['economics']['months'])?number_format($r['economics']['months'],2,',',''):'',
-            $id?($r['source']==='actual'?'Факт':'План'):'',
+            $id?($r['source']==='actual'?'Коммерческая':'План'):'',
             ...array_map(static fn($k)=>isset($r['observed'][$k])?number_format($r['observed'][$k]['load'],2,',',''):'',array_keys(ECON_RESOURCES)),
-            $report['samples'][$id]['samples']??''],';','"','');
+            $report['samples'][$id]['commercial_samples']??'',round($r['coverage'],2),$rub($r['reserve']??0),$rub($r['parts']['fees']??0),
+            isset($r['margin'])?round($r['margin'],2):''],';','"','');
     }
 }

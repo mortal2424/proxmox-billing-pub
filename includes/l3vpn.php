@@ -183,9 +183,16 @@ function l3vpnOwned(PDO $pdo,int $id,int $userId): array
 
 function l3vpnEndpoints(PDO $pdo,int $id): array
 {
-    $query=$pdo->prepare('SELECT * FROM l3vpn_nodes WHERE vpn_id=? ORDER BY zone_name,node_name,node_id');
+    $query=$pdo->prepare('SELECT e.*, COALESCE(z.name,e.zone_name) AS current_zone_name
+        FROM l3vpn_nodes e LEFT JOIN proxmox_clusters z ON z.id=e.zone_id
+        WHERE e.vpn_id=? ORDER BY current_zone_name,e.node_name,e.node_id');
     $query->execute([$id]);
-    return $query->fetchAll(PDO::FETCH_ASSOC);
+    $rows=$query->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rows as $key=>$row) {
+        $rows[$key]['zone_name']=$row['current_zone_name'];
+        unset($rows[$key]['current_zone_name']);
+    }
+    return $rows;
 }
 
 function l3vpnAudit(PDO $pdo,array $vpn,int $actor,string $event,array $detail): void

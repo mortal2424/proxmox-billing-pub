@@ -19,7 +19,7 @@ $percent=static fn($n)=>$n===null?'—':number_format($n,1,',',' ').'%';
 @media(max-width:620px){.fin .fe-fields{grid-template-columns:1fr 1fr}.fin .fe-fields label:first-child{grid-column:1/-1}}
 </style>
 <script defer src="/admin/js/node-economics.js?v=1"></script>
-<?php require __DIR__.'/allocation-summary.php'; ?>
+<?php if($tab==='cost'): ?>
 <section><h2>Себестоимость единицы в час и окупаемость</h2>
 <div class="fe-scroll"><table class="fm-table"><thead><tr><th>Нода</th><th>1 vCPU</th><th>1 ГиБ RAM</th><th>1 ГиБ диска</th>
 <th>Оборудование</th><th title="Доходы ноды минус её расходы без амортизации за выбранный период">До амортизации</th>
@@ -32,8 +32,8 @@ $percent=static fn($n)=>$n===null?'—':number_format($n,1,',',' ').'%';
 if (!isset($econ['unit'][$k])) { echo '<td>—</td>';continue; }
 $u=$econ['unit'][$k]; $p=$r['observed'][$k]??$report['profiles'][$id]['resources'][$k]; ?>
 <td title="Ёмкость <?=$esc($p['capacity'])?> · доля <?=$esc($p['weight'])?>% · загрузка <?=$esc($p['load'])?>%"><?=$hour($u)?></td>
-<?php endforeach; else: ?><td colspan="3"><?=$r['total']?($r['source']==='actual'?'Нет выделений':'Укажите ёмкости'):'Укажите затраты'?></td><?php endif ?>
+<?php endforeach; else: ?><td colspan="3"><?=$r['total']?($r['source']==='actual'?'Нет коммерческих выделений':'Укажите ёмкости'):'Укажите затраты'?></td><?php endif ?>
 <td><?=$money($econ['capital'])?></td><td><?=$money($econ['cash'])?></td>
 <td><?=$econ['months']!==null?number_format($econ['months'],1,',',' ').' мес.':($econ['capital']>0?'Нет окупаемости':'Нет стоимости')?></td>
 <?php endif ?></tr><?php endforeach ?></tbody></table></div></section>
-<?php require __DIR__.'/tariff-margin.php'; ?>
+<?php else: require __DIR__.'/tariff-margin.php'; endif ?>
